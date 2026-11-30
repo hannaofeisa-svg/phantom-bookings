@@ -96,6 +96,42 @@
     </div>
   </div>
 
+  <!-- Admin Reset Bookings Modal (Admin Only) -->
+  <div id="adminResetModal" class="fixed inset-0 z-[92] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-[#141419] border border-red-500/40 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="text-lg font-black text-red-400">تصفير الحجوزات (صلاحية الأدمن) 🧹</h3>
+        <button type="button" onclick="closeAdminResetModal()" class="w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-black flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+      <p class="text-xs text-zinc-300 leading-relaxed font-semibold">
+        اختر نطاق التصفير المطلوب. سيتم تفريغ الطاولات المحجوزة وحجوزات الانتظار فوراً على جهازك وأونلاين عند جميع المروجين:
+      </p>
+      <div class="space-y-2.5 pt-1">
+        <button
+          type="button"
+          onclick="executeAdminReset('day')"
+          class="w-full py-3.5 px-4 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/45 text-amber-300 font-black text-sm flex items-center justify-between transition active:scale-95"
+        >
+          <span>تصفير حجوزات يوم (<span id="resetModalDayName">الجمعة</span>) فقط</span>
+          <span>🗓️</span>
+        </button>
+        <button
+          type="button"
+          onclick="executeAdminReset('week')"
+          class="w-full py-3.5 px-4 rounded-2xl bg-red-600/25 hover:bg-red-600/40 border border-red-500/45 text-red-300 font-black text-sm flex items-center justify-between transition active:scale-95"
+        >
+          <span>تصفير حجوزات كامل الأسبوع (جميع الأيام)</span>
+          <span>⚠️</span>
+        </button>
+      </div>
+      <button type="button" onclick="closeAdminResetModal()" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold text-xs">
+        إغلاق
+      </button>
+    </div>
+  </div>
+
   <!-- Mandatory Promoter Login Screen -->
   <div id="loginScreenOverlay" class="fixed inset-0 z-[80] flex items-center justify-center bg-[#070709]/98 backdrop-blur-xl p-4">
     <div class="w-full max-w-md rounded-3xl bg-[#121217] border border-amber-500/30 p-6 sm:p-8 shadow-2xl space-y-6">
@@ -162,34 +198,46 @@
             </div>
             <p class="text-xs text-zinc-400 font-semibold">
               المروج الحالي: <span id="activePromoterNameBadge" class="text-amber-400 font-black">---</span>
-              <span id="activePromoterRoleBadge" class="hidden mr-1 px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-black">مدير</span>
+              <span id="activePromoterRoleBadge" class="hidden mr-1 px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-black">أدمن</span>
             </p>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
           <button
+            id="adminWhatsappBtn"
             type="button"
             onclick="openWhatsAppImportModal()"
-            class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-extrabold text-xs transition active:scale-95"
+            class="hidden px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-extrabold text-xs transition active:scale-95"
           >
             استيراد من واتساب 📲
           </button>
 
           <button
+            id="adminPdfBtn"
             type="button"
             onclick="openPdfExportModal()"
-            class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-extrabold text-xs transition active:scale-95"
+            class="hidden px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-extrabold text-xs transition active:scale-95"
           >
             تصدير PDF الرسمي 📄
           </button>
 
           <button
+            id="adminManageTablesBtn"
             type="button"
             onclick="openManageTablesModal()"
-            class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-zinc-200 font-extrabold text-xs transition active:scale-95"
+            class="hidden px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-zinc-200 font-extrabold text-xs transition active:scale-95"
           >
             إدارة الطاولات 🪑
+          </button>
+
+          <button
+            id="adminResetTablesBtn"
+            type="button"
+            onclick="openAdminResetModal()"
+            class="hidden px-3 py-2 rounded-xl bg-orange-600/25 hover:bg-orange-600/35 border border-orange-500/45 text-orange-300 font-extrabold text-xs transition active:scale-95"
+          >
+            تصفير الحجوزات 🧹
           </button>
 
           <button
@@ -217,7 +265,7 @@
       </div>
     </header>
 
-    <!-- Status Summary & Quick Action Bar (No Total Sales Card) -->
+    <!-- Status Summary & Quick Action Bar -->
     <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
       <div class="rounded-2xl bg-[#121217] border border-red-500/25 p-3.5 flex items-center justify-between">
         <div>
@@ -304,8 +352,8 @@
     </main>
   </div>
 
-  <!-- Sticky Bottom Action Bar for WhatsApp Copy -->
-  <div class="fixed bottom-0 inset-x-0 z-40 bg-[#0c0c10]/95 backdrop-blur-md border-t border-white/10 p-3">
+  <!-- Sticky Bottom Action Bar (Admin Only) -->
+  <div id="adminBottomActionBar" class="hidden fixed bottom-0 inset-x-0 z-40 bg-[#0c0c10]/95 backdrop-blur-md border-t border-white/10 p-3">
     <div class="max-w-6xl mx-auto flex items-center gap-2.5">
       <button
         type="button"
@@ -439,13 +487,13 @@
     </div>
   </div>
 
-  <!-- Manage Tables Modal (Mobile Stacked Cards + Dual Persistence) -->
+  <!-- Manage Tables Modal (Admin Only + Dual Persistence) -->
   <div id="manageTablesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-4">
     <div class="w-full max-w-xl max-h-[92vh] rounded-3xl bg-[#131319] border border-white/15 p-4 sm:p-6 shadow-2xl flex flex-col gap-3.5">
       <div class="flex items-center justify-between border-b border-white/10 pb-3 shrink-0">
         <div>
           <h3 class="text-base sm:text-lg font-black text-white">إدارة الطاولات (إضافة / حذف / تعديل) 🪑</h3>
-          <p class="text-[11px] font-bold text-amber-400">تُحفظ التغييرات فوراً على الجهاز وأونلاين عند جميع المروجين</p>
+          <p class="text-[11px] font-bold text-amber-400">تُرتّب وتُحفظ التغييرات فوراً على الجهاز وأونلاين عند جميع المروجين</p>
         </div>
         <button type="button" onclick="closeManageTablesModal()" class="w-9 h-9 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-black flex items-center justify-center shrink-0">
           ✕
@@ -524,21 +572,30 @@
     </div>
   </div>
 
-  <!-- Admin Promoters & PINs Management Modal -->
+  <!-- Admin Promoters & Co-Admins Management Modal -->
   <div id="promotersAdminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
     <div class="w-full max-w-lg max-h-[90vh] rounded-3xl bg-[#131319] border border-white/15 p-5 shadow-2xl flex flex-col gap-4">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="text-base sm:text-lg font-black text-purple-300">إدارة المروجين والأكواد السرية 🔑</h3>
+      <div class="flex items-center justify-between border-b border-white/10 pb-3 shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-black text-purple-300">إدارة المروجين والأدمن والأكواد 🔑</h3>
+          <p class="text-[11px] text-zinc-400 font-bold">يمكنك إضافة مروج جديد أو إضافة أدمن ثاني بكود سري خاص به</p>
+        </div>
         <button type="button" onclick="closePromotersAdminModal()" class="w-9 h-9 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-black flex items-center justify-center">
           ✕
         </button>
       </div>
 
-      <form onsubmit="handleAddPromoter(event)" class="grid grid-cols-3 gap-2 shrink-0">
-        <input id="newPromoterName" type="text" required placeholder="اسم المروج الجديد" class="px-3 py-2.5 rounded-xl bg-[#1b1b23] border border-white/15 text-xs font-bold text-white" />
-        <input id="newPromoterPin" type="text" inputmode="numeric" required placeholder="الكود (مثال: 1212)" class="px-3 py-2.5 rounded-xl bg-[#1b1b23] border border-white/15 text-xs font-bold text-white text-center" />
-        <button type="submit" class="py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs">
-          + إضافة مروج
+      <form onsubmit="handleAddPromoter(event)" class="space-y-2 shrink-0">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="newPromoterName" type="text" required placeholder="الاسم (مروج أو أدمن)" class="px-3 py-2.5 rounded-xl bg-[#1b1b23] border border-white/15 text-xs font-bold text-white" />
+          <input id="newPromoterPin" type="text" inputmode="numeric" required placeholder="الكود (مثال: 1212)" class="px-3 py-2.5 rounded-xl bg-[#1b1b23] border border-white/15 text-xs font-bold text-white text-center" />
+          <select id="newPromoterRole" class="px-3 py-2.5 rounded-xl bg-[#1b1b23] border border-purple-500/35 text-xs font-black text-amber-300">
+            <option value="promoter">مروج (صلاحيات حجز)</option>
+            <option value="admin">أدمن ثاني (كامل الصلاحيات)</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs transition active:scale-95">
+          + إضافة حساب جديد
         </button>
       </form>
 
@@ -723,7 +780,31 @@
       ...['51', '52', '54', '57', '58', '61', '62', '70', '72', '74', '91', '92', '93', '94', '95', '96'].map(id => ({ id, zone: 'علوي / بار' }))
     ];
 
-    // Initial week bookings extracted from Phantom Club chats (used only on first boot if no saved data)
+    function sortPhantomTables(list) {
+      return [...list].sort((a, b) => {
+        const rawA = String(a?.id ?? a ?? '').trim();
+        const rawB = String(b?.id ?? b ?? '').trim();
+
+        const matchA = rawA.match(/^(\d+)(.*)$/);
+        const matchB = rawB.match(/^(\d+)(.*)$/);
+
+        if (matchA && matchB) {
+          const numA = parseInt(matchA[1], 10);
+          const numB = parseInt(matchB[1], 10);
+          if (numA !== numB) return numA - numB;
+          return matchA[2].localeCompare(matchB[2], 'ar', { numeric: true });
+        }
+        if (matchA) return -1;
+        if (matchB) return 1;
+        return rawA.localeCompare(rawB, 'ar', { numeric: true });
+      });
+    }
+
+    function isAdminPromoter(promoter) {
+      if (!promoter) return false;
+      return promoter.role === 'admin' || String(promoter.name || '').trim() === 'حنا';
+    }
+
     const INITIAL_BOOKING_RECORDS = [
       // الثلاثاء
       { id: 'init_tue_14', day: 'الثلاثاء', tableId: '14', guestName: 'منصور', pax: '', price: 'by order', promoter: 'وليد', notes: '', createdAt: 1001 },
@@ -789,9 +870,8 @@
       { id: 'init_sat_nt2', day: 'السبت', tableId: NO_TABLE_ID, guestName: 'حور البلوشي', pax: '4 بنات', price: 'Free', promoter: 'صلاح', notes: '', createdAt: 4013 }
     ];
 
-    // State
     let promotersList = JSON.parse(JSON.stringify(DEFAULT_PROMOTERS));
-    let tablesList = JSON.parse(JSON.stringify(DEFAULT_TABLES));
+    let tablesList = sortPhantomTables(DEFAULT_TABLES);
     let allBookingRecords = [];
     let loggedInPromoter = null;
     let currentDay = 'الجمعة';
@@ -801,7 +881,6 @@
     let currentUser = null;
     let appId = 'default-app-id';
 
-    // Dual-Layer Persistence Keys & Timestamp Tracking
     const STORAGE_KEYS = {
       tables: 'phantom_tables_v2_data',
       tablesUpdatedAt: 'phantom_tables_v2_updatedAt',
@@ -892,17 +971,19 @@
         badge.textContent = 'جاري حفظ ومزامنة الطاولات... ⏳';
       } else if (state === 'SAVED_LOCAL') {
         badge.className = 'text-xs font-extrabold text-sky-400';
-        badge.textContent = 'تم الحفظ على الجهاز بنجاح ✅';
+        badge.textContent = 'تم الحفظ والترتيب على الجهاز ✅';
       } else {
         badge.className = 'text-xs font-extrabold text-emerald-400';
-        badge.textContent = 'تم الحفظ أونلاين وعلى الجهاز ✅';
+        badge.textContent = 'تم الحفظ والترتيب أونلاين وعلى الجهاز ✅';
       }
     }
 
     function hydrateFromLocalStorage() {
       const savedTables = readLocalJson(STORAGE_KEYS.tables, null);
       if (Array.isArray(savedTables) && savedTables.length > 0) {
-        tablesList = savedTables;
+        tablesList = sortPhantomTables(savedTables);
+      } else {
+        tablesList = sortPhantomTables(DEFAULT_TABLES);
       }
 
       const savedPromoters = readLocalJson(STORAGE_KEYS.promoters, null);
@@ -918,7 +999,6 @@
       }
     }
 
-    // Firestore Refs (Strict Rule 1 paths)
     function getBookingsCol() {
       return collection(db, 'artifacts', appId, 'public', 'data', 'phantom_bookings_v2');
     }
@@ -935,7 +1015,6 @@
       return doc(db, 'artifacts', appId, 'public', 'data', 'phantom_promoters_v2', '_master_promoters_state');
     }
 
-    // Promoter Login & Session Management
     function refreshPromoterDropdowns() {
       const select = document.getElementById('loginPromoterSelect');
       if (!select) return;
@@ -944,12 +1023,38 @@
       promotersList.forEach(p => {
         const opt = document.createElement('option');
         opt.value = p.id;
-        opt.textContent = p.role === 'admin' ? `${p.name} (مدير)` : p.name;
+        opt.textContent = isAdminPromoter(p) ? `${p.name} (أدمن)` : p.name;
         select.appendChild(opt);
       });
       if (previousVal && promotersList.some(p => p.id === previousVal)) {
         select.value = previousVal;
       }
+    }
+
+    function syncAdminControlsVisibility() {
+      const admin = isAdminPromoter(loggedInPromoter);
+      const roleBadge = document.getElementById('activePromoterRoleBadge');
+      const adminWhatsappBtn = document.getElementById('adminWhatsappBtn');
+      const adminPdfBtn = document.getElementById('adminPdfBtn');
+      const adminManageTablesBtn = document.getElementById('adminManageTablesBtn');
+      const adminResetBtn = document.getElementById('adminResetTablesBtn');
+      const adminPinsBtn = document.getElementById('adminPinsBtn');
+      const adminBottomBar = document.getElementById('adminBottomActionBar');
+
+      roleBadge.classList.toggle('hidden', !admin);
+      if (adminWhatsappBtn) adminWhatsappBtn.classList.toggle('hidden', !admin);
+      if (adminPdfBtn) adminPdfBtn.classList.toggle('hidden', !admin);
+      if (adminManageTablesBtn) adminManageTablesBtn.classList.toggle('hidden', !admin);
+      if (adminResetBtn) adminResetBtn.classList.toggle('hidden', !admin);
+      if (adminPinsBtn) adminPinsBtn.classList.toggle('hidden', !admin);
+
+      if (adminBottomBar) {
+        adminBottomBar.classList.toggle('hidden', !admin);
+        adminBottomBar.classList.toggle('flex', admin);
+      }
+
+      document.getElementById('mainAppWrapper').classList.toggle('pb-28', admin);
+      document.getElementById('mainAppWrapper').classList.toggle('pb-10', !admin);
     }
 
     function applyLoggedInState(promoter) {
@@ -960,16 +1065,7 @@
       document.getElementById('loginScreenOverlay').classList.remove('flex');
       document.getElementById('activePromoterNameBadge').textContent = promoter.name;
 
-      const roleBadge = document.getElementById('activePromoterRoleBadge');
-      const adminBtn = document.getElementById('adminPinsBtn');
-      if (promoter.role === 'admin') {
-        roleBadge.classList.remove('hidden');
-        adminBtn.classList.remove('hidden');
-      } else {
-        roleBadge.classList.add('hidden');
-        adminBtn.classList.add('hidden');
-      }
-
+      syncAdminControlsVisibility();
       renderDayTabs();
       renderBoard();
     }
@@ -988,6 +1084,7 @@
       localStorage.removeItem(STORAGE_KEYS.sessionPromoterId);
       document.getElementById('loginPromoterPin').value = '';
       document.getElementById('loginErrorMsg').classList.add('hidden');
+      syncAdminControlsVisibility();
       refreshPromoterDropdowns();
       const overlay = document.getElementById('loginScreenOverlay');
       overlay.classList.remove('hidden');
@@ -1011,9 +1108,72 @@
       showToast(`أهلاً بك يا ${matched.name} 👋`);
     }
 
-    // Persist Tables State Atomically
+    function openAdminResetModal() {
+      if (!isAdminPromoter(loggedInPromoter)) {
+        showToast('هذه الميزة متاحة للأدمن فقط 🔒');
+        return;
+      }
+      const daySpan = document.getElementById('resetModalDayName');
+      if (daySpan) daySpan.textContent = currentDay;
+      const modal = document.getElementById('adminResetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAdminResetModal() {
+      const modal = document.getElementById('adminResetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function executeAdminReset(scope) {
+      if (!isAdminPromoter(loggedInPromoter)) return;
+      closeAdminResetModal();
+
+      const targetRecords = scope === 'week'
+        ? [...allBookingRecords]
+        : allBookingRecords.filter(b => b.day === currentDay);
+
+      if (targetRecords.length === 0) {
+        showToast(scope === 'week' ? 'لا توجد حجوزات في الأسبوع لتصفيرها' : `لا توجد حجوزات في يوم ${currentDay} لتصفيرها`);
+        return;
+      }
+
+      const confirmTitle = scope === 'week'
+        ? 'تصفير حجوزات كامل الأسبوع ⚠️'
+        : `تصفير حجوزات يوم ${currentDay}`;
+      const confirmMsg = scope === 'week'
+        ? `سيتم مسح جميع حجوزات الأسبوع (${targetRecords.length} حجز) وتفريغ كل الطاولات عند جميع المروجين. هل أنت متأكد؟`
+        : `سيتم مسح جميع حجوزات يوم (${currentDay}) فقط (${targetRecords.length} حجز) وإعادة جميع طاولاته فاضية. هل أنت متأكد؟`;
+
+      showConfirmDialog(confirmTitle, confirmMsg, async () => {
+        try {
+          if (currentUser && db) {
+            updateSyncBadge('SYNCING');
+            await Promise.all(targetRecords.map(rec => deleteDoc(doc(getBookingsCol(), rec.id))));
+            updateSyncBadge('ONLINE');
+          }
+
+          if (scope === 'week') {
+            allBookingRecords = [];
+          } else {
+            allBookingRecords = allBookingRecords.filter(b => b.day !== currentDay);
+          }
+
+          writeLocalJson(STORAGE_KEYS.bookings, allBookingRecords);
+          renderDayTabs();
+          renderBoard();
+          showToast(scope === 'week' ? 'تم تصفير حجوزات كامل الأسبوع بنجاح 🧹' : `تم تصفير حجوزات يوم ${currentDay} بنجاح 🧹`);
+        } catch (err) {
+          console.error('Admin reset error:', err);
+          showToast('حدث خطأ أثناء تصفير الحجوزات، تحقق من الاتصال');
+        }
+      });
+    }
+
     async function persistTablesState(updatedTables, showConfirmationToast = false) {
-      const normalizedTables = updatedTables.map((t, idx) => ({
+      const sortedTables = sortPhantomTables(updatedTables);
+      const normalizedTables = sortedTables.map((t, idx) => ({
         id: String(t.id).trim(),
         zone: t.zone || 'صالة',
         order: idx
@@ -1038,24 +1198,24 @@
           });
           updateSyncBadge('ONLINE');
           updateTablesModalSaveBadge('SAVED_ONLINE');
-          if (showConfirmationToast) showToast('تم حفظ ومزامنة قائمة الطاولات أونلاين بنجاح ✅');
+          if (showConfirmationToast) showToast('تم ترتيب وحفظ قائمة الطاولات أونلاين بنجاح ✅');
         } catch (err) {
           console.error('Persist tables cloud error:', err);
           updateSyncBadge('LOCAL');
           updateTablesModalSaveBadge('SAVED_LOCAL');
-          if (showConfirmationToast) showToast('تم حفظ الطاولات على جهازك بنجاح ✅');
+          if (showConfirmationToast) showToast('تم ترتيب وحفظ الطاولات على جهازك بنجاح ✅');
         }
       } else {
         updateTablesModalSaveBadge('SAVED_LOCAL');
-        if (showConfirmationToast) showToast('تم حفظ الطاولات على جهازك بنجاح ✅');
+        if (showConfirmationToast) showToast('تم ترتيب وحفظ الطاولات على جهازك بنجاح ✅');
       }
     }
 
     async function forceSaveAndSyncTables() {
+      if (!isAdminPromoter(loggedInPromoter)) return;
       await persistTablesState(tablesList, true);
     }
 
-    // Seed Cloud Collections ONLY if BOTH Cloud and LocalStorage have no saved data
     async function seedCloudIfEmpty() {
       if (!currentUser || !db) return;
       try {
@@ -1073,9 +1233,14 @@
         const localTablesTs = getLocalTablesUpdatedAt();
 
         if (tabSnap.empty) {
-          const initialTablesToPush = (Array.isArray(localSavedTables) && localSavedTables.length > 0)
+          const sourceTables = (Array.isArray(localSavedTables) && localSavedTables.length > 0)
             ? localSavedTables
-            : DEFAULT_TABLES.map((t, idx) => ({ id: t.id, zone: t.zone, order: idx }));
+            : DEFAULT_TABLES;
+          const initialTablesToPush = sortPhantomTables(sourceTables).map((t, idx) => ({
+            id: String(t.id).trim(),
+            zone: t.zone || 'صالة',
+            order: idx
+          }));
           await setDoc(getTablesMasterDoc(), {
             tables: initialTablesToPush,
             lastUpdated: localTablesTs || Date.now()
@@ -1084,8 +1249,13 @@
           const masterDocSnap = tabSnap.docs.find(d => d.id === '_master_tables_state');
           const remoteTs = masterDocSnap ? (Number(masterDocSnap.data().lastUpdated) || 0) : 0;
           if (localTablesTs > remoteTs) {
+            const sortedLocal = sortPhantomTables(localSavedTables).map((t, idx) => ({
+              id: String(t.id).trim(),
+              zone: t.zone || 'صالة',
+              order: idx
+            }));
             await setDoc(getTablesMasterDoc(), {
-              tables: localSavedTables,
+              tables: sortedLocal,
               lastUpdated: localTablesTs
             });
           }
@@ -1109,7 +1279,6 @@
       }
     }
 
-    // Helper: Get Single Booking per Table & Unassigned Bookings for a Day
     function getDayBookingsState(dayName) {
       const dayRecords = allBookingRecords.filter(b => b.day === dayName);
       const tableMap = {};
@@ -1119,10 +1288,8 @@
         if (!rec.tableId || rec.tableId === NO_TABLE_ID) {
           unassigned.push(rec);
         } else if (!tableMap[rec.tableId]) {
-          // Strict 1-booking-per-table lock
           tableMap[rec.tableId] = rec;
         } else {
-          // Any unexpected legacy duplicate becomes unassigned rather than overwriting
           unassigned.push(rec);
         }
       });
@@ -1132,11 +1299,10 @@
 
     function canCurrentUserModifyBooking(booking) {
       if (!loggedInPromoter) return false;
-      if (loggedInPromoter.role === 'admin') return true;
+      if (isAdminPromoter(loggedInPromoter)) return true;
       return booking.promoter === loggedInPromoter.name;
     }
 
-    // Render Day Tabs with Live Counters
     function renderDayTabs() {
       const container = document.getElementById('dayTabsContainer');
       if (!container) return;
@@ -1181,18 +1347,17 @@
       renderBoard();
     }
 
-    // Render Main Board (Unassigned Section + Zones Grid)
     function renderBoard() {
+      const sortedAllTables = sortPhantomTables(tablesList);
       const { tableMap, unassigned } = getDayBookingsState(currentDay);
       const searchQuery = (document.getElementById('boardSearchInput')?.value || '').trim().toLowerCase();
 
       const bookedCount = Object.keys(tableMap).length;
-      const availableCount = Math.max(0, tablesList.length - bookedCount);
+      const availableCount = Math.max(0, sortedAllTables.length - bookedCount);
 
       document.getElementById('bookedCountStat').textContent = String(bookedCount);
       document.getElementById('availableCountStat').textContent = String(availableCount);
 
-      // Render Unassigned Bookings
       const unassignedContainer = document.getElementById('unassignedListContainer');
       const filteredUnassigned = unassigned.filter(b => {
         if (!searchQuery) return true;
@@ -1241,15 +1406,14 @@
         });
       }
 
-      // Render Zones & Tables
       const zonesContainer = document.getElementById('zonesBoardContainer');
       zonesContainer.innerHTML = '';
 
       const zonesOrder = ['VIP', 'صالة', 'علوي / بار'];
-      const allZones = [...new Set([...zonesOrder, ...tablesList.map(t => t.zone || 'صالة')])];
+      const allZones = [...new Set([...zonesOrder, ...sortedAllTables.map(t => t.zone || 'صالة')])];
 
       allZones.forEach(zoneName => {
-        const zoneTables = tablesList.filter(t => (t.zone || 'صالة') === zoneName);
+        const zoneTables = sortedAllTables.filter(t => (t.zone || 'صالة') === zoneName);
         if (zoneTables.length === 0) return;
 
         const visibleTables = zoneTables.filter(t => {
@@ -1290,7 +1454,6 @@
           const card = document.createElement('div');
 
           if (!booking) {
-            // Available Table Card
             card.onclick = () => openAddBookingModal(t.id);
             card.className = 'cursor-pointer rounded-2xl bg-[#111815] hover:bg-[#15221c] border border-emerald-500/35 p-3.5 flex flex-col justify-between min-h-[112px] transition active:scale-95 shadow-md';
             card.innerHTML = `
@@ -1304,7 +1467,6 @@
               </div>
             `;
           } else {
-            // Booked Table Card (Locked against double booking)
             const canEdit = canCurrentUserModifyBooking(booking);
             card.onclick = () => {
               if (canEdit) {
@@ -1339,22 +1501,20 @@
       });
     }
 
-    // Populate ONLY Available Tables + No Table in Booking Modal Dropdown
     function populateAvailableTablesDropdown(preselectedTableId = null, editingBookingId = null) {
       const selectedDay = document.getElementById('bookingDaySelect').value || currentDay;
       const select = document.getElementById('bookingTableSelect');
       const { tableMap } = getDayBookingsState(selectedDay);
+      const sortedTables = sortPhantomTables(tablesList);
 
       select.innerHTML = '';
 
-      // Always include "بدون رقم طاولة"
       const noTableOpt = document.createElement('option');
       noTableOpt.value = NO_TABLE_ID;
       noTableOpt.textContent = '🚶 بدون رقم طاولة (قائمة انتظار)';
       select.appendChild(noTableOpt);
 
-      // Include ONLY currently available tables on selectedDay (or the booking's own current table if editing)
-      tablesList.forEach(t => {
+      sortedTables.forEach(t => {
         const existingBooking = tableMap[t.id];
         const isOwnTable = editingBookingId && existingBooking && existingBooking.id === editingBookingId;
         if (!existingBooking || isOwnTable) {
@@ -1450,7 +1610,6 @@
 
       if (!guestName) return;
 
-      // Double-check table isn't booked by someone else in the meantime
       if (tableId !== NO_TABLE_ID) {
         const conflict = allBookingRecords.find(b => b.day === day && b.tableId === tableId && b.id !== editingId);
         if (conflict) {
@@ -1523,8 +1682,11 @@
       );
     }
 
-    // Manage Tables Modal (Stacked Mobile-Friendly Cards)
     function openManageTablesModal() {
+      if (!isAdminPromoter(loggedInPromoter)) {
+        showToast('إدارة الطاولات متاحة للأدمن فقط 🔒');
+        return;
+      }
       document.getElementById('newTableIdInput').value = '';
       document.getElementById('bulkFromInput').value = '';
       document.getElementById('bulkToInput').value = '';
@@ -1547,10 +1709,11 @@
       const countBadge = document.getElementById('totalTablesManageCount');
       if (!container) return;
 
-      countBadge.textContent = String(tablesList.length);
+      const sortedTables = sortPhantomTables(tablesList);
+      countBadge.textContent = String(sortedTables.length);
       const q = (document.getElementById('manageTablesSearch')?.value || '').trim().toLowerCase();
 
-      const filtered = tablesList.filter(t =>
+      const filtered = sortedTables.filter(t =>
         !q || t.id.toLowerCase().includes(q) || `طاولة ${t.id}`.includes(q) || (t.zone || '').toLowerCase().includes(q)
       );
 
@@ -1592,6 +1755,7 @@
 
     async function handleAddNewTable(e) {
       e.preventDefault();
+      if (!isAdminPromoter(loggedInPromoter)) return;
       const rawId = document.getElementById('newTableIdInput').value.trim();
       const zone = document.getElementById('newTableZoneInput').value;
       if (!rawId) return;
@@ -1601,14 +1765,15 @@
         return;
       }
 
-      const nextTables = [...tablesList, { id: rawId, zone, order: tablesList.length }];
+      const nextTables = sortPhantomTables([...tablesList, { id: rawId, zone }]);
       document.getElementById('newTableIdInput').value = '';
       await persistTablesState(nextTables, false);
-      showToast(`تمت إضافة وحفظ طاولة "${rawId}" ✅`);
+      showToast(`تمت إضافة وترتيب طاولة "${rawId}" ✅`);
     }
 
     async function handleBulkAddTables(e) {
       e.preventDefault();
+      if (!isAdminPromoter(loggedInPromoter)) return;
       const fromNum = parseInt(document.getElementById('bulkFromInput').value, 10);
       const toNum = parseInt(document.getElementById('bulkToInput').value, 10);
       const zone = document.getElementById('bulkZoneInput').value;
@@ -1627,7 +1792,7 @@
       for (let num = fromNum; num <= toNum; num++) {
         const idStr = String(num);
         if (!tablesList.some(t => t.id.toLowerCase() === idStr.toLowerCase())) {
-          toCreate.push({ id: idStr, zone, order: tablesList.length + toCreate.length });
+          toCreate.push({ id: idStr, zone });
         }
       }
 
@@ -1636,21 +1801,23 @@
         return;
       }
 
-      const nextTables = [...tablesList, ...toCreate];
+      const nextTables = sortPhantomTables([...tablesList, ...toCreate]);
       document.getElementById('bulkFromInput').value = '';
       document.getElementById('bulkToInput').value = '';
       await persistTablesState(nextTables, false);
-      showToast(`تمت إضافة وحفظ ${toCreate.length} طاولة جديدة ✅`);
+      showToast(`تمت إضافة وترتيب ${toCreate.length} طاولة جديدة ✅`);
     }
 
     async function updateTableZone(tableId, newZone) {
+      if (!isAdminPromoter(loggedInPromoter)) return;
       if (!tablesList.some(t => t.id === tableId)) return;
-      const nextTables = tablesList.map(t => t.id === tableId ? { ...t, zone: newZone } : t);
+      const nextTables = sortPhantomTables(tablesList.map(t => t.id === tableId ? { ...t, zone: newZone } : t));
       await persistTablesState(nextTables, false);
       showToast(`تم حفظ تعديل طاولة ${tableId} إلى قسم ${newZone} ✅`);
     }
 
     function requestDeleteTable(tableId) {
+      if (!isAdminPromoter(loggedInPromoter)) return;
       const linkedBookings = allBookingRecords.filter(b => b.tableId === tableId);
       const warningText = linkedBookings.length > 0
         ? `يوجد ${linkedBookings.length} حجز مسجل على طاولة (${tableId}) خلال الأسبوع؛ عند حذف الطاولة سيتم تحويل هذه الحجوزات تلقائياً إلى قسم "بدون رقم طاولة" حتى لا تضيع بيانات الزبائن. هل تريد المتابعة؟`
@@ -1668,9 +1835,9 @@
             writeLocalJson(STORAGE_KEYS.bookings, allBookingRecords);
           }
 
-          const nextTables = tablesList.filter(t => t.id !== tableId);
+          const nextTables = sortPhantomTables(tablesList.filter(t => t.id !== tableId));
           await persistTablesState(nextTables, false);
-          showToast(`تم حذف طاولة ${tableId} وحفظ التغيير نهائياً ✅`);
+          showToast(`تم حذف طاولة ${tableId} وإعادة ترتيب الجدول ✅`);
         } catch (err) {
           console.error('Delete table error:', err);
           showToast('تعذر حذف الطاولة، حاول مرة أخرى');
@@ -1678,9 +1845,12 @@
       });
     }
 
-    // Admin Promoters & PINs Modal
+    // Admin Promoters & Co-Admins Management Modal
     function openPromotersAdminModal() {
-      if (!loggedInPromoter || loggedInPromoter.role !== 'admin') return;
+      if (!isAdminPromoter(loggedInPromoter)) {
+        showToast('إدارة الأكواد متاحة للأدمن فقط 🔒');
+        return;
+      }
       renderPromotersEditor();
       const modal = document.getElementById('promotersAdminModal');
       modal.classList.remove('hidden');
@@ -1699,14 +1869,24 @@
       container.innerHTML = '';
 
       promotersList.forEach(p => {
+        const isPrimaryOwner = String(p.name || '').trim() === 'حنا' && p.id === 'p_hanna';
         const row = document.createElement('div');
-        row.className = 'rounded-2xl bg-[#191922] border border-white/10 p-3 flex items-center justify-between gap-2';
+        row.className = 'rounded-2xl bg-[#191922] border border-white/10 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
         row.innerHTML = `
           <div>
-            <p class="text-sm font-black text-white">${p.name} ${p.role === 'admin' ? '<span class="text-[10px] text-amber-400">(مدير)</span>' : ''}</p>
+            <p class="text-sm font-black text-white">
+              ${p.name}
+              ${p.role === 'admin' ? '<span class="mr-1 px-2 py-0.5 rounded bg-amber-500/20 text-[10px] text-amber-300 font-black">أدمن</span>' : '<span class="mr-1 px-2 py-0.5 rounded bg-zinc-800 text-[10px] text-zinc-400 font-bold">مروج</span>'}
+            </p>
           </div>
-          <div class="flex items-center gap-2">
-            <input id="pin_edit_${p.id}" type="text" value="${p.pin}" class="w-24 px-2.5 py-1.5 rounded-xl bg-[#111117] border border-white/15 text-xs font-black text-center text-amber-300" />
+          <div class="flex items-center gap-2 flex-wrap">
+            ${!isPrimaryOwner ? `
+              <select onchange="togglePromoterAdminRole('${p.id}', this.value)" class="px-2 py-1.5 rounded-xl bg-[#111117] border border-white/15 text-[11px] font-black text-amber-300">
+                <option value="promoter" ${p.role !== 'admin' ? 'selected' : ''}>مروج</option>
+                <option value="admin" ${p.role === 'admin' ? 'selected' : ''}>أدمن</option>
+              </select>
+            ` : ''}
+            <input id="pin_edit_${p.id}" type="text" value="${p.pin}" class="w-20 px-2.5 py-1.5 rounded-xl bg-[#111117] border border-white/15 text-xs font-black text-center text-amber-300" />
             <button type="button" onclick="updatePromoterPin('${p.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-300 text-xs font-black">
               حفظ
             </button>
@@ -1716,7 +1896,29 @@
       });
     }
 
+    async function togglePromoterAdminRole(promoterId, nextRole) {
+      if (!isAdminPromoter(loggedInPromoter)) return;
+      const target = promotersList.find(p => p.id === promoterId);
+      if (!target) return;
+      if (String(target.name || '').trim() === 'حنا' && target.id === 'p_hanna') return;
+
+      promotersList = promotersList.map(p => p.id === promoterId ? { ...p, role: nextRole === 'admin' ? 'admin' : 'promoter' } : p);
+      writeLocalJson(STORAGE_KEYS.promoters, promotersList);
+      refreshPromoterDropdowns();
+      renderPromotersEditor();
+
+      try {
+        if (currentUser && db) {
+          await setDoc(getPromotersMasterDoc(), { promoters: promotersList, lastUpdated: Date.now() });
+        }
+        showToast(nextRole === 'admin' ? `تم ترقية ${target.name} إلى أدمن ✓` : `تم تعيين ${target.name} كمروج ✓`);
+      } catch (err) {
+        console.error('Role update error:', err);
+      }
+    }
+
     async function updatePromoterPin(promoterId) {
+      if (!isAdminPromoter(loggedInPromoter)) return;
       const input = document.getElementById(`pin_edit_${promoterId}`);
       if (!input) return;
       const newPin = input.value.trim();
@@ -1739,12 +1941,14 @@
 
     async function handleAddPromoter(e) {
       e.preventDefault();
+      if (!isAdminPromoter(loggedInPromoter)) return;
       const name = document.getElementById('newPromoterName').value.trim();
       const pin = document.getElementById('newPromoterPin').value.trim();
+      const role = document.getElementById('newPromoterRole')?.value === 'admin' ? 'admin' : 'promoter';
       if (!name || !pin) return;
 
       const id = `prom_${Date.now()}`;
-      promotersList = [...promotersList, { id, name, pin, role: 'promoter' }];
+      promotersList = [...promotersList, { id, name, pin, role }];
       writeLocalJson(STORAGE_KEYS.promoters, promotersList);
       refreshPromoterDropdowns();
       renderPromotersEditor();
@@ -1755,14 +1959,19 @@
         }
         document.getElementById('newPromoterName').value = '';
         document.getElementById('newPromoterPin').value = '';
-        showToast(`تمت إضافة المروج ${name} بكود ${pin} ✓`);
+        if (document.getElementById('newPromoterRole')) document.getElementById('newPromoterRole').value = 'promoter';
+        showToast(role === 'admin' ? `تمت إضافة الأدمن الجديد ${name} بكود ${pin} ✓` : `تمت إضافة المروج ${name} بكود ${pin} ✓`);
       } catch (err) {
         console.error('Add promoter error:', err);
       }
     }
 
-    // Smart WhatsApp Parser & Batch Importer
+    // Smart WhatsApp Parser & Batch Importer (Admin Only)
     function openWhatsAppImportModal() {
+      if (!isAdminPromoter(loggedInPromoter)) {
+        showToast('الاستيراد من الواتساب متاح للأدمن فقط 🔒');
+        return;
+      }
       const daySel = document.getElementById('waDefaultDaySelect');
       daySel.innerHTML = DAYS_OF_WEEK.map(d => `<option value="${d}">${d}</option>`).join('');
       daySel.value = currentDay;
@@ -1818,6 +2027,7 @@
     }
 
     function parseWhatsAppMessages() {
+      if (!isAdminPromoter(loggedInPromoter)) return;
       const raw = normalizeArabicDigits(document.getElementById('whatsappRawTextarea').value || '');
       const defaultDay = document.getElementById('waDefaultDaySelect').value || currentDay;
       const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -1832,13 +2042,11 @@
       const results = [];
 
       lines.forEach(line => {
-        // Ignore timestamp-only or header-only lines
         if (/^\d{1,2}:\d{2}\s*(am|pm)?$/i.test(line)) return;
         if (/^الطاولات المحجوزة/.test(line)) {
           contextDay = detectDayInLine(line, contextDay);
           return;
         }
-        // Check if line is just a WhatsApp sender name
         if (/^(Walid 2|Dou Dou Phantom|Salah|Hamza Phantom|Heisham Icon|Heisham|Hala Hr|Soufiane|Aboud Trend|You)$/i.test(line)) {
           contextSender = detectPromoterInText(line, contextSender);
           return;
@@ -1848,14 +2056,12 @@
         let promoter = contextSender;
         let working = line;
 
-        // Extract promoter after === if present
         if (working.includes('===')) {
           const parts = working.split('===');
           working = parts[0].trim();
           promoter = detectPromoterInText(parts[1], promoter);
         }
 
-        // Extract Table ID
         let tableId = NO_TABLE_ID;
         const tableMatch = working.match(/(?:طاولة|طاوله|طوله)\s*([A-Za-z0-9#]+)/i);
         if (tableMatch) {
@@ -1863,7 +2069,6 @@
           working = working.replace(tableMatch[0], ' ');
         }
 
-        // Extract Price (Free, مشاريب, or 3-4 digit numbers like 600, 800, 1000, 1500, 2000, 3000)
         let price = '';
         if (/\bfree\b/i.test(working)) {
           price = 'Free';
@@ -1879,7 +2084,6 @@
           }
         }
 
-        // Extract Pax (e.g., 4 اشخاص, 3 بنات, بنتين, شخصين)
         let pax = '';
         const paxMatch = working.match(/(\d+\s*(?:اشخاص|أشخاص|بنات|شخص)|بنتين|شخصين|ثلاث\s*اشخاص|ثلاث\s*بنات)/);
         if (paxMatch) {
@@ -1887,7 +2091,6 @@
           working = working.replace(paxMatch[0], ' ');
         }
 
-        // Clean remaining separators & day words to get Guest Name
         working = working
           .replace(/(?:يوم\s*)?(?:الأحد|الاحد|الإثنين|الاثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|الجمعه|السبت)/g, ' ')
           .replace(/[\/\-–—]+/g, ' ')
@@ -1896,7 +2099,6 @@
 
         const guestName = working || 'حجز واتساب';
 
-        // Match existing table ID case-insensitively
         if (tableId !== NO_TABLE_ID) {
           const matchedTable = tablesList.find(t => t.id.toLowerCase() === tableId.toLowerCase());
           if (matchedTable) tableId = matchedTable.id;
@@ -1927,6 +2129,7 @@
       wrapper.classList.remove('hidden');
       footer.classList.remove('hidden');
       container.innerHTML = '';
+      const sortedTables = sortPhantomTables(tablesList);
 
       parsedWhatsAppRows.forEach((row, idx) => {
         const { tableMap } = getDayBookingsState(row.day);
@@ -1947,7 +2150,7 @@
             </select>
             <select onchange="updateParsedWaRow(${idx}, 'tableId', this.value)" class="px-2 py-1.5 rounded-xl bg-[#111117] border border-white/15 text-xs font-bold text-white">
               <option value="${NO_TABLE_ID}" ${row.tableId === NO_TABLE_ID ? 'selected' : ''}>🚶 بدون طاولة</option>
-              ${tablesList.map(t => `<option value="${t.id}" ${row.tableId === t.id ? 'selected' : ''}>طاولة ${t.id}</option>`).join('')}
+              ${sortedTables.map(t => `<option value="${t.id}" ${row.tableId === t.id ? 'selected' : ''}>طاولة ${t.id}</option>`).join('')}
             </select>
             <input type="text" value="${row.guestName}" onchange="updateParsedWaRow(${idx}, 'guestName', this.value)" placeholder="الاسم" class="px-2.5 py-1.5 rounded-xl bg-[#111117] border border-white/15 text-xs font-bold text-white" />
             <input type="text" value="${row.pax}" onchange="updateParsedWaRow(${idx}, 'pax', this.value)" placeholder="العدد" class="px-2.5 py-1.5 rounded-xl bg-[#111117] border border-white/15 text-xs font-bold text-white" />
@@ -1970,6 +2173,7 @@
     }
 
     async function commitParsedWhatsAppBookings() {
+      if (!isAdminPromoter(loggedInPromoter)) return;
       if (parsedWhatsAppRows.length === 0) return;
 
       const newRecords = [];
@@ -2025,12 +2229,17 @@
       }
     }
 
-    // Copy Day Bookings for WhatsApp
+    // Copy Day Bookings for WhatsApp (Admin Only)
     function copyDayListForWhatsApp() {
+      if (!isAdminPromoter(loggedInPromoter)) {
+        showToast('نسخ القائمة متاح للأدمن فقط 🔒');
+        return;
+      }
       const { tableMap, unassigned } = getDayBookingsState(currentDay);
+      const sortedTables = sortPhantomTables(tablesList);
       const lines = [`الطاولات المحجوزة ${currentDay}`, ''];
 
-      tablesList.forEach(t => {
+      sortedTables.forEach(t => {
         const b = tableMap[t.id];
         if (b) {
           const pricePart = b.price ? ` / ${b.price}` : '';
@@ -2065,12 +2274,12 @@
       document.body.removeChild(textarea);
     }
 
-    // Official A4 PDF & High-Res PNG Export (Exact match to RESERVATION LIST OF PHANTOM)
     function getOrderedRowsForExport() {
       const { tableMap, unassigned } = getDayBookingsState(currentDay);
+      const sortedTables = sortPhantomTables(tablesList);
       const rows = [];
 
-      tablesList.forEach(t => {
+      sortedTables.forEach(t => {
         const b = tableMap[t.id];
         if (b) {
           rows.push({
@@ -2099,6 +2308,10 @@
     }
 
     function openPdfExportModal() {
+      if (!isAdminPromoter(loggedInPromoter)) {
+        showToast('تصدير PDF متاح للأدمن فقط 🔒');
+        return;
+      }
       const todayStr = new Date().toLocaleDateString('en-GB');
       document.getElementById('pdfSheetDateInput').value = `${currentDay} - ${todayStr}`;
       renderPdfPreviewSheet();
@@ -2139,18 +2352,16 @@
       }
     }
 
-    // Helper: Render the exact 35-row RESERVATION LIST OF PHANTOM sheet onto a crisp high-res HTML5 Canvas
     function buildSheetCanvas() {
       const dateText = document.getElementById('pdfSheetDateInput').value.trim();
       const rows = getOrderedRowsForExport();
       const totalRows = Math.max(35, rows.length);
 
-      // A4 Ratio at ~180 DPI (1488 x 2105 px)
       const W = 1488;
       const rowH = 48;
       const marginX = 74;
       const startY = 85;
-      const tableW = W - marginX * 2; // 1340
+      const tableW = W - marginX * 2;
       const H = Math.max(2105, startY + (totalRows + 4) * rowH + 100);
 
       const canvas = document.createElement('canvas');
@@ -2158,7 +2369,6 @@
       canvas.height = H;
       const ctx = canvas.getContext('2d');
 
-      // White background
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, W, H);
 
@@ -2167,7 +2377,6 @@
       ctx.fillStyle = '#000000';
       ctx.textBaseline = 'middle';
 
-      // Column widths summing to 1340: NO(75), NAME(415), PAX(135), PAX CAME(165), TABLE(130), PRICE(140), NOTE(280)
       const cols = [
         { label: 'NO', w: 75, align: 'center' },
         { label: 'NAME', w: 415, align: 'left' },
@@ -2178,7 +2387,6 @@
         { label: 'NOTE', w: 280, align: 'left' }
       ];
 
-      // Row 0: Title Banner
       let y = startY;
       ctx.fillStyle = '#f3f4f6';
       ctx.fillRect(marginX, y, tableW, rowH + 6);
@@ -2188,14 +2396,12 @@
       ctx.textAlign = 'center';
       ctx.fillText('RESERVATION LIST OF PHANTOM', marginX + tableW / 2, y + (rowH + 6) / 2);
 
-      // Row 1: DATE line
       y += rowH + 6;
       ctx.strokeRect(marginX, y, tableW, rowH);
       ctx.font = 'bold 22px Arial, Cairo, sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(`DATE :-   ${dateText}`, marginX + 16, y + rowH / 2);
 
-      // Row 2: Column Headers
       y += rowH;
       ctx.fillStyle = '#f3f4f6';
       ctx.fillRect(marginX, y, tableW, rowH);
@@ -2209,7 +2415,6 @@
         x += c.w;
       });
 
-      // Data Rows (1 .. 35)
       for (let i = 0; i < totalRows; i++) {
         y += rowH;
         const item = rows[i] || { name: '', pax: '', paxCame: '', table: '', price: '', note: '' };
@@ -2246,8 +2451,8 @@
       return canvas;
     }
 
-    // 1) Direct PDF Generator & Download (Uses jsPDF + High-Res Sheet Image so Arabic & English render crisply)
     function downloadDirectVectorPdf() {
+      if (!isAdminPromoter(loggedInPromoter)) return;
       const btn = document.getElementById('downloadDirectPdfBtn');
       const originalLabel = btn ? btn.textContent : '';
       try {
@@ -2267,10 +2472,8 @@
           const pageH = pdf.internal.pageSize.getHeight();
           pdf.addImage(imgData, 'JPEG', 0, 0, pageW, pageH);
 
-          // Trigger direct download
           pdf.save(fileName);
 
-          // Fallback for mobile WebViews that block blob downloads: also offer direct blob link
           const blob = pdf.output('blob');
           const blobUrl = URL.createObjectURL(blob);
           const link = document.createElement('a');
@@ -2283,7 +2486,6 @@
 
           showToast('تم إنشاء وتنزيل ملف الـ PDF بنجاح 📥');
         } else {
-          // Fallback if jsPDF CDN was blocked: download PNG directly
           downloadHighResPngSheet();
         }
       } catch (err) {
@@ -2295,8 +2497,8 @@
       }
     }
 
-    // 2) Direct High-Res PNG Image Download (Always works on Samsung/iPhone Gallery)
     function downloadHighResPngSheet() {
+      if (!isAdminPromoter(loggedInPromoter)) return;
       try {
         const canvas = buildSheetCanvas();
         const dataUrl = canvas.toDataURL('image/png');
@@ -2316,7 +2518,6 @@
       }
     }
 
-    // Initialize Firebase Cloud Sync
     async function initCloudSync() {
       try {
         if (typeof __firebase_config === 'undefined' || !__firebase_config) {
@@ -2349,7 +2550,7 @@
               refreshPromoterDropdowns();
               if (loggedInPromoter) {
                 const updatedSelf = promotersList.find(p => p.id === loggedInPromoter.id);
-                if (updatedSelf) loggedInPromoter = updatedSelf;
+                if (updatedSelf) applyLoggedInState(updatedSelf);
               } else {
                 restoreSavedSession();
               }
@@ -2366,7 +2567,11 @@
               const remoteData = masterDoc.data();
               const remoteTs = Number(remoteData.lastUpdated) || 0;
               if (remoteTs >= localTs) {
-                tablesList = remoteData.tables.map((t, idx) => ({ id: String(t.id), zone: t.zone || 'صالة', order: idx }));
+                tablesList = sortPhantomTables(remoteData.tables).map((t, idx) => ({
+                  id: String(t.id).trim(),
+                  zone: t.zone || 'صالة',
+                  order: idx
+                }));
                 writeLocalJson(STORAGE_KEYS.tables, tablesList);
                 localStorage.setItem(STORAGE_KEYS.tablesUpdatedAt, String(remoteTs));
                 updateTablesModalSaveBadge('SAVED_ONLINE');
@@ -2396,7 +2601,6 @@
       }
     }
 
-    // Expose global handlers
     window.setStatusFilter = setStatusFilter;
     window.renderBoard = renderBoard;
     window.openAddBookingModal = openAddBookingModal;
@@ -2415,8 +2619,12 @@
     window.forceSaveAndSyncTables = forceSaveAndSyncTables;
     window.openPromotersAdminModal = openPromotersAdminModal;
     window.closePromotersAdminModal = closePromotersAdminModal;
+    window.togglePromoterAdminRole = togglePromoterAdminRole;
     window.updatePromoterPin = updatePromoterPin;
     window.handleAddPromoter = handleAddPromoter;
+    window.openAdminResetModal = openAdminResetModal;
+    window.closeAdminResetModal = closeAdminResetModal;
+    window.executeAdminReset = executeAdminReset;
     window.openWhatsAppImportModal = openWhatsAppImportModal;
     window.closeWhatsAppImportModal = closeWhatsAppImportModal;
     window.parseWhatsAppMessages = parseWhatsAppMessages;
@@ -2431,10 +2639,10 @@
     window.downloadHighResPngSheet = downloadHighResPngSheet;
     window.logoutPromoter = logoutPromoter;
 
-    // Immediate boot & event attachment
     hydrateFromLocalStorage();
     refreshPromoterDropdowns();
     restoreSavedSession();
+    syncAdminControlsVisibility();
     renderDayTabs();
     renderBoard();
 
