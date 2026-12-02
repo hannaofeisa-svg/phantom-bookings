@@ -761,13 +761,13 @@
     import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const PHANTOM_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyARzwvERW9Ls3ND-m38HU4HUAW4k2zNYlE",
+      apiKey: "AIzaSyARrwvERW9Ls3NO-m38hU4HUAW4k2zNYlE",
       authDomain: "phantom-bookings.firebaseapp.com",
       projectId: "phantom-bookings",
       storageBucket: "phantom-bookings.firebasestorage.app",
       messagingSenderId: "93523036128",
       appId: "1:93523036128:web:d7c35a2b291d6799060d85",
-      measurementId: "G-KHPCSZWT41"
+      measurementId: "G-KHPC52WT41"
     };
 
     const DAYS_OF_WEEK = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -1901,7 +1901,6 @@
       });
     }
 
-    // Admin Promoters & Co-Admins Management Modal
     function openPromotersAdminModal() {
       if (!isAdminPromoter(loggedInPromoter)) {
         showToast('إدارة الأكواد متاحة للأدمن فقط 🔒', 3000);
@@ -2022,7 +2021,6 @@
       }
     }
 
-    // Smart WhatsApp Parser & Batch Importer (Admin Only)
     function openWhatsAppImportModal() {
       if (!isAdminPromoter(loggedInPromoter)) {
         showToast('الاستيراد من الواتساب متاح للأدمن فقط 🔒', 3000);
@@ -2313,7 +2311,6 @@
       }
     }
 
-    // Copy Day Bookings for WhatsApp (Admin Only)
     function copyDayListForWhatsApp() {
       if (!isAdminPromoter(loggedInPromoter)) {
         showToast('نسخ القائمة متاح للأدمن فقط 🔒', 3000);
