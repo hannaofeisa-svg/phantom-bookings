@@ -77,7 +77,7 @@
 <body class="min-h-screen bg-[#08080a] text-zinc-100 selection:bg-amber-500 selection:text-black">
 
   <!-- Toast Notification -->
-  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden items-center gap-2 px-5 py-3 rounded-2xl bg-zinc-900/95 border border-amber-500/40 text-amber-300 font-bold text-sm shadow-2xl backdrop-blur-md transition-all">
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden items-center gap-2 px-5 py-3 rounded-2xl bg-zinc-900/95 border border-amber-500/40 text-amber-300 font-bold text-sm shadow-2xl backdrop-blur-md transition-all max-w-[92vw] text-center">
     <span id="toastMessage">تم الحفظ بنجاح</span>
   </div>
 
@@ -191,7 +191,7 @@
             P
           </div>
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-lg sm:text-xl font-black text-white">PHANTOM CLUB</h1>
               <span id="cloudSyncBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-300 border border-amber-500/30 animate-pulse">
                 جاري الاتصال... ⏳
@@ -944,7 +944,7 @@
       });
     }
 
-    function showToast(msg) {
+    function showToast(msg, durationMs = 6000) {
       const banner = document.getElementById('toastBanner');
       const text = document.getElementById('toastMessage');
       if (!banner || !text) return;
@@ -955,7 +955,7 @@
       window.__toastTimer = setTimeout(() => {
         banner.classList.add('hidden');
         banner.classList.remove('flex');
-      }, 3200);
+      }, durationMs);
     }
 
     function showConfirmDialog(title, text, onConfirm) {
@@ -982,7 +982,7 @@
       cancelBtn.onclick = cleanup;
     }
 
-    function updateSyncBadge(status) {
+    function updateSyncBadge(status, errorDetail = '') {
       const badge = document.getElementById('cloudSyncBadge');
       if (!badge) return;
       if (status === 'ONLINE') {
@@ -992,8 +992,8 @@
         badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-300 border border-amber-500/30 animate-pulse';
         badge.textContent = 'جاري المزامنة... ⏳';
       } else {
-        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-500/15 text-sky-300 border border-sky-500/30';
-        badge.textContent = 'محفوظ محلياً 💾';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-red-500/15 text-red-300 border border-red-500/30';
+        badge.textContent = errorDetail ? `محلي (${errorDetail})` : 'محفوظ محلياً 💾';
       }
     }
 
@@ -1142,12 +1142,12 @@
 
       errEl.classList.add('hidden');
       applyLoggedInState(matched);
-      showToast(`أهلاً بك يا ${matched.name} 👋`);
+      showToast(`أهلاً بك يا ${matched.name} 👋`, 3000);
     }
 
     function openAdminResetModal() {
       if (!isAdminPromoter(loggedInPromoter)) {
-        showToast('هذه الميزة متاحة للأدمن فقط 🔒');
+        showToast('هذه الميزة متاحة للأدمن فقط 🔒', 3000);
         return;
       }
       const daySpan = document.getElementById('resetModalDayName');
@@ -1209,10 +1209,10 @@
           writeLocalJson(STORAGE_KEYS.bookings, allBookingRecords);
           renderDayTabs();
           renderBoard();
-          showToast(scope === 'week' ? 'تم تصفير حجوزات كامل الأسبوع أونلاين عند الجميع 🧹' : `تم تصفير حجوزات يوم ${currentDay} أونلاين عند الجميع 🧹`);
+          showToast(scope === 'week' ? 'تم تصفير حجوزات كامل الأسبوع أونلاين عند الجميع 🧹' : `تم تصفير حجوزات يوم ${currentDay} أونلاين عند الجميع 🧹`, 3500);
         } catch (err) {
           console.error('Admin reset error:', err);
-          showToast('حدث خطأ أثناء تصفير الحجوزات، تحقق من الاتصال');
+          showToast('خطأ في التصفير: ' + (err?.code || err?.message || err));
         }
       });
     }
@@ -1244,16 +1244,16 @@
           });
           updateSyncBadge('ONLINE');
           updateTablesModalSaveBadge('SAVED_ONLINE');
-          if (showConfirmationToast) showToast('تم ترتيب وحفظ قائمة الطاولات أونلاين بنجاح ✅');
+          if (showConfirmationToast) showToast('تم ترتيب وحفظ قائمة الطاولات أونلاين بنجاح ✅', 3000);
         } catch (err) {
           console.error('Persist tables cloud error:', err);
-          updateSyncBadge('LOCAL');
+          updateSyncBadge('LOCAL', err?.code || 'ERR');
           updateTablesModalSaveBadge('SAVED_LOCAL');
-          if (showConfirmationToast) showToast('تم ترتيب وحفظ الطاولات على جهازك بنجاح ✅');
+          showToast('خطأ حفظ الطاولات: ' + (err?.code || err?.message || err));
         }
       } else {
         updateTablesModalSaveBadge('SAVED_LOCAL');
-        if (showConfirmationToast) showToast('تم ترتيب وحفظ الطاولات على جهازك بنجاح ✅');
+        if (showConfirmationToast) showToast('تم ترتيب وحفظ الطاولات على جهازك بنجاح ✅', 3000);
       }
     }
 
@@ -1313,6 +1313,7 @@
         }
       } catch (err) {
         console.error('Seed cloud error:', err);
+        showToast('خطأ تهيئة البيانات: ' + (err?.code || err?.message || err));
       }
     }
 
@@ -1519,7 +1520,7 @@
               if (canEdit) {
                 openEditBookingModal(booking.id);
               } else {
-                showToast(`طاولة ${t.id} محجوزة باسم (${booking.guestName}) مع المروج (${booking.promoter}) 🔒`);
+                showToast(`طاولة ${t.id} محجوزة باسم (${booking.guestName}) مع المروج (${booking.promoter}) 🔒`, 3000);
               }
             };
 
@@ -1615,7 +1616,7 @@
       const booking = allBookingRecords.find(b => b.id === bookingId);
       if (!booking) return;
       if (!canCurrentUserModifyBooking(booking)) {
-        showToast('لا يمكنك تعديل حجز مروج آخر 🔒');
+        showToast('لا يمكنك تعديل حجز مروج آخر 🔒', 3000);
         return;
       }
 
@@ -1667,7 +1668,7 @@
       if (tableId !== NO_TABLE_ID) {
         const conflict = allBookingRecords.find(b => b.day === day && b.tableId === tableId && b.id !== editingId);
         if (conflict) {
-          showToast(`عذراً! طاولة ${tableId} تم حجزها للتو باسم (${conflict.guestName}) ⚠️`);
+          showToast(`عذراً! طاولة ${tableId} تم حجزها للتو باسم (${conflict.guestName}) ⚠️`, 4000);
           populateAvailableTablesDropdown(NO_TABLE_ID, editingId);
           return;
         }
@@ -1702,10 +1703,10 @@
         renderDayTabs();
         renderBoard();
         closeBookingModal();
-        showToast(editingId ? 'تم تحديث الحجز أونلاين ✓' : 'تم حفظ الحجز أونلاين ✓');
+        showToast(editingId ? 'تم تحديث الحجز أونلاين ✓' : 'تم حفظ الحجز أونلاين ✓', 3000);
       } catch (err) {
         console.error('Save booking error:', err);
-        showToast('تعذر حفظ الحجز، تحقق من الاتصال');
+        showToast('تعذر حفظ الحجز: ' + (err?.code || err?.message || err));
       }
     }
 
@@ -1728,9 +1729,10 @@
             renderDayTabs();
             renderBoard();
             closeBookingModal();
-            showToast('تم إلغاء الحجز وتفريغ الطاولة أونلاين ✓');
+            showToast('تم إلغاء الحجز وتفريغ الطاولة أونلاين ✓', 3000);
           } catch (err) {
             console.error('Delete booking error:', err);
+            showToast('تعذر حذف الحجز: ' + (err?.code || err?.message || err));
           }
         }
       );
@@ -1738,7 +1740,7 @@
 
     function openManageTablesModal() {
       if (!isAdminPromoter(loggedInPromoter)) {
-        showToast('إدارة الطاولات متاحة للأدمن فقط 🔒');
+        showToast('إدارة الطاولات متاحة للأدمن فقط 🔒', 3000);
         return;
       }
       document.getElementById('newTableIdInput').value = '';
@@ -1815,14 +1817,14 @@
       if (!rawId) return;
 
       if (tablesList.some(t => t.id.toLowerCase() === rawId.toLowerCase())) {
-        showToast(`طاولة "${rawId}" موجودة مسبقاً في الجدول!`);
+        showToast(`طاولة "${rawId}" موجودة مسبقاً في الجدول!`, 3000);
         return;
       }
 
       const nextTables = sortPhantomTables([...tablesList, { id: rawId, zone }]);
       document.getElementById('newTableIdInput').value = '';
       await persistTablesState(nextTables, false);
-      showToast(`تمت إضافة وترتيب طاولة "${rawId}" أونلاين ✅`);
+      showToast(`تمت إضافة وترتيب طاولة "${rawId}" أونلاين ✅`, 3000);
     }
 
     async function handleBulkAddTables(e) {
@@ -1833,12 +1835,12 @@
       const zone = document.getElementById('bulkZoneInput').value;
 
       if (isNaN(fromNum) || isNaN(toNum) || fromNum > toNum) {
-        showToast('تأكد من كتابة نطاق أرقام صحيح (من الأصغر إلى الأكبر)');
+        showToast('تأكد من كتابة نطاق أرقام صحيح (من الأصغر إلى الأكبر)', 3000);
         return;
       }
 
       if (toNum - fromNum > 60) {
-        showToast('الحد الأقصى للإضافة الدفعية هو 60 طاولة في المرة الواحدة');
+        showToast('الحد الأقصى للإضافة الدفعية هو 60 طاولة في المرة الواحدة', 3000);
         return;
       }
 
@@ -1851,7 +1853,7 @@
       }
 
       if (toCreate.length === 0) {
-        showToast('جميع الطاولات في هذا النطاق موجودة مسبقاً!');
+        showToast('جميع الطاولات في هذا النطاق موجودة مسبقاً!', 3000);
         return;
       }
 
@@ -1859,7 +1861,7 @@
       document.getElementById('bulkFromInput').value = '';
       document.getElementById('bulkToInput').value = '';
       await persistTablesState(nextTables, false);
-      showToast(`تمت إضافة وترتيب ${toCreate.length} طاولة جديدة أونلاين ✅`);
+      showToast(`تمت إضافة وترتيب ${toCreate.length} طاولة جديدة أونلاين ✅`, 3000);
     }
 
     async function updateTableZone(tableId, newZone) {
@@ -1867,7 +1869,7 @@
       if (!tablesList.some(t => t.id === tableId)) return;
       const nextTables = sortPhantomTables(tablesList.map(t => t.id === tableId ? { ...t, zone: newZone } : t));
       await persistTablesState(nextTables, false);
-      showToast(`تم حفظ تعديل طاولة ${tableId} إلى قسم ${newZone} ✅`);
+      showToast(`تم حفظ تعديل طاولة ${tableId} إلى قسم ${newZone} ✅`, 3000);
     }
 
     function requestDeleteTable(tableId) {
@@ -1891,10 +1893,10 @@
 
           const nextTables = sortPhantomTables(tablesList.filter(t => t.id !== tableId));
           await persistTablesState(nextTables, false);
-          showToast(`تم حذف طاولة ${tableId} وإعادة ترتيب الجدول ✅`);
+          showToast(`تم حذف طاولة ${tableId} وإعادة ترتيب الجدول ✅`, 3000);
         } catch (err) {
           console.error('Delete table error:', err);
-          showToast('تعذر حذف الطاولة، حاول مرة أخرى');
+          showToast('تعذر حذف الطاولة: ' + (err?.code || err?.message || err));
         }
       });
     }
@@ -1902,7 +1904,7 @@
     // Admin Promoters & Co-Admins Management Modal
     function openPromotersAdminModal() {
       if (!isAdminPromoter(loggedInPromoter)) {
-        showToast('إدارة الأكواد متاحة للأدمن فقط 🔒');
+        showToast('إدارة الأكواد متاحة للأدمن فقط 🔒', 3000);
         return;
       }
       renderPromotersEditor();
@@ -1965,7 +1967,7 @@
         if (currentUser && db) {
           await setDoc(getPromotersMasterDoc(), { promoters: promotersList, lastUpdated: Date.now() });
         }
-        showToast(nextRole === 'admin' ? `تم ترقية ${target.name} إلى أدمن ✓` : `تم تعيين ${target.name} كمروج ✓`);
+        showToast(nextRole === 'admin' ? `تم ترقية ${target.name} إلى أدمن ✓` : `تم تعيين ${target.name} كمروج ✓`, 3000);
       } catch (err) {
         console.error('Role update error:', err);
       }
@@ -1987,7 +1989,7 @@
         if (currentUser && db) {
           await setDoc(getPromotersMasterDoc(), { promoters: promotersList, lastUpdated: Date.now() });
         }
-        showToast(`تم تحديث كود ${target.name} إلى ${newPin} ✓`);
+        showToast(`تم تحديث كود ${target.name} إلى ${newPin} ✓`, 3000);
       } catch (err) {
         console.error('Update PIN error:', err);
       }
@@ -2014,7 +2016,7 @@
         document.getElementById('newPromoterName').value = '';
         document.getElementById('newPromoterPin').value = '';
         if (document.getElementById('newPromoterRole')) document.getElementById('newPromoterRole').value = 'promoter';
-        showToast(role === 'admin' ? `تمت إضافة الأدمن الجديد ${name} بكود ${pin} ✓` : `تمت إضافة المروج ${name} بكود ${pin} ✓`);
+        showToast(role === 'admin' ? `تمت إضافة الأدمن الجديد ${name} بكود ${pin} ✓` : `تمت إضافة المروج ${name} بكود ${pin} ✓`, 3000);
       } catch (err) {
         console.error('Add promoter error:', err);
       }
@@ -2023,7 +2025,7 @@
     // Smart WhatsApp Parser & Batch Importer (Admin Only)
     function openWhatsAppImportModal() {
       if (!isAdminPromoter(loggedInPromoter)) {
-        showToast('الاستيراد من الواتساب متاح للأدمن فقط 🔒');
+        showToast('الاستيراد من الواتساب متاح للأدمن فقط 🔒', 3000);
         return;
       }
       const daySel = document.getElementById('waDefaultDaySelect');
@@ -2107,7 +2109,7 @@
       const rawLines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
 
       if (rawLines.length === 0) {
-        showToast('الرجاء لصق نص المحادثة أولاً');
+        showToast('الرجاء لصق نص المحادثة أولاً', 3000);
         return;
       }
 
@@ -2285,7 +2287,7 @@
       });
 
       if (newRecords.length === 0) {
-        showToast('يرجى حل تعارضات الطاولات أو تحويلها إلى "بدون طاولة" أولاً ⚠️');
+        showToast('يرجى حل تعارضات الطاولات أو تحويلها إلى "بدون طاولة" أولاً ⚠️', 3500);
         return;
       }
 
@@ -2304,17 +2306,17 @@
         closeWhatsAppImportModal();
         showToast(skippedConflicts > 0
           ? `تم حفظ ${newRecords.length} حجز وتجاهل ${skippedConflicts} طاولة محجوزة مسبقاً ✅`
-          : `تم استيراد وحفظ ${newRecords.length} حجز أونلاين بنجاح ✅`);
+          : `تم استيراد وحفظ ${newRecords.length} حجز أونلاين بنجاح ✅`, 3500);
       } catch (err) {
         console.error('Batch import error:', err);
-        showToast('حدث خطأ أثناء حفظ الحجوزات المستوردة');
+        showToast('خطأ استيراد الحجوزات: ' + (err?.code || err?.message || err));
       }
     }
 
     // Copy Day Bookings for WhatsApp (Admin Only)
     function copyDayListForWhatsApp() {
       if (!isAdminPromoter(loggedInPromoter)) {
-        showToast('نسخ القائمة متاح للأدمن فقط 🔒');
+        showToast('نسخ القائمة متاح للأدمن فقط 🔒', 3000);
         return;
       }
       const { tableMap, unassigned } = getDayBookingsState(currentDay);
@@ -2349,9 +2351,9 @@
       textarea.select();
       try {
         document.execCommand('copy');
-        showToast(`تم نسخ قائمة ${currentDay} جاهزة للواتساب 📋`);
+        showToast(`تم نسخ قائمة ${currentDay} جاهزة للواتساب 📋`, 3000);
       } catch (e) {
-        showToast('تعذر النسخ التلقائي');
+        showToast('تعذر النسخ التلقائي', 3000);
       }
       document.body.removeChild(textarea);
     }
@@ -2391,7 +2393,7 @@
 
     function openPdfExportModal() {
       if (!isAdminPromoter(loggedInPromoter)) {
-        showToast('تصدير PDF متاح للأدمن فقط 🔒');
+        showToast('تصدير PDF متاح للأدمن فقط 🔒', 3000);
         return;
       }
       const todayStr = new Date().toLocaleDateString('en-GB');
@@ -2566,13 +2568,13 @@
           link.click();
           document.body.removeChild(link);
 
-          showToast('تم إنشاء وتنزيل ملف الـ PDF بنجاح 📥');
+          showToast('تم إنشاء وتنزيل ملف الـ PDF بنجاح 📥', 3000);
         } else {
           downloadHighResPngSheet();
         }
       } catch (err) {
         console.error('PDF export error:', err);
-        showToast('جاري الحفظ كصورة عالية الدقة بدلاً من PDF...');
+        showToast('جاري الحفظ كصورة عالية الدقة بدلاً من PDF...', 3000);
         downloadHighResPngSheet();
       } finally {
         if (btn) btn.textContent = originalLabel;
@@ -2593,10 +2595,10 @@
         link.click();
         document.body.removeChild(link);
 
-        showToast('تم حفظ ورقة الحجوزات كصورة عالية الدقة في جهازك 🖼️');
+        showToast('تم حفظ ورقة الحجوزات كصورة عالية الدقة في جهازك 🖼️', 3000);
       } catch (err) {
         console.error('PNG export error:', err);
-        showToast('تعذر التنزيل المباشر، استخدم زر الطباعة 🖨️');
+        showToast('تعذر التنزيل المباشر، استخدم زر الطباعة 🖨️', 3000);
       }
     }
 
@@ -2621,7 +2623,10 @@
             renderDayTabs();
             renderBoard();
           }
-        }, (err) => console.error('Reset marker snapshot error:', err));
+        }, (err) => {
+          console.error('Reset marker snapshot error:', err);
+          showToast('خطأ Reset: ' + (err?.code || err?.message || err), 8000);
+        });
 
         onSnapshot(getPromotersCol(), (snap) => {
           if (!snap.empty) {
@@ -2639,7 +2644,10 @@
               renderPromotersEditor();
             }
           }
-        }, (err) => console.error('Promoters snapshot error:', err));
+        }, (err) => {
+          console.error('Promoters snapshot error:', err);
+          showToast('خطأ Promoters: ' + (err?.code || err?.message || err), 8000);
+        });
 
         onSnapshot(getTablesCol(), (snap) => {
           if (!snap.empty) {
@@ -2660,7 +2668,10 @@
             renderBoard();
             renderManageTablesList();
           }
-        }, (err) => console.error('Tables snapshot error:', err));
+        }, (err) => {
+          console.error('Tables snapshot error:', err);
+          showToast('خطأ Tables: ' + (err?.code || err?.message || err), 8000);
+        });
 
         onSnapshot(getBookingsCol(), (snap) => {
           const rawCloudRecords = snap.docs
@@ -2673,11 +2684,15 @@
           renderBoard();
         }, (err) => {
           console.error('Bookings snapshot error:', err);
-          updateSyncBadge('LOCAL');
+          const errCode = err?.code || err?.message || 'ERROR';
+          updateSyncBadge('LOCAL', errCode);
+          showToast('خطأ Bookings: ' + errCode, 8000);
         });
       } catch (err) {
         console.error('Cloud init fallback:', err);
-        updateSyncBadge('LOCAL');
+        const errCode = err?.code || err?.message || 'INIT_ERR';
+        updateSyncBadge('LOCAL', errCode);
+        showToast('سبب عدم الاتصال: ' + errCode, 8000);
       }
     }
 
