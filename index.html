@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" class="dark">
-<head><link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" href="./icon-512.png">
-<meta name="theme-color" content="#0b0b0f">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Phantom">
+<head>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-512.png">
+  <meta name="theme-color" content="#0b0b0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Phantom">
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -106,7 +107,7 @@
         </button>
       </div>
       <p class="text-xs text-zinc-300 leading-relaxed font-semibold">
-        اختر نطاق التصفير المطلوب. سيتم تفريغ الطاولات المحجوزة وحجوزات الانتظار فوراً على جهازك وأونلاين عند جميع المروجين:
+        اختر نطاق التصفير المطلوب. سيتم تفريغ الطاولات المحجوزة وحجوزات الانتظار فوراً أونلاين عند جميع المروجين وعلى كل الأجهزة:
       </p>
       <div class="space-y-2.5 pt-1">
         <button
@@ -192,8 +193,8 @@
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-lg sm:text-xl font-black text-white">PHANTOM CLUB</h1>
-              <span id="cloudSyncBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                متصل أونلاين 🟢
+              <span id="cloudSyncBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-300 border border-amber-500/30 animate-pulse">
+                جاري الاتصال... ⏳
               </span>
             </div>
             <p class="text-xs text-zinc-400 font-semibold">
@@ -496,7 +497,7 @@
       <div class="flex items-center justify-between border-b border-white/10 pb-3 shrink-0">
         <div>
           <h3 class="text-base sm:text-lg font-black text-white">إدارة الطاولات (إضافة / حذف / تعديل) 🪑</h3>
-          <p class="text-[11px] font-bold text-amber-400">تُرتّب وتُحفظ التغييرات فوراً على الجهاز وأونلاين عند جميع المروجين</p>
+          <p class="text-[11px] font-bold text-amber-400">تُرتّب وتُحفظ التغييرات فوراً أونلاين عند جميع المروجين</p>
         </div>
         <button type="button" onclick="closeManageTablesModal()" class="w-9 h-9 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-black flex items-center justify-center shrink-0">
           ✕
@@ -556,7 +557,7 @@
 
       <!-- Scrollable Stacked Cards List of All Tables -->
       <div id="manageTablesListContainer" class="flex-1 overflow-y-auto space-y-2 pr-1">
-        <!-- Populated dynamically with full-width top row for table number -->
+        <!-- Populated dynamically -->
       </div>
 
       <!-- Explicit Save Status & Manual Sync Footer -->
@@ -756,8 +757,18 @@
   <!-- Firebase & Application Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const PHANTOM_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyARzwvERW9Ls3ND-m38HU4HUAW4k2zNYlE",
+      authDomain: "phantom-bookings.firebaseapp.com",
+      projectId: "phantom-bookings",
+      storageBucket: "phantom-bookings.firebasestorage.app",
+      messagingSenderId: "93523036128",
+      appId: "1:93523036128:web:d7c35a2b291d6799060d85",
+      measurementId: "G-KHPCSZWT41"
+    };
 
     const DAYS_OF_WEEK = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
     const NO_TABLE_ID = 'NO_TABLE';
@@ -882,14 +893,15 @@
     let parsedWhatsAppRows = [];
     let db = null;
     let currentUser = null;
-    let appId = 'default-app-id';
+    const appId = 'phantom-bookings';
 
     const STORAGE_KEYS = {
-      tables: 'phantom_tables_v2_data',
-      tablesUpdatedAt: 'phantom_tables_v2_updatedAt',
-      bookings: 'phantom_bookings_v2_data',
-      promoters: 'phantom_promoters_v2_data',
-      sessionPromoterId: 'phantom_logged_promoter_id_v2'
+      tables: 'phantom_tables_v3_data',
+      tablesUpdatedAt: 'phantom_tables_v3_updatedAt',
+      bookings: 'phantom_bookings_v3_data',
+      promoters: 'phantom_promoters_v3_data',
+      resetState: 'phantom_reset_state_v3',
+      sessionPromoterId: 'phantom_logged_promoter_id_v3'
     };
 
     function readLocalJson(key, fallback) {
@@ -911,6 +923,25 @@
 
     function getLocalTablesUpdatedAt() {
       return Number(localStorage.getItem(STORAGE_KEYS.tablesUpdatedAt) || 0);
+    }
+
+    function getResetMarker() {
+      return readLocalJson(STORAGE_KEYS.resetState, { weekResetAt: 0, dayResets: {} });
+    }
+
+    function saveResetMarker(marker) {
+      writeLocalJson(STORAGE_KEYS.resetState, marker);
+    }
+
+    function filterOutResetBookings(records) {
+      const marker = getResetMarker();
+      return records.filter(b => {
+        const created = Number(b.createdAt) || 0;
+        if (marker.weekResetAt && created <= marker.weekResetAt) return false;
+        const dayResetTs = marker.dayResets && marker.dayResets[b.day];
+        if (dayResetTs && created <= dayResetTs) return false;
+        return true;
+      });
     }
 
     function showToast(msg) {
@@ -996,9 +1027,9 @@
 
       const savedBookings = readLocalJson(STORAGE_KEYS.bookings, null);
       if (Array.isArray(savedBookings)) {
-        allBookingRecords = savedBookings;
+        allBookingRecords = filterOutResetBookings(savedBookings);
       } else {
-        allBookingRecords = JSON.parse(JSON.stringify(INITIAL_BOOKING_RECORDS));
+        allBookingRecords = filterOutResetBookings(JSON.parse(JSON.stringify(INITIAL_BOOKING_RECORDS)));
       }
     }
 
@@ -1016,6 +1047,9 @@
     }
     function getPromotersMasterDoc() {
       return doc(db, 'artifacts', appId, 'public', 'data', 'phantom_promoters_v2', '_master_promoters_state');
+    }
+    function getResetMasterDoc() {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'phantom_meta_v2', '_master_reset_state');
     }
 
     function refreshPromoterDropdowns() {
@@ -1137,23 +1171,32 @@
         ? [...allBookingRecords]
         : allBookingRecords.filter(b => b.day === currentDay);
 
-      if (targetRecords.length === 0) {
-        showToast(scope === 'week' ? 'لا توجد حجوزات في الأسبوع لتصفيرها' : `لا توجد حجوزات في يوم ${currentDay} لتصفيرها`);
-        return;
-      }
-
       const confirmTitle = scope === 'week'
         ? 'تصفير حجوزات كامل الأسبوع ⚠️'
         : `تصفير حجوزات يوم ${currentDay}`;
       const confirmMsg = scope === 'week'
-        ? `سيتم مسح جميع حجوزات الأسبوع (${targetRecords.length} حجز) وتفريغ كل الطاولات عند جميع المروجين. هل أنت متأكد؟`
-        : `سيتم مسح جميع حجوزات يوم (${currentDay}) فقط (${targetRecords.length} حجز) وإعادة جميع طاولاته فاضية. هل أنت متأكد؟`;
+        ? `سيتم مسح جميع حجوزات الأسبوع (${targetRecords.length} حجز) وتفريغ كل الطاولات عند جميع المروجين وعلى كل الأجهزة. هل أنت متأكد؟`
+        : `سيتم مسح جميع حجوزات يوم (${currentDay}) فقط (${targetRecords.length} حجز) وإعادة جميع طاولاته فاضية عند الجميع. هل أنت متأكد؟`;
 
       showConfirmDialog(confirmTitle, confirmMsg, async () => {
+        const resetTimestamp = Date.now();
+        const nextMarker = getResetMarker();
+        if (scope === 'week') {
+          nextMarker.weekResetAt = resetTimestamp;
+          nextMarker.dayResets = {};
+        } else {
+          nextMarker.dayResets = nextMarker.dayResets || {};
+          nextMarker.dayResets[currentDay] = resetTimestamp;
+        }
+        saveResetMarker(nextMarker);
+
         try {
           if (currentUser && db) {
             updateSyncBadge('SYNCING');
-            await Promise.all(targetRecords.map(rec => deleteDoc(doc(getBookingsCol(), rec.id))));
+            await setDoc(getResetMasterDoc(), nextMarker);
+            if (targetRecords.length > 0) {
+              await Promise.all(targetRecords.map(rec => deleteDoc(doc(getBookingsCol(), rec.id))));
+            }
             updateSyncBadge('ONLINE');
           }
 
@@ -1166,7 +1209,7 @@
           writeLocalJson(STORAGE_KEYS.bookings, allBookingRecords);
           renderDayTabs();
           renderBoard();
-          showToast(scope === 'week' ? 'تم تصفير حجوزات كامل الأسبوع بنجاح 🧹' : `تم تصفير حجوزات يوم ${currentDay} بنجاح 🧹`);
+          showToast(scope === 'week' ? 'تم تصفير حجوزات كامل الأسبوع أونلاين عند الجميع 🧹' : `تم تصفير حجوزات يوم ${currentDay} أونلاين عند الجميع 🧹`);
         } catch (err) {
           console.error('Admin reset error:', err);
           showToast('حدث خطأ أثناء تصفير الحجوزات، تحقق من الاتصال');
@@ -1248,34 +1291,25 @@
             tables: initialTablesToPush,
             lastUpdated: localTablesTs || Date.now()
           });
-        } else if (Array.isArray(localSavedTables) && localSavedTables.length > 0 && localTablesTs > 0) {
-          const masterDocSnap = tabSnap.docs.find(d => d.id === '_master_tables_state');
-          const remoteTs = masterDocSnap ? (Number(masterDocSnap.data().lastUpdated) || 0) : 0;
-          if (localTablesTs > remoteTs) {
-            const sortedLocal = sortPhantomTables(localSavedTables).map((t, idx) => ({
-              id: String(t.id).trim(),
-              zone: t.zone || 'صالة',
-              order: idx
-            }));
-            await setDoc(getTablesMasterDoc(), {
-              tables: sortedLocal,
-              lastUpdated: localTablesTs
-            });
-          }
         }
 
         const bookSnap = await getDocs(getBookingsCol());
-        if (bookSnap.empty) {
+        const marker = getResetMarker();
+        const hasBeenReset = Boolean(marker.weekResetAt || Object.keys(marker.dayResets || {}).length > 0);
+
+        if (bookSnap.empty && !hasBeenReset) {
           const localSavedBookings = readLocalJson(STORAGE_KEYS.bookings, null);
-          const bookingsToSeed = Array.isArray(localSavedBookings)
-            ? localSavedBookings
-            : INITIAL_BOOKING_RECORDS;
-          await Promise.all(bookingsToSeed.map((b, idx) =>
-            setDoc(doc(getBookingsCol(), b.id), {
-              ...b,
-              createdAt: b.createdAt || (Date.now() + idx)
-            })
-          ));
+          const bookingsToSeed = filterOutResetBookings(
+            Array.isArray(localSavedBookings) ? localSavedBookings : INITIAL_BOOKING_RECORDS
+          );
+          if (bookingsToSeed.length > 0) {
+            await Promise.all(bookingsToSeed.map((b, idx) =>
+              setDoc(doc(getBookingsCol(), b.id), {
+                ...b,
+                createdAt: b.createdAt || (Date.now() + idx)
+              })
+            ));
+          }
         }
       } catch (err) {
         console.error('Seed cloud error:', err);
@@ -1668,7 +1702,7 @@
         renderDayTabs();
         renderBoard();
         closeBookingModal();
-        showToast(editingId ? 'تم تحديث الحجز بنجاح ✓' : 'تم حفظ الحجز أونلاين ✓');
+        showToast(editingId ? 'تم تحديث الحجز أونلاين ✓' : 'تم حفظ الحجز أونلاين ✓');
       } catch (err) {
         console.error('Save booking error:', err);
         showToast('تعذر حفظ الحجز، تحقق من الاتصال');
@@ -1681,7 +1715,7 @@
 
       showConfirmDialog(
         'إلغاء الحجز',
-        'هل أنت متأكد من حذف هذا الحجز وتفريغ الطاولة؟',
+        'هل أنت متأكد من حذف هذا الحجز وتفريغ الطاولة عند الجميع؟',
         async () => {
           try {
             if (currentUser && db) {
@@ -1694,7 +1728,7 @@
             renderDayTabs();
             renderBoard();
             closeBookingModal();
-            showToast('تم إلغاء الحجز وتفريغ الطاولة ✓');
+            showToast('تم إلغاء الحجز وتفريغ الطاولة أونلاين ✓');
           } catch (err) {
             console.error('Delete booking error:', err);
           }
@@ -1788,7 +1822,7 @@
       const nextTables = sortPhantomTables([...tablesList, { id: rawId, zone }]);
       document.getElementById('newTableIdInput').value = '';
       await persistTablesState(nextTables, false);
-      showToast(`تمت إضافة وترتيب طاولة "${rawId}" ✅`);
+      showToast(`تمت إضافة وترتيب طاولة "${rawId}" أونلاين ✅`);
     }
 
     async function handleBulkAddTables(e) {
@@ -1825,7 +1859,7 @@
       document.getElementById('bulkFromInput').value = '';
       document.getElementById('bulkToInput').value = '';
       await persistTablesState(nextTables, false);
-      showToast(`تمت إضافة وترتيب ${toCreate.length} طاولة جديدة ✅`);
+      showToast(`تمت إضافة وترتيب ${toCreate.length} طاولة جديدة أونلاين ✅`);
     }
 
     async function updateTableZone(tableId, newZone) {
@@ -2568,26 +2602,26 @@
 
     async function initCloudSync() {
       try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          updateSyncBadge('LOCAL');
-          return;
-        }
-
-        const firebaseConfig = JSON.parse(__firebase_config);
-        appId = typeof __app_id !== 'undefined' ? __app_id : 'phantom-club-default';
-        const app = initializeApp(firebaseConfig);
+        updateSyncBadge('SYNCING');
+        const app = initializeApp(PHANTOM_FIREBASE_CONFIG);
         const auth = getAuth(app);
         db = getFirestore(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          currentUser = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          currentUser = cred.user;
-        }
+        const cred = await signInAnonymously(auth);
+        currentUser = cred.user;
 
         await seedCloudIfEmpty();
+
+        onSnapshot(getResetMasterDoc(), (docSnap) => {
+          if (docSnap.exists()) {
+            const remoteMarker = docSnap.data();
+            saveResetMarker(remoteMarker);
+            allBookingRecords = filterOutResetBookings(allBookingRecords);
+            writeLocalJson(STORAGE_KEYS.bookings, allBookingRecords);
+            renderDayTabs();
+            renderBoard();
+          }
+        }, (err) => console.error('Reset marker snapshot error:', err));
 
         onSnapshot(getPromotersCol(), (snap) => {
           if (!snap.empty) {
@@ -2610,20 +2644,17 @@
         onSnapshot(getTablesCol(), (snap) => {
           if (!snap.empty) {
             const masterDoc = snap.docs.find(d => d.id === '_master_tables_state');
-            const localTs = getLocalTablesUpdatedAt();
             if (masterDoc && Array.isArray(masterDoc.data().tables)) {
               const remoteData = masterDoc.data();
               const remoteTs = Number(remoteData.lastUpdated) || 0;
-              if (remoteTs >= localTs) {
-                tablesList = sortPhantomTables(remoteData.tables).map((t, idx) => ({
-                  id: String(t.id).trim(),
-                  zone: t.zone || 'صالة',
-                  order: idx
-                }));
-                writeLocalJson(STORAGE_KEYS.tables, tablesList);
-                localStorage.setItem(STORAGE_KEYS.tablesUpdatedAt, String(remoteTs));
-                updateTablesModalSaveBadge('SAVED_ONLINE');
-              }
+              tablesList = sortPhantomTables(remoteData.tables).map((t, idx) => ({
+                id: String(t.id).trim(),
+                zone: t.zone || 'صالة',
+                order: idx
+              }));
+              writeLocalJson(STORAGE_KEYS.tables, tablesList);
+              localStorage.setItem(STORAGE_KEYS.tablesUpdatedAt, String(remoteTs));
+              updateTablesModalSaveBadge('SAVED_ONLINE');
             }
             renderDayTabs();
             renderBoard();
@@ -2632,9 +2663,10 @@
         }, (err) => console.error('Tables snapshot error:', err));
 
         onSnapshot(getBookingsCol(), (snap) => {
-          allBookingRecords = snap.docs
+          const rawCloudRecords = snap.docs
             .map(d => d.data())
             .sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
+          allBookingRecords = filterOutResetBookings(rawCloudRecords);
           writeLocalJson(STORAGE_KEYS.bookings, allBookingRecords);
           updateSyncBadge('ONLINE');
           renderDayTabs();
