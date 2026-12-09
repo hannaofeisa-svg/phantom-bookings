@@ -629,7 +629,7 @@
       <div class="flex items-center justify-between border-b border-white/10 pb-3 shrink-0">
         <div>
           <h3 class="text-base sm:text-lg font-black text-emerald-400">الاستيراد الذكي من محادثة الواتساب 📲</h3>
-          <p class="text-[11px] text-zinc-400 font-semibold">يدعم تقسيم الحجوزات متعددة الأيام تلقائياً (مثل: حمدان البلوشي طاولة 21 الخميس والجمعة السبت)</p>
+          <p class="text-[11px] text-zinc-400 font-semibold">يفكّك النصوص العشوائية ويقترح تقسيم الأيام المتعددة والأرقام الفردية قبل الاعتماد</p>
         </div>
         <button type="button" onclick="closeWhatsAppImportModal()" class="w-9 h-9 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-black flex items-center justify-center shrink-0">
           ✕
@@ -646,9 +646,7 @@
         <textarea
           id="whatsappRawTextarea"
           rows="4"
-          placeholder="الصق هنا رسائل الواتساب مثل:
-[06/12, 11:50 pm] Walid 2: شلهوب طاولة 21 1000 يوم الجمعة
-[08/12, 5:15 am] Dou Dou Phantom: طاولة 2 / R2 / 2000 يوم السبت"
+          placeholder="الصق هنا رسائل الواتساب بأي شكل (حتى لو فيها أخطاء إملائية أو أيام ملتصقة مثل: موزة طاوله41خميس جمعه سبت أو خميس ، والست شيما طهله 23)"
           class="w-full p-3 rounded-2xl bg-[#1b1b23] border border-white/15 text-xs font-bold text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400"
         ></textarea>
         <button
@@ -656,14 +654,14 @@
           onclick="parseWhatsAppMessages()"
           class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-black font-black text-xs transition active:scale-95"
         >
-          تحليل وفلترة الحجوزات الآن 🔍
+          تحليل وتفكيك الحجوزات الآن 🔍
         </button>
       </div>
 
       <!-- Parsed Preview Table -->
       <div id="waParsedPreviewWrapper" class="hidden flex-1 overflow-y-auto space-y-2 border-t border-white/10 pt-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-black text-amber-300">نتائج التحليل (<span id="waParsedCount">0</span> حجز) — راجع وعدّل الاسم أو السعر أو المروج قبل الحفظ:</span>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-xs font-black text-amber-300">نتائج التفكيك (<span id="waParsedCount">0</span> حجز) — راجع وعدّل أو قسّم الأيام قبل الحفظ:</span>
         </div>
         <div id="waParsedRowsContainer" class="space-y-2">
           <!-- Parsed cards -->
@@ -799,11 +797,8 @@
     ];
 
     const DEFAULT_TABLES = [
-      // VIP
       ...['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '14', '15', '16', 'S3', 'يمين الديجيه'].map(id => ({ id, zone: 'VIP' })),
-      // صالة
       ...['21', '22', '22#', '23', '24', '25', '26', '31', '32', '33', '34', '35', '36', '37', '40', '41', '42', '43', '44', '46', '47'].map(id => ({ id, zone: 'صالة' })),
-      // علوي / بار
       ...['51', '52', '54', '57', '58', '61', '62', '70', '72', '74', '91', '92', '93', '94', '95', '96'].map(id => ({ id, zone: 'علوي / بار' }))
     ];
 
@@ -2064,7 +2059,6 @@
       }
     }
 
-    // Quick Clipboard Paste & Smart WhatsApp Parser
     async function quickPasteWhatsAppFromClipboard() {
       if (!isAdminPromoter(loggedInPromoter)) return;
       openWhatsAppImportModal();
@@ -2113,21 +2107,34 @@
         .replace(/[٠-٩]/g, d => String(arabicNums.indexOf(d)));
     }
 
+    function expandAndNormalizeDaysText(text) {
+      return text
+        .replace(/(?:و\s*)?الست\b/g, ' السبت ')
+        .replace(/\bجمعه\b/g, ' الجمعة ')
+        .replace(/\bالجمعه\b/g, ' الجمعة ')
+        .replace(/\bالاحد\b/g, ' الأحد ')
+        .replace(/\bالاثنين\b/g, ' الإثنين ')
+        .replace(/\bالاربعاء\b/g, ' الأربعاء ')
+        .replace(/(?:طاوله|طاولة|طوله|طهله|طاولهـ)\s*([A-Za-z0-9#]+)/gi, ' طاولة $1 ')
+        .replace(/(الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)(?=(الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت))/g, '$1 ');
+    }
+
     function extractAllDaysInText(text) {
+      const prepared = expandAndNormalizeDaysText(text);
       const dayRules = [
-        { day: 'الأحد', regex: /(?:يوم\s*)?(?:الأحد|الاحد)/g },
-        { day: 'الإثنين', regex: /(?:يوم\s*)?(?:الإثنين|الاثنين)/g },
+        { day: 'الأحد', regex: /(?:يوم\s*)?الأحد/g },
+        { day: 'الإثنين', regex: /(?:يوم\s*)?الإثنين/g },
         { day: 'الثلاثاء', regex: /(?:يوم\s*)?الثلاثاء/g },
-        { day: 'الأربعاء', regex: /(?:يوم\s*)?(?:الأربعاء|الاربعاء)/g },
+        { day: 'الأربعاء', regex: /(?:يوم\s*)?الأربعاء/g },
         { day: 'الخميس', regex: /(?:يوم\s*)?الخميس/g },
-        { day: 'الجمعة', regex: /(?:يوم\s*)?(?:الجمعة|الجمعه)/g },
+        { day: 'الجمعة', regex: /(?:يوم\s*)?الجمعة/g },
         { day: 'السبت', regex: /(?:يوم\s*)?السبت/g }
       ];
 
       const matches = [];
       dayRules.forEach(rule => {
         let m;
-        while ((m = rule.regex.exec(text)) !== null) {
+        while ((m = rule.regex.exec(prepared)) !== null) {
           matches.push({ day: rule.day, index: m.index });
         }
       });
@@ -2163,7 +2170,6 @@
     function extractSenderAndBodyFromLine(line) {
       let trimmed = line.replace(/\s+/g, ' ').trim();
 
-      // إزالة رأس واتساب سواء بدأ بالتاريخ أو الوقت/am/pm والاسم حتى النقطتين الأولى بعد الاسم
       const waAnyHeader = trimmed.match(
         /^\[?\s*(?:\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?|\d{1,2}:\d{2}(?::\d{2})?|am|pm|ص|م)[^\]]*\]?\s*([^:\n]{1,50}):\s*(.*)$/i
       );
@@ -2171,7 +2177,6 @@
         const senderRaw = waAnyHeader[1].trim();
         let bodyRaw = waAnyHeader[2].trim();
 
-        // إذا كان الجزء المتبقي بعد ":" هو بقية التوقيت والتاريخ قبل الاسم الفعلي، نلتقط الاسم بعد "]"
         const afterBracketMatch = bodyRaw.match(/^[^\]]*\]\s*([^:\n]{1,50}):\s*(.*)$/i);
         if (afterBracketMatch) {
           const realSender = afterBracketMatch[1].trim();
@@ -2192,7 +2197,6 @@
         }
       }
 
-      // نمط اسم مرسل مباشر: وليد: النص أو Soufiane: النص
       const directSenderMatch = trimmed.match(/^([^\d:\n]{2,30}):\s*(.+)$/);
       if (directSenderMatch) {
         const possiblePromoter = detectPromoterInText(directSenderMatch[1], null);
@@ -2205,7 +2209,6 @@
         }
       }
 
-      // تجاهل أسطر التاريخ/الوقت المستقلة فقط
       if (/^[\[\s]*(?:\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?|\d{1,2}:\d{2}(?::\d{2})?|am|pm|ص|م|[,\]\s])+$/i.test(trimmed)) {
         return { sender: null, body: '', isNewMessageHeader: false };
       }
@@ -2214,8 +2217,8 @@
     }
 
     function isDayOnlyLine(text) {
-      const stripped = text
-        .replace(/(?:يوم\s*)?(?:الأحد|الاحد|الإثنين|الاثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|الجمعه|السبت)/g, '')
+      const stripped = expandAndNormalizeDaysText(text)
+        .replace(/(?:يوم\s*)?(?:الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)/g, '')
         .replace(/[\s،,و\/\-–—]+/g, '')
         .trim();
       return stripped.length === 0;
@@ -2255,7 +2258,7 @@
       const results = [];
 
       mergedEntries.forEach(entry => {
-        const line = entry.body;
+        const line = expandAndNormalizeDaysText(entry.body);
 
         if (/^الطاولات المحجوزة/.test(line)) {
           const headerDays = extractAllDaysInText(line);
@@ -2264,7 +2267,8 @@
         }
 
         const detectedDays = extractAllDaysInText(line);
-        const targetDays = detectedDays.length > 0 ? detectedDays : [contextDay];
+        const daysLabel = detectedDays.length > 0 ? detectedDays.join(' ، ') : contextDay;
+        const primaryDay = detectedDays.length > 0 ? detectedDays[0] : contextDay;
 
         let promoter = entry.sender || fallbackPromoter;
         let working = line;
@@ -2276,7 +2280,6 @@
           promoter = detectPromoterInText(parts[1], promoter);
         }
 
-        // استخراج السعر أولاً قبل الطاولة حتى لا يختلط رقم السعر (مثل 2000 أو 1000) برقم الطاولة
         let price = '';
         if (/\bfree\b/i.test(working)) {
           price = 'Free';
@@ -2292,9 +2295,8 @@
           }
         }
 
-        // استخراج الطاولة: إذا جاء "طاولة 2 / R2"، نثبت الطاولة 2 ونبقي R2 كاسم/ملاحظة داخل حجز واحد فقط
         let tableId = NO_TABLE_ID;
-        const slashTableMatch = working.match(/(?:طاولة|طاوله|طوله)\s*([A-Za-z0-9#]+)\s*\/\s*([A-Za-z0-9#]+)/i);
+        const slashTableMatch = working.match(/طاولة\s*([A-Za-z0-9#]+)\s*\/\s*([A-Za-z0-9#]+)/i);
         if (slashTableMatch) {
           const leftId = slashTableMatch[1].toUpperCase();
           const rightPart = slashTableMatch[2].trim();
@@ -2302,7 +2304,7 @@
           tableId = matchedLeft ? matchedLeft.id : leftId;
           working = working.replace(slashTableMatch[0], ` ${rightPart} `);
         } else {
-          const singleTableMatch = working.match(/(?:طاولة|طاوله|طوله)\s*([A-Za-z0-9#]+)/i);
+          const singleTableMatch = working.match(/طاولة\s*([A-Za-z0-9#]+)/i);
           if (singleTableMatch) {
             const candId = singleTableMatch[1].toUpperCase();
             const matchedTable = tablesList.find(t => t.id.toLowerCase() === candId.toLowerCase());
@@ -2311,7 +2313,6 @@
           }
         }
 
-        // استخراج العدد
         let pax = '';
         const paxMatch = working.match(/(\d+\s*(?:اشخاص|أشخاص|بنات|شخص)|بنتين|شخصين|ثلاث\s*اشخاص|ثلاث\s*بنات)/);
         if (paxMatch) {
@@ -2319,32 +2320,49 @@
           working = working.replace(paxMatch[0], ' ');
         }
 
-        // تنظيف الأيام وكلمات الربط لاستخراج الاسم بدقة
         working = working
-          .replace(/(?:و\s*)?(?:يوم\s*)?(?:الأحد|الاحد|الإثنين|الاثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|الجمعه|السبت)/g, ' ')
-          .replace(/طاوله\s*في\s*التسعين/g, 'قسم التسعين')
+          .replace(/(?:و\s*)?(?:يوم\s*)?(?:الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)/g, ' ')
           .replace(/[\/\-–—،,]+/g, ' ')
           .replace(/\s+/g, ' ')
           .trim();
 
         const guestName = working || 'حجز واتساب';
 
-        targetDays.forEach(dayName => {
-          results.push({
-            tempId: `wa_${Date.now()}_${results.length}`,
-            day: dayName,
-            tableId,
-            guestName,
-            pax,
-            price,
-            promoter,
-            notes: extraNote
-          });
+        results.push({
+          tempId: `wa_${Date.now()}_${results.length}`,
+          day: primaryDay,
+          daysList: detectedDays.length > 1 ? detectedDays : [primaryDay],
+          daysText: daysLabel,
+          tableId,
+          guestName,
+          pax,
+          price,
+          promoter,
+          notes: extraNote
         });
       });
 
       parsedWhatsAppRows = results;
       renderParsedWhatsAppPreview();
+    }
+
+    function splitWaRowDays(idx) {
+      const row = parsedWhatsAppRows[idx];
+      if (!row) return;
+      const list = Array.isArray(row.daysList) && row.daysList.length > 1 ? row.daysList : [row.day];
+      if (list.length <= 1) return;
+
+      const expanded = list.map((dName, i) => ({
+        ...row,
+        tempId: `${row.tempId}_split_${i}`,
+        day: dName,
+        daysList: [dName],
+        daysText: dName
+      }));
+
+      parsedWhatsAppRows.splice(idx, 1, ...expanded);
+      renderParsedWhatsAppPreview();
+      showToast(`تم تقسيم السطر إلى ${expanded.length} أيام مستقلة ✓`, 2500);
     }
 
     function renderParsedWhatsAppPreview() {
@@ -2362,14 +2380,23 @@
         const { tableMap } = getDayBookingsState(row.day);
         const isConflict = row.tableId !== NO_TABLE_ID && Boolean(tableMap[row.tableId]);
         const promoterNames = [...new Set([...promotersList.map(p => p.name), row.promoter])];
+        const hasMultipleDays = Array.isArray(row.daysList) && row.daysList.length > 1;
+        const tableBadgeText = row.tableId === NO_TABLE_ID ? 'بدون طاولة' : `طاولة ${row.tableId}`;
 
         const card = document.createElement('div');
         card.className = `rounded-2xl p-3 border ${isConflict ? 'bg-red-950/35 border-red-500/50' : 'bg-[#191922] border-white/10'} space-y-2`;
         card.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-black ${isConflict ? 'text-red-300' : 'text-emerald-400'}">
-              ${isConflict ? `⚠️ تعارض: طاولة ${row.tableId} محجوزة مسبقاً يوم ${row.day}` : `✓ جاهز للحفظ (${row.day})`}
-            </span>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-black ${isConflict ? 'text-red-300' : 'text-emerald-400'}">
+                ${isConflict ? `⚠️ تعارض: ${tableBadgeText} محجوزة يوم ${row.day}` : `✓ ${tableBadgeText} (${row.day})`}
+              </span>
+              ${hasMultipleDays ? `
+                <button type="button" onclick="splitWaRowDays(${idx})" class="px-2 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300 text-[11px] font-black transition">
+                  تقسيم الأيام (${row.daysList.join(' + ')}) ✂️
+                </button>
+              ` : ''}
+            </div>
             <button type="button" onclick="removeParsedWaRow(${idx})" class="text-xs text-red-400 font-black px-2 py-0.5 rounded bg-red-500/10">حذف</button>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
@@ -2395,6 +2422,10 @@
     function updateParsedWaRow(idx, field, val) {
       if (!parsedWhatsAppRows[idx]) return;
       parsedWhatsAppRows[idx][field] = val;
+      if (field === 'day') {
+        parsedWhatsAppRows[idx].daysList = [val];
+        parsedWhatsAppRows[idx].daysText = val;
+      }
       renderParsedWhatsAppPreview();
     }
 
@@ -2870,6 +2901,7 @@
     window.openWhatsAppImportModal = openWhatsAppImportModal;
     window.closeWhatsAppImportModal = closeWhatsAppImportModal;
     window.parseWhatsAppMessages = parseWhatsAppMessages;
+    window.splitWaRowDays = splitWaRowDays;
     window.updateParsedWaRow = updateParsedWaRow;
     window.removeParsedWaRow = removeParsedWaRow;
     window.commitParsedWhatsAppBookings = commitParsedWhatsAppBookings;
@@ -2897,3 +2929,4 @@
   </script>
 </body>
 </html>
+
