@@ -833,7 +833,6 @@
     }
 
     const INITIAL_BOOKING_RECORDS = [
-      // الثلاثاء
       { id: 'init_tue_14', day: 'الثلاثاء', tableId: '14', guestName: 'منصور', pax: '', price: 'by order', promoter: 'وليد', notes: '', createdAt: 1001 },
       { id: 'init_tue_22', day: 'الثلاثاء', tableId: '22', guestName: 'جوليا', pax: '', price: 'Free', promoter: 'صلاح', notes: '', createdAt: 1002 },
       { id: 'init_tue_22h', day: 'الثلاثاء', tableId: '22#', guestName: 'كوثر', pax: '', price: 'Free', promoter: 'وليد', notes: '', createdAt: 1003 },
@@ -841,14 +840,12 @@
       { id: 'init_tue_33', day: 'الثلاثاء', tableId: '33', guestName: 'حصة', pax: '3 بنات', price: 'Free', promoter: 'عبود', notes: '', createdAt: 1005 },
       { id: 'init_tue_35', day: 'الثلاثاء', tableId: '35', guestName: 'ام منصور', pax: '', price: 'Free', promoter: 'حمزة', notes: '', createdAt: 1006 },
       { id: 'init_tue_92', day: 'الثلاثاء', tableId: '92', guestName: 'مها', pax: 'بنتين', price: '600', promoter: 'سفيان', notes: '', createdAt: 1007 },
-      // الخميس
       { id: 'init_thu_9', day: 'الخميس', tableId: '9', guestName: 'غزالة', pax: '', price: 'Free', promoter: 'هشام', notes: '', createdAt: 2001 },
       { id: 'init_thu_14', day: 'الخميس', tableId: '14', guestName: 'منصور', pax: '', price: 'مشاريب', promoter: 'وليد', notes: '', createdAt: 2002 },
       { id: 'init_thu_24', day: 'الخميس', tableId: '24', guestName: 'زوزو', pax: '', price: 'Free', promoter: 'هشام', notes: '', createdAt: 2003 },
       { id: 'init_thu_34', day: 'الخميس', tableId: '34', guestName: 'بيبي شارك', pax: '', price: 'Free', promoter: 'وليد', notes: 'عيد ميلاد', createdAt: 2004 },
       { id: 'init_thu_43', day: 'الخميس', tableId: '43', guestName: 'هبة', pax: '', price: 'Free', promoter: 'وليد', notes: '', createdAt: 2005 },
       { id: 'init_thu_61', day: 'الخميس', tableId: '61', guestName: 'ميمي', pax: '', price: 'Free', promoter: 'دودو', notes: '', createdAt: 2006 },
-      // الجمعة
       { id: 'init_fri_2', day: 'الجمعة', tableId: '2', guestName: 'عيسى الضاهري', pax: '', price: '2000', promoter: 'وليد', notes: '', createdAt: 3001 },
       { id: 'init_fri_3', day: 'الجمعة', tableId: '3', guestName: 'الكويتي', pax: '7 أشخاص', price: '2000', promoter: 'دودو', notes: '', createdAt: 3002 },
       { id: 'init_fri_4', day: 'الجمعة', tableId: '4', guestName: 'عبيد', pax: '6 أشخاص', price: '1900', promoter: 'صلاح', notes: '', createdAt: 3003 },
@@ -881,7 +878,6 @@
       { id: 'init_fri_96', day: 'الجمعة', tableId: '96', guestName: 'خلفان', pax: '', price: '1000', promoter: 'وليد', notes: '', createdAt: 3030 },
       { id: 'init_fri_nt1', day: 'الجمعة', tableId: NO_TABLE_ID, guestName: 'جوجو', pax: 'بنتين', price: 'Free', promoter: 'صلاح', notes: '', createdAt: 3031 },
       { id: 'init_fri_nt2', day: 'الجمعة', tableId: NO_TABLE_ID, guestName: 'شفاء', pax: 'بنتين', price: 'Free', promoter: 'صلاح', notes: '', createdAt: 3032 },
-      // السبت
       { id: 'init_sat_2', day: 'السبت', tableId: '2', guestName: 'Km 11 / 21', pax: '', price: '2000', promoter: 'دودو', notes: '', createdAt: 4001 },
       { id: 'init_sat_6', day: 'السبت', tableId: '6', guestName: 'عيسى', pax: '', price: '1500', promoter: 'وليد', notes: '', createdAt: 4002 },
       { id: 'init_sat_7', day: 'السبت', tableId: '7', guestName: 'حجز السبت', pax: '', price: '1500', promoter: 'دودو', notes: '', createdAt: 4003 },
@@ -2112,7 +2108,9 @@
 
     function normalizeArabicDigits(str) {
       const arabicNums = '٠١٢٣٤٥٦٧٨٩';
-      return str.replace(/[٠-٩]/g, d => String(arabicNums.indexOf(d)));
+      return str
+        .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ' ')
+        .replace(/[٠-٩]/g, d => String(arabicNums.indexOf(d)));
     }
 
     function extractAllDaysInText(text) {
@@ -2163,20 +2161,35 @@
     }
 
     function extractSenderAndBodyFromLine(line) {
-      let trimmed = line.trim();
+      let trimmed = line.replace(/\s+/g, ' ').trim();
 
-      // نمط واتساب القياسي: [08/12, 5:15 am] Dou Dou Phantom: النص أو [06/12, 11:50 pm] Walid 2: النص
-      const waFullMatch = trimmed.match(
-        /^\[?\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?,?\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm|ص|م)?\]?\s*([^:\n]{1,45}):\s*(.*)$/i
+      // إزالة رأس واتساب سواء بدأ بالتاريخ أو الوقت/am/pm والاسم حتى النقطتين الأولى بعد الاسم
+      const waAnyHeader = trimmed.match(
+        /^\[?\s*(?:\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?|\d{1,2}:\d{2}(?::\d{2})?|am|pm|ص|م)[^\]]*\]?\s*([^:\n]{1,50}):\s*(.*)$/i
       );
-      if (waFullMatch) {
-        const senderRaw = waFullMatch[1].trim();
+      if (waAnyHeader) {
+        const senderRaw = waAnyHeader[1].trim();
+        let bodyRaw = waAnyHeader[2].trim();
+
+        // إذا كان الجزء المتبقي بعد ":" هو بقية التوقيت والتاريخ قبل الاسم الفعلي، نلتقط الاسم بعد "]"
+        const afterBracketMatch = bodyRaw.match(/^[^\]]*\]\s*([^:\n]{1,50}):\s*(.*)$/i);
+        if (afterBracketMatch) {
+          const realSender = afterBracketMatch[1].trim();
+          return {
+            sender: detectPromoterInText(realSender, null),
+            body: afterBracketMatch[2].trim(),
+            isNewMessageHeader: true
+          };
+        }
+
         const detectedSender = detectPromoterInText(senderRaw, null);
-        return {
-          sender: detectedSender,
-          body: waFullMatch[2].trim(),
-          isNewMessageHeader: true
-        };
+        if (detectedSender || /\[|\d{1,2}:\d{2}|\d{1,2}\/\d{1,2}|am|pm/i.test(trimmed)) {
+          return {
+            sender: detectedSender,
+            body: bodyRaw,
+            isNewMessageHeader: true
+          };
+        }
       }
 
       // نمط اسم مرسل مباشر: وليد: النص أو Soufiane: النص
@@ -2193,7 +2206,7 @@
       }
 
       // تجاهل أسطر التاريخ/الوقت المستقلة فقط
-      if (/^\[?\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?,?\s*\d{1,2}:\d{2}(?:\s*(?:am|pm|ص|م))?\]?$/i.test(trimmed)) {
+      if (/^[\[\s]*(?:\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?|\d{1,2}:\d{2}(?::\d{2})?|am|pm|ص|م|[,\]\s])+$/i.test(trimmed)) {
         return { sender: null, body: '', isNewMessageHeader: false };
       }
 
@@ -2219,7 +2232,6 @@
         return;
       }
 
-      // كل رسالة تبدأ برأس واتساب تبقى مستقلة، ويُدمج فقط سطر الأيام التابع لنفس الرسالة بدون رأس جديد
       const mergedEntries = [];
       let activeSender = null;
 
@@ -2264,7 +2276,23 @@
           promoter = detectPromoterInText(parts[1], promoter);
         }
 
-        // استخراج الطاولة: إذا جاء "طاولة 2 / R2"، نثبت الطاولة 2 ونبقي R2 كاسم/ملاحظة دون توليد حجز ثانٍ
+        // استخراج السعر أولاً قبل الطاولة حتى لا يختلط رقم السعر (مثل 2000 أو 1000) برقم الطاولة
+        let price = '';
+        if (/\bfree\b/i.test(working)) {
+          price = 'Free';
+          working = working.replace(/\bfree\b/ig, ' ');
+        } else if (/مشاريب/.test(working)) {
+          price = 'مشاريب';
+          working = working.replace(/مشاريب/g, ' ');
+        } else {
+          const priceMatch = working.match(/\b([5-9]\d{2}|[1-9]\d{3})\b/);
+          if (priceMatch) {
+            price = priceMatch[1];
+            working = working.replace(priceMatch[0], ' ');
+          }
+        }
+
+        // استخراج الطاولة: إذا جاء "طاولة 2 / R2"، نثبت الطاولة 2 ونبقي R2 كاسم/ملاحظة داخل حجز واحد فقط
         let tableId = NO_TABLE_ID;
         const slashTableMatch = working.match(/(?:طاولة|طاوله|طوله)\s*([A-Za-z0-9#]+)\s*\/\s*([A-Za-z0-9#]+)/i);
         if (slashTableMatch) {
@@ -2280,22 +2308,6 @@
             const matchedTable = tablesList.find(t => t.id.toLowerCase() === candId.toLowerCase());
             tableId = matchedTable ? matchedTable.id : candId;
             working = working.replace(singleTableMatch[0], ' ');
-          }
-        }
-
-        // استخراج السعر
-        let price = '';
-        if (/\bfree\b/i.test(working)) {
-          price = 'Free';
-          working = working.replace(/\bfree\b/ig, ' ');
-        } else if (/مشاريب/.test(working)) {
-          price = 'مشاريب';
-          working = working.replace(/مشاريب/g, ' ');
-        } else {
-          const priceMatch = working.match(/\b([5-9]\d{2}|[1-9]\d{3})\b/);
-          if (priceMatch) {
-            price = priceMatch[1];
-            working = working.replace(priceMatch[0], ' ');
           }
         }
 
@@ -2885,4 +2897,3 @@
   </script>
 </body>
 </html>
-
