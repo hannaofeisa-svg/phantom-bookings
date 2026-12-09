@@ -629,7 +629,7 @@
       <div class="flex items-center justify-between border-b border-white/10 pb-3 shrink-0">
         <div>
           <h3 class="text-base sm:text-lg font-black text-emerald-400">الاستيراد الذكي من محادثة الواتساب 📲</h3>
-          <p class="text-[11px] text-zinc-400 font-semibold">يفكّك النصوص العشوائية ويقترح تقسيم الأيام المتعددة والأرقام الفردية قبل الاعتماد</p>
+          <p class="text-[11px] text-zinc-400 font-semibold">ينظّف ترويسات الواتساب تلقائياً، يلتقط أرقام الطاولات والمبالغ والأيام المتعددة، ويسمح بتقسيم الأيام قبل الحفظ</p>
         </div>
         <button type="button" onclick="closeWhatsAppImportModal()" class="w-9 h-9 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-black flex items-center justify-center shrink-0">
           ✕
@@ -645,8 +645,8 @@
         </div>
         <textarea
           id="whatsappRawTextarea"
-          rows="4"
-          placeholder="الصق هنا رسائل الواتساب بأي شكل (حتى لو فيها أخطاء إملائية أو أيام ملتصقة مثل: موزة طاوله41خميس جمعه سبت أو خميس ، والست شيما طهله 23)"
+          rows="5"
+          placeholder="الصق هنا رسائل الواتساب كما هي (حتى لو فيها توقيت واسم مرسل أو أيام ملتصقة مثل: موزة طاوله 41. خميس جمعه سبت أو اميمه 22x الخميس الجمعة السبت)"
           class="w-full p-3 rounded-2xl bg-[#1b1b23] border border-white/15 text-xs font-bold text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400"
         ></textarea>
         <button
@@ -2109,6 +2109,7 @@
 
     function expandAndNormalizeDaysText(text) {
       return text
+        .replace(/[\u202f\u00a0]/g, ' ')
         .replace(/(?:و\s*)?الست\b/g, ' السبت ')
         .replace(/\bجمعه\b/g, ' الجمعة ')
         .replace(/\bالجمعه\b/g, ' الجمعة ')
@@ -2150,6 +2151,8 @@
     }
 
     function detectPromoterInText(text, fallbackPromoter) {
+      const clean = String(text || '').trim();
+      if (!clean) return fallbackPromoter;
       const map = [
         { pattern: /وليد|walid/i, name: 'وليد' },
         { pattern: /دودو|dou\s*dou/i, name: 'دودو' },
@@ -2162,33 +2165,24 @@
         { pattern: /حنا|hanna/i, name: 'حنا' }
       ];
       for (const item of map) {
-        if (item.pattern.test(text)) return item.name;
+        if (item.pattern.test(clean)) return item.name;
       }
       return fallbackPromoter;
     }
 
     function extractSenderAndBodyFromLine(line) {
-      let trimmed = line.replace(/\s+/g, ' ').trim();
+      let trimmed = line.replace(/[\u202f\u00a0\s]+/g, ' ').trim();
 
-      const waAnyHeader = trimmed.match(
-        /^\[?\s*(?:\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?|\d{1,2}:\d{2}(?::\d{2})?|am|pm|ص|م)[^\]]*\]?\s*([^:\n]{1,50}):\s*(.*)$/i
-      );
-      if (waAnyHeader) {
-        const senderRaw = waAnyHeader[1].trim();
-        let bodyRaw = waAnyHeader[2].trim();
+      const waHeaderRegex = /^\[?\s*(?:\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?,?\s*)?(?:\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm|ص|م)?[^\]]*)?\]?\s*([^:\n]{1,50}):\s*(.*)$/i;
+      const match = trimmed.match(waHeaderRegex);
 
-        const afterBracketMatch = bodyRaw.match(/^[^\]]*\]\s*([^:\n]{1,50}):\s*(.*)$/i);
-        if (afterBracketMatch) {
-          const realSender = afterBracketMatch[1].trim();
-          return {
-            sender: detectPromoterInText(realSender, null),
-            body: afterBracketMatch[2].trim(),
-            isNewMessageHeader: true
-          };
-        }
-
+      if (match) {
+        const senderRaw = match[1].trim();
+        const bodyRaw = match[2].trim();
+        const hasTimestampOrBracket = /\[|\d{1,2}[\/\-]\d{1,2}|\d{1,2}:\d{2}|\b(?:am|pm|ص|م)\b/i.test(trimmed);
         const detectedSender = detectPromoterInText(senderRaw, null);
-        if (detectedSender || /\[|\d{1,2}:\d{2}|\d{1,2}\/\d{1,2}|am|pm/i.test(trimmed)) {
+
+        if (detectedSender || hasTimestampOrBracket) {
           return {
             sender: detectedSender,
             body: bodyRaw,
@@ -2197,31 +2191,20 @@
         }
       }
 
-      const directSenderMatch = trimmed.match(/^([^\d:\n]{2,30}):\s*(.+)$/);
-      if (directSenderMatch) {
-        const possiblePromoter = detectPromoterInText(directSenderMatch[1], null);
-        if (possiblePromoter) {
-          return {
-            sender: possiblePromoter,
-            body: directSenderMatch[2].trim(),
-            isNewMessageHeader: true
-          };
-        }
-      }
-
-      if (/^[\[\s]*(?:\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?|\d{1,2}:\d{2}(?::\d{2})?|am|pm|ص|م|[,\]\s])+$/i.test(trimmed)) {
+      if (/^\[?\s*\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?,?\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm|ص|م)?\s*\]?\s*$/i.test(trimmed)) {
         return { sender: null, body: '', isNewMessageHeader: false };
       }
 
       return { sender: null, body: trimmed, isNewMessageHeader: false };
     }
 
-    function isDayOnlyLine(text) {
-      const stripped = expandAndNormalizeDaysText(text)
+    function isContinuationOnlyLine(text) {
+      const prepared = expandAndNormalizeDaysText(text);
+      const stripped = prepared
         .replace(/(?:يوم\s*)?(?:الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)/g, '')
-        .replace(/[\s،,و\/\-–—]+/g, '')
+        .replace(/[\s،,و\/\-–—.]+/g, '')
         .trim();
-      return stripped.length === 0;
+      return stripped.length === 0 && prepared.trim().length > 0;
     }
 
     function parseWhatsAppMessages() {
@@ -2243,7 +2226,7 @@
         if (sender) activeSender = sender;
         if (!body) return;
 
-        if (!isNewMessageHeader && mergedEntries.length > 0 && isDayOnlyLine(body) && !/^الطاولات المحجوزة/.test(body)) {
+        if (!isNewMessageHeader && mergedEntries.length > 0 && isContinuationOnlyLine(body) && !/^الطاولات المحجوزة/.test(body)) {
           mergedEntries[mergedEntries.length - 1].body += ' ' + body;
         } else {
           mergedEntries.push({
@@ -2302,7 +2285,8 @@
           const rightPart = slashTableMatch[2].trim();
           const matchedLeft = tablesList.find(t => t.id.toLowerCase() === leftId.toLowerCase());
           tableId = matchedLeft ? matchedLeft.id : leftId;
-          working = working.replace(slashTableMatch[0], ` ${rightPart} `);
+          extraNote = rightPart;
+          working = working.replace(slashTableMatch[0], ' ');
         } else {
           const singleTableMatch = working.match(/طاولة\s*([A-Za-z0-9#]+)/i);
           if (singleTableMatch) {
@@ -2310,6 +2294,16 @@
             const matchedTable = tablesList.find(t => t.id.toLowerCase() === candId.toLowerCase());
             tableId = matchedTable ? matchedTable.id : candId;
             working = working.replace(singleTableMatch[0], ' ');
+          } else {
+            const codeTableMatch = working.match(/\b(\d{1,3}[A-Za-z#]?)\b/);
+            if (codeTableMatch) {
+              const candId = codeTableMatch[1].toUpperCase();
+              const matchedTable = tablesList.find(t => t.id.toLowerCase() === candId.toLowerCase());
+              if (matchedTable || /[A-Za-z#]/.test(candId)) {
+                tableId = matchedTable ? matchedTable.id : candId;
+                working = working.replace(codeTableMatch[0], ' ');
+              }
+            }
           }
         }
 
@@ -2322,7 +2316,7 @@
 
         working = working
           .replace(/(?:و\s*)?(?:يوم\s*)?(?:الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)/g, ' ')
-          .replace(/[\/\-–—،,]+/g, ' ')
+          .replace(/[\/\-–—،,.]+/g, ' ')
           .replace(/\s+/g, ' ')
           .trim();
 
@@ -2929,4 +2923,3 @@
   </script>
 </body>
 </html>
-
