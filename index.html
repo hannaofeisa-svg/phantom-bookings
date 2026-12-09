@@ -623,13 +623,13 @@
     </div>
   </div>
 
-  <!-- Smart WhatsApp Import Modal -->
+  <!-- Smart WhatsApp Import Modal (Gemini AI + Local Fallback) -->
   <div id="whatsappImportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-4">
     <div class="w-full max-w-3xl max-h-[92vh] rounded-3xl bg-[#131319] border border-emerald-500/30 p-4 sm:p-6 shadow-2xl flex flex-col gap-3.5">
       <div class="flex items-center justify-between border-b border-white/10 pb-3 shrink-0">
         <div>
-          <h3 class="text-base sm:text-lg font-black text-emerald-400">الاستيراد الذكي من محادثة الواتساب 📲</h3>
-          <p class="text-[11px] text-zinc-400 font-semibold">ينظّف ترويسات الواتساب تلقائياً، يلتقط أرقام الطاولات والمبالغ والأيام المتعددة، ويسمح بتقسيم الأيام قبل الحفظ</p>
+          <h3 class="text-base sm:text-lg font-black text-emerald-400">الاستيراد الذكي من محادثة الواتساب (Gemini AI) 🤖</h3>
+          <p class="text-[11px] text-zinc-400 font-semibold">يحلل رسائل الواتساب بالذكاء الاصطناعي ويفكك الأيام المتعددة والطاولات والمبالغ والمروجين</p>
         </div>
         <button type="button" onclick="closeWhatsAppImportModal()" class="w-9 h-9 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-black flex items-center justify-center shrink-0">
           ✕
@@ -637,12 +637,26 @@
       </div>
 
       <div class="space-y-2 shrink-0">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <label for="waDefaultDaySelect" class="text-xs font-extrabold text-zinc-300">اليوم الافتراضي (في حال لم يُذكر اليوم في الرسالة):</label>
-          <select id="waDefaultDaySelect" class="px-3 py-1.5 rounded-xl bg-[#1b1b23] border border-white/15 text-xs font-black text-amber-300">
-            <!-- Days -->
-          </select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="flex items-center justify-between gap-2 bg-[#191922] border border-white/10 rounded-xl px-3 py-1.5">
+            <label for="waDefaultDaySelect" class="text-[11px] font-extrabold text-zinc-300 shrink-0">اليوم الافتراضي:</label>
+            <select id="waDefaultDaySelect" class="bg-transparent text-xs font-black text-amber-300 focus:outline-none">
+              <!-- Days -->
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2 bg-[#191922] border border-amber-500/25 rounded-xl px-3 py-1.5">
+            <label for="geminiApiKeyInput" class="text-[11px] font-extrabold text-amber-300 shrink-0">مفتاح Gemini:</label>
+            <input
+              id="geminiApiKeyInput"
+              type="password"
+              oninput="saveGeminiApiKeyFromInput()"
+              placeholder="AIza... (يُحفظ في جهازك)"
+              class="w-full bg-transparent text-xs font-bold text-white placeholder-zinc-500 focus:outline-none"
+            />
+          </div>
         </div>
+
         <textarea
           id="whatsappRawTextarea"
           rows="5"
@@ -650,11 +664,12 @@
           class="w-full p-3 rounded-2xl bg-[#1b1b23] border border-white/15 text-xs font-bold text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400"
         ></textarea>
         <button
+          id="parseWhatsAppBtn"
           type="button"
           onclick="parseWhatsAppMessages()"
           class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-black font-black text-xs transition active:scale-95"
         >
-          تحليل وتفكيك الحجوزات الآن 🔍
+          تحليل وتفكيك الحجوزات بالذكاء الاصطناعي 🔍
         </button>
       </div>
 
@@ -905,7 +920,8 @@
       bookings: 'phantom_bookings_v3_data',
       promoters: 'phantom_promoters_v3_data',
       resetState: 'phantom_reset_state_v3',
-      sessionPromoterId: 'phantom_logged_promoter_id_v3'
+      sessionPromoterId: 'phantom_logged_promoter_id_v3',
+      geminiApiKey: 'phantom_gemini_api_key_v1'
     };
 
     function readLocalJson(key, fallback) {
@@ -922,6 +938,22 @@
     function writeLocalJson(key, value) {
       try {
         localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {}
+    }
+
+    function getGeminiApiKey() {
+      try {
+        return (localStorage.getItem(STORAGE_KEYS.geminiApiKey) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function saveGeminiApiKeyFromInput() {
+      const input = document.getElementById('geminiApiKeyInput');
+      if (!input) return;
+      try {
+        localStorage.setItem(STORAGE_KEYS.geminiApiKey, input.value.trim());
       } catch (e) {}
     }
 
@@ -2067,7 +2099,7 @@
           const clipText = await navigator.clipboard.readText();
           if (clipText && clipText.trim()) {
             document.getElementById('whatsappRawTextarea').value = clipText.trim();
-            parseWhatsAppMessages();
+            await parseWhatsAppMessages();
           }
         }
       } catch (e) {
@@ -2083,6 +2115,9 @@
       const daySel = document.getElementById('waDefaultDaySelect');
       daySel.innerHTML = DAYS_OF_WEEK.map(d => `<option value="${d}">${d}</option>`).join('');
       daySel.value = currentDay;
+
+      const apiKeyInput = document.getElementById('geminiApiKeyInput');
+      if (apiKeyInput) apiKeyInput.value = getGeminiApiKey();
 
       document.getElementById('whatsappRawTextarea').value = '';
       document.getElementById('waParsedPreviewWrapper').classList.add('hidden');
@@ -2207,16 +2242,9 @@
       return stripped.length === 0 && prepared.trim().length > 0;
     }
 
-    function parseWhatsAppMessages() {
-      if (!isAdminPromoter(loggedInPromoter)) return;
-      const raw = normalizeArabicDigits(document.getElementById('whatsappRawTextarea').value || '');
-      const defaultDay = document.getElementById('waDefaultDaySelect').value || currentDay;
+    function parseWhatsAppLocalFallback(rawText, defaultDay) {
+      const raw = normalizeArabicDigits(rawText || '');
       const rawLines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-
-      if (rawLines.length === 0) {
-        showToast('الرجاء لصق نص المحادثة أولاً', 3000);
-        return;
-      }
 
       const mergedEntries = [];
       let activeSender = null;
@@ -2336,8 +2364,120 @@
         });
       });
 
-      parsedWhatsAppRows = results;
-      renderParsedWhatsAppPreview();
+      return results;
+    }
+
+    async function parseWhatsAppWithGemini(rawText, defaultDay, apiKey) {
+      const validDays = DAYS_OF_WEEK.join('، ');
+      const knownTables = tablesList.map(t => t.id).join('، ');
+      const knownPromoters = promotersList.map(p => p.name).join('، ');
+      const fallbackPromoter = loggedInPromoter ? loggedInPromoter.name : 'حنا';
+
+      const prompt = [
+        'أنت مساعد استخراج بيانات حجوزات مخصصة لنظام PHANTOM CLUB.',
+        'حلل رسائل الواتساب التالية وأعد مصفوفة JSON فقط (بدون أي شرح أو علامات markdown).',
+        `الأيام المعتمدة: ${validDays}. اليوم الافتراضي عند عدم ذكر يوم: ${defaultDay}.`,
+        `الطاولات المعروفة في النظام: ${knownTables} (وإذا لم يُذكر رقم طاولة استخدم "${NO_TABLE_ID}"؛ وإذا كتب 22x فحولها إلى 22# إن كانت موجودة).`,
+        `المروجون المعروفون: ${knownPromoters} (حوّل أسماء المرسلين مثل Walid 2 -> وليد، Dou Dou Phantom -> دودو، Soufiane -> سفيان، Heisham Icon/Heisham -> هشام، Salah/Salah 2 -> صلاح؛ وإلا استخدم "${fallbackPromoter}").`,
+        'إذا ذُكرت عدة أيام في نفس الرسالة (مثلاً الخميس والجمعة والسبت)، ضع اليوم الأول في "day" وجميع الأيام بالترتيب في "daysList".',
+        'لكل عنصر أعد المفاتيح التالية فقط: {"day": string, "daysList": string[], "tableId": string, "guestName": string, "pax": string, "price": string, "promoter": string, "notes": string}.',
+        '',
+        'الرسائل:',
+        rawText
+      ].join('\n');
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.1,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData?.error?.message || `HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      const rawJsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+      const cleanedJson = rawJsonText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+      const parsedArray = JSON.parse(cleanedJson);
+
+      if (!Array.isArray(parsedArray) || parsedArray.length === 0) {
+        throw new Error('Empty AI result');
+      }
+
+      return parsedArray.map((item, idx) => {
+        const cleanDay = DAYS_OF_WEEK.includes(item.day) ? item.day : defaultDay;
+        const rawDays = Array.isArray(item.daysList)
+          ? item.daysList.filter(d => DAYS_OF_WEEK.includes(d))
+          : [];
+        const daysList = rawDays.length > 0 ? rawDays : [cleanDay];
+        const rawTable = String(item.tableId || NO_TABLE_ID).trim();
+        const matchedTable = tablesList.find(t => t.id.toLowerCase() === rawTable.toLowerCase());
+        const tableId = rawTable === NO_TABLE_ID ? NO_TABLE_ID : (matchedTable ? matchedTable.id : rawTable);
+        const promoter = detectPromoterInText(item.promoter, fallbackPromoter);
+
+        return {
+          tempId: `wa_ai_${Date.now()}_${idx}`,
+          day: daysList[0] || cleanDay,
+          daysList,
+          daysText: daysList.join(' ، '),
+          tableId,
+          guestName: String(item.guestName || 'حجز واتساب').trim(),
+          pax: String(item.pax || '').trim(),
+          price: String(item.price || '').trim(),
+          promoter,
+          notes: String(item.notes || '').trim()
+        };
+      });
+    }
+
+    async function parseWhatsAppMessages() {
+      if (!isAdminPromoter(loggedInPromoter)) return;
+      const rawText = document.getElementById('whatsappRawTextarea').value || '';
+      const defaultDay = document.getElementById('waDefaultDaySelect').value || currentDay;
+      const apiKey = getGeminiApiKey();
+      const btn = document.getElementById('parseWhatsAppBtn');
+
+      if (!rawText.trim()) {
+        showToast('الرجاء لصق نص المحادثة أولاً', 3000);
+        return;
+      }
+
+      const originalBtnLabel = btn ? btn.textContent : '';
+      try {
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = apiKey ? 'جاري التحليل عبر Gemini AI... ⏳' : 'جاري التحليل... ⏳';
+        }
+
+        if (apiKey) {
+          try {
+            parsedWhatsAppRows = await parseWhatsAppWithGemini(rawText, defaultDay, apiKey);
+            renderParsedWhatsAppPreview();
+            showToast('تم تفكيك الرسائل بنجاح عبر Gemini AI ✓', 3000);
+            return;
+          } catch (aiErr) {
+            console.warn('Gemini fallback to local parser:', aiErr);
+            showToast('تعذر الاتصال بـ Gemini أو المفتاح غير صالح؛ تم التفكيك بالمحلل المحلي', 4000);
+          }
+        }
+
+        parsedWhatsAppRows = parseWhatsAppLocalFallback(rawText, defaultDay);
+        renderParsedWhatsAppPreview();
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = originalBtnLabel || 'تحليل وتفكيك الحجوزات بالذكاء الاصطناعي 🔍';
+        }
+      }
     }
 
     function splitWaRowDays(idx) {
@@ -2894,6 +3034,7 @@
     window.quickPasteWhatsAppFromClipboard = quickPasteWhatsAppFromClipboard;
     window.openWhatsAppImportModal = openWhatsAppImportModal;
     window.closeWhatsAppImportModal = closeWhatsAppImportModal;
+    window.saveGeminiApiKeyFromInput = saveGeminiApiKeyFromInput;
     window.parseWhatsAppMessages = parseWhatsAppMessages;
     window.splitWaRowDays = splitWaRowDays;
     window.updateParsedWaRow = updateParsedWaRow;
@@ -2923,3 +3064,4 @@
   </script>
 </body>
 </html>
+
