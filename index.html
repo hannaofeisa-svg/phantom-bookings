@@ -199,12 +199,21 @@
             </div>
             <p class="text-xs text-zinc-400 font-semibold">
               المروج الحالي: <span id="activePromoterNameBadge" class="text-amber-400 font-black">---</span>
-              <span id="activePromoterRoleBadge" class="hidden mr-1 px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-black">أدمن</span>
+              <span id="activePromoterRoleBadge" class="hidden mr-1 px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-black">أدمن — تحكم كامل</span>
             </p>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="adminQuickPasteBtn"
+            type="button"
+            onclick="quickPasteWhatsAppFromClipboard()"
+            class="hidden px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs shadow-md transition active:scale-95"
+          >
+            لصق سريع من واتساب ⚡
+          </button>
+
           <button
             id="adminWhatsappBtn"
             type="button"
@@ -411,7 +420,7 @@
             id="bookingGuestName"
             type="text"
             required
-            placeholder="مثال: عيسى الضاهري / زايد القيواني / جوجو"
+            placeholder="مثال: عيسى الضاهري / زايد القيواني / حمدان البلوشي"
             class="w-full px-3.5 py-2.5 rounded-xl bg-[#1b1b23] border border-white/15 text-white font-bold text-sm focus:outline-none focus:border-amber-400"
           />
         </div>
@@ -451,7 +460,15 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div class="space-y-1">
-            <label for="bookingPromoterDisplay" class="block text-xs font-extrabold text-zinc-300">اسم المروج (تلقائي 🔒)</label>
+            <label id="bookingPromoterFieldLabel" for="bookingPromoterSelect" class="block text-xs font-extrabold text-zinc-300">اسم المروج</label>
+            <!-- Admin editable promoter select -->
+            <select
+              id="bookingPromoterSelect"
+              class="hidden w-full px-3.5 py-2.5 rounded-xl bg-[#1b1b23] border border-amber-500/45 text-amber-300 font-black text-sm focus:outline-none focus:border-amber-400"
+            >
+              <!-- Populated dynamically with promoters -->
+            </select>
+            <!-- Regular promoter readonly display -->
             <input
               id="bookingPromoterDisplay"
               type="text"
@@ -476,7 +493,7 @@
             type="submit"
             class="flex-1 py-3 rounded-2xl bg-gradient-to-l from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black font-black text-sm shadow-lg transition active:scale-95"
           >
-            حفظ الحجز أونلاين ✓
+            حفظ التعديلات أونلاين ✓
           </button>
           <button
             id="deleteBookingBtn"
@@ -615,7 +632,7 @@
       <div class="flex items-center justify-between border-b border-white/10 pb-3 shrink-0">
         <div>
           <h3 class="text-base sm:text-lg font-black text-emerald-400">الاستيراد الذكي من محادثة الواتساب 📲</h3>
-          <p class="text-[11px] text-zinc-400 font-semibold">الصق رسائل الحجوزات أو القائمة اليومية وسيتم تحليل اليوم، الطاولة، الاسم، العدد، السعر، والمروج تلقائياً</p>
+          <p class="text-[11px] text-zinc-400 font-semibold">يدعم تقسيم الحجوزات متعددة الأيام تلقائياً (مثل: حمدان البلوشي طاولة 21 الخميس والجمعة السبت)</p>
         </div>
         <button type="button" onclick="closeWhatsAppImportModal()" class="w-9 h-9 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-black flex items-center justify-center shrink-0">
           ✕
@@ -633,8 +650,8 @@
           id="whatsappRawTextarea"
           rows="4"
           placeholder="الصق هنا رسائل الواتساب مثل:
+حمدان البلوشي طاولة 21 الخميس والجمعة السبت
 طاولة 2 / 2000 / عيسى الضاهري === وليد
-السبت – طاولة 16 – زايد القيواني – 4 أشخاص – 1000
 جوجو بنتين"
           class="w-full p-3 rounded-2xl bg-[#1b1b23] border border-white/15 text-xs font-bold text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400"
         ></textarea>
@@ -650,7 +667,7 @@
       <!-- Parsed Preview Table -->
       <div id="waParsedPreviewWrapper" class="hidden flex-1 overflow-y-auto space-y-2 border-t border-white/10 pt-3">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-black text-amber-300">نتائج التحليل (<span id="waParsedCount">0</span> حجز) — راجع وعدّل قبل الحفظ:</span>
+          <span class="text-xs font-black text-amber-300">نتائج التحليل (<span id="waParsedCount">0</span> حجز) — راجع وعدّل الاسم أو السعر أو المروج قبل الحفظ:</span>
         </div>
         <div id="waParsedRowsContainer" class="space-y-2">
           <!-- Parsed cards -->
@@ -944,7 +961,7 @@
       });
     }
 
-    function showToast(msg, durationMs = 6000) {
+    function showToast(msg, durationMs = 5000) {
       const banner = document.getElementById('toastBanner');
       const text = document.getElementById('toastMessage');
       if (!banner || !text) return;
@@ -1071,6 +1088,7 @@
     function syncAdminControlsVisibility() {
       const admin = isAdminPromoter(loggedInPromoter);
       const roleBadge = document.getElementById('activePromoterRoleBadge');
+      const adminQuickPasteBtn = document.getElementById('adminQuickPasteBtn');
       const adminWhatsappBtn = document.getElementById('adminWhatsappBtn');
       const adminPdfBtn = document.getElementById('adminPdfBtn');
       const adminManageTablesBtn = document.getElementById('adminManageTablesBtn');
@@ -1079,6 +1097,7 @@
       const adminBottomBar = document.getElementById('adminBottomActionBar');
 
       roleBadge.classList.toggle('hidden', !admin);
+      if (adminQuickPasteBtn) adminQuickPasteBtn.classList.toggle('hidden', !admin);
       if (adminWhatsappBtn) adminWhatsappBtn.classList.toggle('hidden', !admin);
       if (adminPdfBtn) adminPdfBtn.classList.toggle('hidden', !admin);
       if (adminManageTablesBtn) adminManageTablesBtn.classList.toggle('hidden', !admin);
@@ -1441,7 +1460,7 @@
             </div>
             ${canEdit ? `
               <button type="button" onclick="openEditBookingModal('${b.id}')" class="shrink-0 px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-black transition">
-                تسكين / تعديل
+                تعديل ✏️
               </button>
             ` : `
               <span class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800 text-[10px] font-bold text-zinc-400">مقفل 🔒</span>
@@ -1587,6 +1606,33 @@
       }
     }
 
+    function setupBookingPromoterControl(assignedPromoterName) {
+      const admin = isAdminPromoter(loggedInPromoter);
+      const labelEl = document.getElementById('bookingPromoterFieldLabel');
+      const selectEl = document.getElementById('bookingPromoterSelect');
+      const displayEl = document.getElementById('bookingPromoterDisplay');
+
+      if (admin) {
+        labelEl.setAttribute('for', 'bookingPromoterSelect');
+        labelEl.textContent = 'اسم المروج (قابل للتعديل للأدمن 👑)';
+        displayEl.classList.add('hidden');
+        selectEl.classList.remove('hidden');
+
+        const names = promotersList.map(p => p.name);
+        if (assignedPromoterName && !names.includes(assignedPromoterName)) {
+          names.push(assignedPromoterName);
+        }
+        selectEl.innerHTML = names.map(name => `<option value="${name}">${name}</option>`).join('');
+        selectEl.value = assignedPromoterName || loggedInPromoter.name;
+      } else {
+        labelEl.setAttribute('for', 'bookingPromoterDisplay');
+        labelEl.textContent = 'اسم المروج (تلقائي 🔒)';
+        selectEl.classList.add('hidden');
+        displayEl.classList.remove('hidden');
+        displayEl.value = assignedPromoterName || loggedInPromoter.name;
+      }
+    }
+
     function openAddBookingModal(tableId = null) {
       if (!loggedInPromoter) return;
       document.getElementById('editingBookingId').value = '';
@@ -1604,7 +1650,7 @@
       document.getElementById('bookingPaxInput').value = '';
       document.getElementById('bookingPriceInput').value = '';
       document.getElementById('bookingNotesInput').value = '';
-      document.getElementById('bookingPromoterDisplay').value = loggedInPromoter.name;
+      setupBookingPromoterControl(loggedInPromoter.name);
       document.getElementById('deleteBookingBtn').classList.add('hidden');
 
       const modal = document.getElementById('bookingModal');
@@ -1621,7 +1667,7 @@
       }
 
       document.getElementById('editingBookingId').value = booking.id;
-      document.getElementById('bookingModalTitle').textContent = `تعديل / نقل حجز (${booking.guestName})`;
+      document.getElementById('bookingModalTitle').textContent = `تعديل حجز (${booking.guestName})`;
 
       const daySelect = document.getElementById('bookingDaySelect');
       daySelect.innerHTML = DAYS_OF_WEEK.map(d => `<option value="${d}">${d}</option>`).join('');
@@ -1633,7 +1679,7 @@
       document.getElementById('bookingPaxInput').value = booking.pax || '';
       document.getElementById('bookingPriceInput').value = booking.price || '';
       document.getElementById('bookingNotesInput').value = booking.notes || '';
-      document.getElementById('bookingPromoterDisplay').value = booking.promoter || loggedInPromoter.name;
+      setupBookingPromoterControl(booking.promoter || loggedInPromoter.name);
       document.getElementById('deleteBookingBtn').classList.remove('hidden');
 
       const modal = document.getElementById('bookingModal');
@@ -1675,6 +1721,11 @@
       }
 
       const existing = editingId ? allBookingRecords.find(b => b.id === editingId) : null;
+      const admin = isAdminPromoter(loggedInPromoter);
+      const chosenPromoter = admin
+        ? (document.getElementById('bookingPromoterSelect')?.value || (existing ? existing.promoter : loggedInPromoter.name))
+        : (existing ? existing.promoter : loggedInPromoter.name);
+
       const recordId = editingId || `bk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
       const record = {
         id: recordId,
@@ -1683,7 +1734,7 @@
         guestName,
         pax,
         price,
-        promoter: existing ? existing.promoter : loggedInPromoter.name,
+        promoter: chosenPromoter,
         notes,
         createdAt: existing ? existing.createdAt : Date.now(),
         updatedAt: Date.now()
@@ -2021,6 +2072,24 @@
       }
     }
 
+    // Quick Clipboard Paste & Smart WhatsApp Parser
+    async function quickPasteWhatsAppFromClipboard() {
+      if (!isAdminPromoter(loggedInPromoter)) return;
+      openWhatsAppImportModal();
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const clipText = await navigator.clipboard.readText();
+          if (clipText && clipText.trim()) {
+            document.getElementById('whatsappRawTextarea').value = clipText.trim();
+            parseWhatsAppMessages();
+          }
+        }
+      } catch (e) {
+        // Fallback: user pastes manually into focused textarea
+        document.getElementById('whatsappRawTextarea').focus();
+      }
+    }
+
     function openWhatsAppImportModal() {
       if (!isAdminPromoter(loggedInPromoter)) {
         showToast('الاستيراد من الواتساب متاح للأدمن فقط 🔒', 3000);
@@ -2051,15 +2120,33 @@
       return str.replace(/[٠-٩]/g, d => String(arabicNums.indexOf(d)));
     }
 
-    function detectDayInLine(text, fallbackDay) {
-      if (/الأحد|الاحد/.test(text)) return 'الأحد';
-      if (/الإثنين|الاثنين/.test(text)) return 'الإثنين';
-      if (/الثلاثاء/.test(text)) return 'الثلاثاء';
-      if (/الأربعاء|الاربعاء/.test(text)) return 'الأربعاء';
-      if (/الخميس/.test(text)) return 'الخميس';
-      if (/الجمعة|الجمعه/.test(text)) return 'الجمعة';
-      if (/السبت/.test(text)) return 'السبت';
-      return fallbackDay;
+    function extractAllDaysInText(text) {
+      const dayRules = [
+        { day: 'الأحد', regex: /(?:يوم\s*)?(?:الأحد|الاحد)/g },
+        { day: 'الإثنين', regex: /(?:يوم\s*)?(?:الإثنين|الاثنين)/g },
+        { day: 'الثلاثاء', regex: /(?:يوم\s*)?الثلاثاء/g },
+        { day: 'الأربعاء', regex: /(?:يوم\s*)?(?:الأربعاء|الاربعاء)/g },
+        { day: 'الخميس', regex: /(?:يوم\s*)?الخميس/g },
+        { day: 'الجمعة', regex: /(?:يوم\s*)?(?:الجمعة|الجمعه)/g },
+        { day: 'السبت', regex: /(?:يوم\s*)?السبت/g }
+      ];
+
+      const matches = [];
+      dayRules.forEach(rule => {
+        let m;
+        while ((m = rule.regex.exec(text)) !== null) {
+          matches.push({ day: rule.day, index: m.index });
+        }
+      });
+
+      matches.sort((a, b) => a.index - b.index);
+      const uniqueOrderedDays = [];
+      matches.forEach(item => {
+        if (!uniqueOrderedDays.includes(item.day)) {
+          uniqueOrderedDays.push(item.day);
+        }
+      });
+      return uniqueOrderedDays;
     }
 
     function detectPromoterInText(text, fallbackPromoter) {
@@ -2080,24 +2167,43 @@
       return fallbackPromoter;
     }
 
-    function cleanWhatsAppHeaderLine(line) {
-      let cleaned = line.trim();
+    function extractSenderAndBodyFromLine(line) {
+      let trimmed = line.trim();
+      let detectedSender = null;
 
-      cleaned = cleaned.replace(
-        /^\[?\d{1,2}\/\d{1,2}(?:\/\d{2,4})?,?\s*\d{1,2}:\d{2}(?:\s*(?:am|pm|ص|م))?\]?\s*(?:[^:\n]{1,35}:\s*)?/i,
-        ''
-      ).trim();
-
-      if (/^\+?\d[\d\s\-()]{6,}$/.test(cleaned)) {
-        return '';
-      }
-      cleaned = cleaned.replace(/^\+?\d[\d\s\-()]{6,}\s*[:\-–—]?\s*/g, '').trim();
-
-      if (/^\d{1,2}:\d{2}\s*(?:am|pm|ص|م)?$/i.test(cleaned)) {
-        return '';
+      // Pattern: [12/9, 7:45 PM] وليد: حمدان البلوشي طاولة 21...
+      const waHeaderMatch = trimmed.match(
+        /^\[?\d{1,2}\/\d{1,2}(?:\/\d{2,4})?,?\s*\d{1,2}:\d{2}(?:\s*(?:am|pm|ص|م))?\]?\s*([^:\n]{1,35}):\s*(.*)$/i
+      );
+      if (waHeaderMatch) {
+        detectedSender = detectPromoterInText(waHeaderMatch[1], null);
+        trimmed = waHeaderMatch[2].trim();
+        return { sender: detectedSender, body: trimmed };
       }
 
-      return cleaned;
+      // Pattern: وليد: حمدان البلوشي...
+      const directSenderMatch = trimmed.match(/^([^\d:\n]{2,25}):\s*(.+)$/);
+      if (directSenderMatch) {
+        const possiblePromoter = detectPromoterInText(directSenderMatch[1], null);
+        if (possiblePromoter) {
+          return { sender: possiblePromoter, body: directSenderMatch[2].trim() };
+        }
+      }
+
+      if (/^\+?\d[\d\s\-()]{6,}$/.test(trimmed) || /^\d{1,2}:\d{2}\s*(?:am|pm|ص|م)?$/i.test(trimmed)) {
+        return { sender: null, body: '' };
+      }
+
+      trimmed = trimmed.replace(/^\+?\d[\d\s\-()]{6,}\s*[:\-–—]?\s*/g, '').trim();
+      return { sender: null, body: trimmed };
+    }
+
+    function isDayOnlyLine(text) {
+      const stripped = text
+        .replace(/(?:يوم\s*)?(?:الأحد|الاحد|الإثنين|الاثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|الجمعه|السبت)/g, '')
+        .replace(/[\s،,و\/\-–—]+/g, '')
+        .trim();
+      return stripped.length === 0;
     }
 
     function parseWhatsAppMessages() {
@@ -2111,21 +2217,42 @@
         return;
       }
 
+      // Merge continuation day-only lines (e.g., line 1: "حمدان البلوشي طاولة 21 الخميس والجمعة", line 2: "السبت")
+      const mergedEntries = [];
+      let activeSender = null;
+
+      rawLines.forEach(rawLine => {
+        const { sender, body } = extractSenderAndBodyFromLine(rawLine);
+        if (sender) activeSender = sender;
+        if (!body) return;
+
+        if (mergedEntries.length > 0 && isDayOnlyLine(body) && !/^الطاولات المحجوزة/.test(body)) {
+          mergedEntries[mergedEntries.length - 1].body += ' ' + body;
+        } else {
+          mergedEntries.push({
+            sender: sender || activeSender,
+            body
+          });
+        }
+      });
+
       let contextDay = defaultDay;
       const fallbackPromoter = loggedInPromoter ? loggedInPromoter.name : 'حنا';
       const results = [];
 
-      rawLines.forEach(rawLine => {
-        const line = cleanWhatsAppHeaderLine(rawLine);
-        if (!line) return;
+      mergedEntries.forEach(entry => {
+        const line = entry.body;
 
         if (/^الطاولات المحجوزة/.test(line)) {
-          contextDay = detectDayInLine(line, contextDay);
+          const headerDays = extractAllDaysInText(line);
+          if (headerDays.length > 0) contextDay = headerDays[0];
           return;
         }
 
-        const lineDay = detectDayInLine(line, contextDay);
-        let promoter = fallbackPromoter;
+        const detectedDays = extractAllDaysInText(line);
+        const targetDays = detectedDays.length > 0 ? detectedDays : [contextDay];
+
+        let promoter = entry.sender || fallbackPromoter;
         let working = line;
 
         if (working.includes('===')) {
@@ -2172,10 +2299,11 @@
           working = working.replace(paxMatch[0], ' ');
         }
 
+        // Remove day names and connecting "و" around days so guestName stays clean
         working = working
-          .replace(/(?:يوم\s*)?(?:الأحد|الاحد|الإثنين|الاثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|الجمعه|السبت)/g, ' ')
+          .replace(/(?:و\s*)?(?:يوم\s*)?(?:الأحد|الاحد|الإثنين|الاثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|الجمعه|السبت)/g, ' ')
           .replace(/طاوله\s*في\s*التسعين/g, 'قسم التسعين')
-          .replace(/[\/\-–—]+/g, ' ')
+          .replace(/[\/\-–—،,]+/g, ' ')
           .replace(/\s+/g, ' ')
           .trim();
 
@@ -2186,15 +2314,17 @@
           if (matchedTable) tableId = matchedTable.id;
         }
 
-        results.push({
-          tempId: `wa_${Date.now()}_${results.length}`,
-          day: lineDay,
-          tableId,
-          guestName,
-          pax,
-          price,
-          promoter,
-          notes: ''
+        targetDays.forEach(dayName => {
+          results.push({
+            tempId: `wa_${Date.now()}_${results.length}`,
+            day: dayName,
+            tableId,
+            guestName,
+            pax,
+            price,
+            promoter,
+            notes: ''
+          });
         });
       });
 
@@ -2216,6 +2346,7 @@
       parsedWhatsAppRows.forEach((row, idx) => {
         const { tableMap } = getDayBookingsState(row.day);
         const isConflict = row.tableId !== NO_TABLE_ID && Boolean(tableMap[row.tableId]);
+        const promoterNames = [...new Set([...promotersList.map(p => p.name), row.promoter])];
 
         const card = document.createElement('div');
         card.className = `rounded-2xl p-3 border ${isConflict ? 'bg-red-950/35 border-red-500/50' : 'bg-[#191922] border-white/10'} space-y-2`;
@@ -2226,7 +2357,7 @@
             </span>
             <button type="button" onclick="removeParsedWaRow(${idx})" class="text-xs text-red-400 font-black px-2 py-0.5 rounded bg-red-500/10">حذف</button>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
             <select onchange="updateParsedWaRow(${idx}, 'day', this.value)" class="px-2 py-1.5 rounded-xl bg-[#111117] border border-white/15 text-xs font-bold text-white">
               ${DAYS_OF_WEEK.map(d => `<option value="${d}" ${row.day === d ? 'selected' : ''}>${d}</option>`).join('')}
             </select>
@@ -2237,6 +2368,9 @@
             <input type="text" value="${row.guestName}" onchange="updateParsedWaRow(${idx}, 'guestName', this.value)" placeholder="الاسم" class="px-2.5 py-1.5 rounded-xl bg-[#111117] border border-white/15 text-xs font-bold text-white" />
             <input type="text" value="${row.pax}" onchange="updateParsedWaRow(${idx}, 'pax', this.value)" placeholder="العدد" class="px-2.5 py-1.5 rounded-xl bg-[#111117] border border-white/15 text-xs font-bold text-white" />
             <input type="text" value="${row.price}" onchange="updateParsedWaRow(${idx}, 'price', this.value)" placeholder="المبلغ" class="px-2.5 py-1.5 rounded-xl bg-[#111117] border border-white/15 text-xs font-bold text-amber-300" />
+            <select onchange="updateParsedWaRow(${idx}, 'promoter', this.value)" class="px-2 py-1.5 rounded-xl bg-[#111117] border border-amber-500/35 text-xs font-black text-amber-300">
+              ${promoterNames.map(name => `<option value="${name}" ${row.promoter === name ? 'selected' : ''}>${name}</option>`).join('')}
+            </select>
           </div>
         `;
         container.appendChild(card);
@@ -2717,6 +2851,7 @@
     window.openAdminResetModal = openAdminResetModal;
     window.closeAdminResetModal = closeAdminResetModal;
     window.executeAdminReset = executeAdminReset;
+    window.quickPasteWhatsAppFromClipboard = quickPasteWhatsAppFromClipboard;
     window.openWhatsAppImportModal = openWhatsAppImportModal;
     window.closeWhatsAppImportModal = closeWhatsAppImportModal;
     window.parseWhatsAppMessages = parseWhatsAppMessages;
