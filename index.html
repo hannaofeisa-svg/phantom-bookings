@@ -461,14 +461,11 @@
         <div class="grid grid-cols-2 gap-3">
           <div class="space-y-1">
             <label id="bookingPromoterFieldLabel" for="bookingPromoterSelect" class="block text-xs font-extrabold text-zinc-300">اسم المروج</label>
-            <!-- Admin editable promoter select -->
             <select
               id="bookingPromoterSelect"
               class="hidden w-full px-3.5 py-2.5 rounded-xl bg-[#1b1b23] border border-amber-500/45 text-amber-300 font-black text-sm focus:outline-none focus:border-amber-400"
             >
-              <!-- Populated dynamically with promoters -->
             </select>
-            <!-- Regular promoter readonly display -->
             <input
               id="bookingPromoterDisplay"
               type="text"
@@ -549,7 +546,7 @@
         <div class="grid grid-cols-3 gap-2">
           <input id="bulkFromInput" type="number" required placeholder="من رقم" class="w-full px-2.5 py-2 rounded-xl bg-[#111117] border border-white/15 text-white font-bold text-xs text-center" />
           <input id="bulkToInput" type="number" required placeholder="إلى رقم" class="w-full px-2.5 py-2 rounded-xl bg-[#111117] border border-white/15 text-white font-bold text-xs text-center" />
-          <select id="bulkZoneInput" class="w-full px-2 py-2 rounded-xl bg-[#111117] border border-white/15 text-white font-bold text-xs">
+          <select id="bulkZoneInput" class="w-full px-2.5 py-2 rounded-xl bg-[#111117] border border-white/15 text-white font-bold text-xs">
             <option value="VIP">VIP</option>
             <option value="صالة">صالة</option>
             <option value="علوي / بار">علوي / بار</option>
@@ -650,9 +647,8 @@
           id="whatsappRawTextarea"
           rows="4"
           placeholder="الصق هنا رسائل الواتساب مثل:
-حمدان البلوشي طاولة 21 الخميس والجمعة السبت
-طاولة 2 / 2000 / عيسى الضاهري === وليد
-جوجو بنتين"
+[06/12, 11:50 pm] Walid 2: شلهوب طاولة 21 1000 يوم الجمعة
+[08/12, 5:15 am] Dou Dou Phantom: طاولة 2 / R2 / 2000 يوم السبت"
           class="w-full p-3 rounded-2xl bg-[#1b1b23] border border-white/15 text-xs font-bold text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400"
         ></textarea>
         <button
@@ -2085,7 +2081,6 @@
           }
         }
       } catch (e) {
-        // Fallback: user pastes manually into focused textarea
         document.getElementById('whatsappRawTextarea').focus();
       }
     }
@@ -2169,33 +2164,40 @@
 
     function extractSenderAndBodyFromLine(line) {
       let trimmed = line.trim();
-      let detectedSender = null;
 
-      // Pattern: [12/9, 7:45 PM] وليد: حمدان البلوشي طاولة 21...
-      const waHeaderMatch = trimmed.match(
-        /^\[?\d{1,2}\/\d{1,2}(?:\/\d{2,4})?,?\s*\d{1,2}:\d{2}(?:\s*(?:am|pm|ص|م))?\]?\s*([^:\n]{1,35}):\s*(.*)$/i
+      // نمط واتساب القياسي: [08/12, 5:15 am] Dou Dou Phantom: النص أو [06/12, 11:50 pm] Walid 2: النص
+      const waFullMatch = trimmed.match(
+        /^\[?\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?,?\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm|ص|م)?\]?\s*([^:\n]{1,45}):\s*(.*)$/i
       );
-      if (waHeaderMatch) {
-        detectedSender = detectPromoterInText(waHeaderMatch[1], null);
-        trimmed = waHeaderMatch[2].trim();
-        return { sender: detectedSender, body: trimmed };
+      if (waFullMatch) {
+        const senderRaw = waFullMatch[1].trim();
+        const detectedSender = detectPromoterInText(senderRaw, null);
+        return {
+          sender: detectedSender,
+          body: waFullMatch[2].trim(),
+          isNewMessageHeader: true
+        };
       }
 
-      // Pattern: وليد: حمدان البلوشي...
-      const directSenderMatch = trimmed.match(/^([^\d:\n]{2,25}):\s*(.+)$/);
+      // نمط اسم مرسل مباشر: وليد: النص أو Soufiane: النص
+      const directSenderMatch = trimmed.match(/^([^\d:\n]{2,30}):\s*(.+)$/);
       if (directSenderMatch) {
         const possiblePromoter = detectPromoterInText(directSenderMatch[1], null);
         if (possiblePromoter) {
-          return { sender: possiblePromoter, body: directSenderMatch[2].trim() };
+          return {
+            sender: possiblePromoter,
+            body: directSenderMatch[2].trim(),
+            isNewMessageHeader: true
+          };
         }
       }
 
-      if (/^\+?\d[\d\s\-()]{6,}$/.test(trimmed) || /^\d{1,2}:\d{2}\s*(?:am|pm|ص|م)?$/i.test(trimmed)) {
-        return { sender: null, body: '' };
+      // تجاهل أسطر التاريخ/الوقت المستقلة فقط
+      if (/^\[?\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?,?\s*\d{1,2}:\d{2}(?:\s*(?:am|pm|ص|م))?\]?$/i.test(trimmed)) {
+        return { sender: null, body: '', isNewMessageHeader: false };
       }
 
-      trimmed = trimmed.replace(/^\+?\d[\d\s\-()]{6,}\s*[:\-–—]?\s*/g, '').trim();
-      return { sender: null, body: trimmed };
+      return { sender: null, body: trimmed, isNewMessageHeader: false };
     }
 
     function isDayOnlyLine(text) {
@@ -2217,16 +2219,16 @@
         return;
       }
 
-      // Merge continuation day-only lines (e.g., line 1: "حمدان البلوشي طاولة 21 الخميس والجمعة", line 2: "السبت")
+      // كل رسالة تبدأ برأس واتساب تبقى مستقلة، ويُدمج فقط سطر الأيام التابع لنفس الرسالة بدون رأس جديد
       const mergedEntries = [];
       let activeSender = null;
 
       rawLines.forEach(rawLine => {
-        const { sender, body } = extractSenderAndBodyFromLine(rawLine);
+        const { sender, body, isNewMessageHeader } = extractSenderAndBodyFromLine(rawLine);
         if (sender) activeSender = sender;
         if (!body) return;
 
-        if (mergedEntries.length > 0 && isDayOnlyLine(body) && !/^الطاولات المحجوزة/.test(body)) {
+        if (!isNewMessageHeader && mergedEntries.length > 0 && isDayOnlyLine(body) && !/^الطاولات المحجوزة/.test(body)) {
           mergedEntries[mergedEntries.length - 1].body += ' ' + body;
         } else {
           mergedEntries.push({
@@ -2254,6 +2256,7 @@
 
         let promoter = entry.sender || fallbackPromoter;
         let working = line;
+        let extraNote = '';
 
         if (working.includes('===')) {
           const parts = working.split('===');
@@ -2261,22 +2264,26 @@
           promoter = detectPromoterInText(parts[1], promoter);
         }
 
+        // استخراج الطاولة: إذا جاء "طاولة 2 / R2"، نثبت الطاولة 2 ونبقي R2 كاسم/ملاحظة دون توليد حجز ثانٍ
         let tableId = NO_TABLE_ID;
-        const tableMatch = working.match(/(?:طاولة|طاوله|طوله)\s*([A-Za-z0-9#]+)/i);
-        if (tableMatch) {
-          tableId = tableMatch[1].toUpperCase();
-          working = working.replace(tableMatch[0], ' ');
+        const slashTableMatch = working.match(/(?:طاولة|طاوله|طوله)\s*([A-Za-z0-9#]+)\s*\/\s*([A-Za-z0-9#]+)/i);
+        if (slashTableMatch) {
+          const leftId = slashTableMatch[1].toUpperCase();
+          const rightPart = slashTableMatch[2].trim();
+          const matchedLeft = tablesList.find(t => t.id.toLowerCase() === leftId.toLowerCase());
+          tableId = matchedLeft ? matchedLeft.id : leftId;
+          working = working.replace(slashTableMatch[0], ` ${rightPart} `);
         } else {
-          const leadingTableMatch = working.match(/^(?:رقم\s*)?(\d{1,3}[A-Za-z#]?)\b/);
-          if (leadingTableMatch) {
-            const candidateId = leadingTableMatch[1].toUpperCase();
-            if (tablesList.some(t => t.id.toLowerCase() === candidateId.toLowerCase())) {
-              tableId = candidateId;
-              working = working.replace(leadingTableMatch[0], ' ');
-            }
+          const singleTableMatch = working.match(/(?:طاولة|طاوله|طوله)\s*([A-Za-z0-9#]+)/i);
+          if (singleTableMatch) {
+            const candId = singleTableMatch[1].toUpperCase();
+            const matchedTable = tablesList.find(t => t.id.toLowerCase() === candId.toLowerCase());
+            tableId = matchedTable ? matchedTable.id : candId;
+            working = working.replace(singleTableMatch[0], ' ');
           }
         }
 
+        // استخراج السعر
         let price = '';
         if (/\bfree\b/i.test(working)) {
           price = 'Free';
@@ -2292,6 +2299,7 @@
           }
         }
 
+        // استخراج العدد
         let pax = '';
         const paxMatch = working.match(/(\d+\s*(?:اشخاص|أشخاص|بنات|شخص)|بنتين|شخصين|ثلاث\s*اشخاص|ثلاث\s*بنات)/);
         if (paxMatch) {
@@ -2299,7 +2307,7 @@
           working = working.replace(paxMatch[0], ' ');
         }
 
-        // Remove day names and connecting "و" around days so guestName stays clean
+        // تنظيف الأيام وكلمات الربط لاستخراج الاسم بدقة
         working = working
           .replace(/(?:و\s*)?(?:يوم\s*)?(?:الأحد|الاحد|الإثنين|الاثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|الجمعه|السبت)/g, ' ')
           .replace(/طاوله\s*في\s*التسعين/g, 'قسم التسعين')
@@ -2308,11 +2316,6 @@
           .trim();
 
         const guestName = working || 'حجز واتساب';
-
-        if (tableId !== NO_TABLE_ID) {
-          const matchedTable = tablesList.find(t => t.id.toLowerCase() === tableId.toLowerCase());
-          if (matchedTable) tableId = matchedTable.id;
-        }
 
         targetDays.forEach(dayName => {
           results.push({
@@ -2323,7 +2326,7 @@
             pax,
             price,
             promoter,
-            notes: ''
+            notes: extraNote
           });
         });
       });
@@ -2882,3 +2885,4 @@
   </script>
 </body>
 </html>
+
