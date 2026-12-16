@@ -16,20 +16,29 @@
   .btn-primary { background: linear-gradient(135deg, #d4af37, #b38b22); color: #09090b; }
   .btn-success { background: #16a34a; color: #fff; }
   .btn-info { background: #0284c7; color: #fff; }
-  .btn-warning { background: #d97706; color: #fff; }
+  .btn-danger { background: #dc2626; color: #fff; }
   .btn-dark { background: #22222a; color: #e4e4e7; border: 1px solid #32323e; }
   input, select, textarea { width: 100%; background: #0d0d11; border: 1px solid #2e2e38; color: #fff; padding: 10px 12px; border-radius: 12px; font-size: 14px; outline: none; }
   input:focus, select:focus, textarea:focus { border-color: #d4af37; }
   .badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .chip-btn { background: #1d1d26; border: 1px solid #343444; color: #f4f4f5; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
-  .chip-btn:active { transform: scale(0.96); }
+  .cat-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+  .cat-tab { background: #1a1a22; border: 1px solid #2e2e3a; color: #d4d4d8; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+  .cat-tab.active { background: #d4af37; color: #09090b; border-color: #d4af37; }
+  .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 280px; overflow-y: auto; padding-left: 2px; }
+  .menu-item-btn { background: #0d0d11; border: 1px solid #2c2c38; border-radius: 12px; padding: 10px; text-align: right; color: #f4f4f5; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; position: relative; }
+  .menu-item-btn:active { border-color: #d4af37; transform: scale(0.98); }
+  .menu-item-btn.in-cart { border-color: #d4af37; background: #1d190e; }
+  .cart-qty-pill { position: absolute; top: 8px; left: 8px; background: #d4af37; color: #09090b; font-weight: 900; font-size: 11px; padding: 2px 7px; border-radius: 999px; }
+  .cart-box { background: #0d0d11; border: 1px solid #2e2e38; border-radius: 12px; padding: 10px; margin-top: 10px; }
+  .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #1f1f27; }
+  .cart-row:last-child { border-bottom: none; }
+  .qty-ctrl { display: inline-flex; align-items: center; gap: 6px; }
+  .qty-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid #383846; background: #1c1c24; color: #fff; font-weight: 900; font-size: 15px; cursor: pointer; }
   .order-log-card { background: #0d0d11; border: 1px solid #27272f; border-radius: 14px; padding: 12px; }
   .order-items-box { background: #141418; border-right: 3px solid #d4af37; border-radius: 8px; padding: 8px 10px; margin: 8px 0; white-space: pre-wrap; font-size: 13px; line-height: 1.5; }
   .toast-banner { display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 13px; z-index: 999; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
 
-  /* منطقة الطباعة الحرارية 80mm للنسختين (البار والكاشير) */
   #printSlipContainer { display: none; }
   @media print {
     body * { visibility: hidden; }
@@ -97,62 +106,115 @@
     }
   }
 </style>
-<title>Phantom Club | تجربة أوردرات الويتر والطباعة (3 نسخ)</title>
+<title>Phantom Club | تجربة أوردرات الويتر والأصناف (3 نسخ)</title>
 </head>
 <body>
 
-<div style="max-width:580px; margin:0 auto; padding:14px;">
+<div style="max-width:600px; margin:0 auto; padding:14px;">
   <div class="card" style="border-color:#d4af37;">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
       <div>
         <div class="badge" style="background:#241f10; color:#d4af37; border:1px solid #d4af37; margin-bottom:4px;">
-          🧪 صفحة اختبار مستقلة • لا تؤثر على صفحة الويتر الحالية
+          🧪 صفحة اختبار الأوردرات والمنيو • 3 نسخ
         </div>
-        <h2 class="gold" style="margin:0; font-size:18px;">أوردرات الويتر وطباعة 3 نسخ (بار + كاشير + سجل التاب)</h2>
+        <h2 class="gold" style="margin:0; font-size:17px;">أوردرات الويتر (بار + كاشير + سجل التاب)</h2>
         <div style="font-size:12px; color:#a1a1aa; margin-top:2px;">
-          الويتر الحالي: <strong id="testWaiterLabel" style="color:#38bdf8;">---</strong> • الليلة: <strong id="testNightKey" style="color:#fde68a;">---</strong>
+          الويتر: <strong id="testWaiterLabel" style="color:#38bdf8;">---</strong> • الليلة: <strong id="testNightKey" style="color:#fde68a;">---</strong>
         </div>
       </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
         <select id="testWaiterSelect" style="width:auto; padding:6px 10px; font-size:12px;" onchange="switchTestWaiter()"></select>
-        <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; color:#4ade80; font-weight:700; cursor:pointer; background:#0d0d11; padding:6px 10px; border-radius:10px; border:1px solid #27272f;">
-          <input type="checkbox" id="autoPrintOnNewOrder" style="width:auto; margin:0;" checked>
-          طباعة تلقائية عند الإرسال
-        </label>
+        <button type="button" class="btn btn-dark btn-sm" onclick="toggleMenuManager()">⚙️ إدارة الأصناف</button>
       </div>
     </div>
   </div>
 
-  <!-- نموذج إرسال أوردر جديد -->
-  <div class="card">
-    <h3 style="margin:0 0 10px; font-size:15px; color:#d4af37;">🍾 إرسال أوردر جديد • New Waiter Order</h3>
+  <div id="menuManagerCard" class="card" style="display:none; border-color:#38bdf8;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:15px; color:#38bdf8;">⚙️ إضافة وتعديل أصناف المنيو • Menu Items</h3>
+      <button type="button" class="btn btn-dark btn-sm" onclick="toggleMenuManager()">إغلاق ✕</button>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:8px;">
+      <div>
+        <label style="font-size:11px; color:#cbd5e1; font-weight:700;">اسم الصنف</label>
+        <input type="text" id="newMenuItemName" placeholder="مثال: فودكا ريد بول">
+      </div>
+      <div>
+        <label style="font-size:11px; color:#cbd5e1; font-weight:700;">القسم / Category</label>
+        <select id="newMenuItemCategory">
+          <option value="كاسات • Glasses">كاسات • Glasses</option>
+          <option value="شوتات • Shots">شوتات • Shots</option>
+          <option value="بوتل • Bottles">بوتل • Bottles</option>
+          <option value="أخرى • Other">أخرى • Other</option>
+        </select>
+      </div>
+    </div>
 
     <div class="grid-2" style="margin-bottom:10px;">
       <div>
-        <label style="font-size:12px; color:#cbd5e1; font-weight:700; display:block; margin-bottom:4px;">رقم / رمز الطاولة</label>
+        <label style="font-size:11px; color:#cbd5e1; font-weight:700;">السعر (اختياري)</label>
+        <input type="number" id="newMenuItemPrice" placeholder="0" min="0">
+      </div>
+      <div style="display:flex; align-items:flex-end;">
+        <button type="button" class="btn btn-success" style="width:100%;" onclick="addMenuItem()">+ إضافة الصنف للمنيو</button>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid #27272f; padding-top:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px; flex-wrap:wrap;">
+        <span style="font-size:12px; color:#a1a1aa; font-weight:700;">الأصناف المحفوظة حالياً:</span>
+        <button type="button" class="btn btn-dark btn-sm" onclick="seedDefaultMenuIfEmpty(true)">إعادة تحميل قائمة الورقة</button>
+      </div>
+      <div id="manageMenuItemsList" style="display:flex; flex-direction:column; gap:6px; max-height:200px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+      <h3 style="margin:0; font-size:15px; color:#d4af37;">🍾 تكوين وإرسال أوردر • New Order</h3>
+      <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; color:#4ade80; font-weight:700; cursor:pointer;">
+        <input type="checkbox" id="autoPrintOnNewOrder" style="width:auto; margin:0;" checked>
+        طباعة تلقائية عند الإرسال
+      </label>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div>
+        <label style="font-size:12px; color:#cbd5e1; font-weight:700; display:block; margin-bottom:4px;">اختر الطاولة</label>
         <select id="orderTableSelect" onchange="syncCustomTableInput()"></select>
       </div>
       <div>
-        <label style="font-size:12px; color:#cbd5e1; font-weight:700; display:block; margin-bottom:4px;">أو اكتب رقم طاولة يدوياً</label>
+        <label style="font-size:12px; color:#cbd5e1; font-weight:700; display:block; margin-bottom:4px;">أو رقم طاولة يدوي</label>
         <input type="text" id="orderCustomTableInput" placeholder="مثال: 14 أو VIP2" style="text-transform:uppercase;">
       </div>
     </div>
 
-    <div style="margin-bottom:10px;">
-      <label style="font-size:12px; color:#cbd5e1; font-weight:700; display:block; margin-bottom:4px;">الأصناف والكميات (كل صنف في سطر)</label>
-      <textarea id="orderItemsTextarea" rows="3" placeholder="مثال:&#10;2x مشروب طاقة&#10;1x ثلج&#10;1x عصير ليمون"></textarea>
-      <div class="quick-chips">
-        <button type="button" class="chip-btn" onclick="appendQuickItem('1x ثلج')">+ ثلج</button>
-        <button type="button" class="chip-btn" onclick="appendQuickItem('1x ماء')">+ ماء</button>
-        <button type="button" class="chip-btn" onclick="appendQuickItem('1x مشروب')">+ مشروب</button>
-        <button type="button" class="chip-btn" onclick="appendQuickItem('الحساب / Bill')">+ طلب حساب</button>
-        <button type="button" class="chip-btn" onclick="clearOrderDraft()">مسح الحقول</button>
+    <div style="margin-bottom:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:12px; color:#cbd5e1; font-weight:700;">اضغط على الصنف لإضافته للأوردر:</span>
+        <input type="text" id="menuSearchInput" placeholder="بحث صنف..." style="width:130px; padding:4px 9px; font-size:12px;" oninput="renderMenuGrid()">
+      </div>
+      <div id="menuCategoryTabs" class="cat-tabs"></div>
+      <div id="menuItemsGrid" class="menu-grid"></div>
+    </div>
+
+    <div class="cart-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:13px; font-weight:800; color:#d4af37;">🛒 الأصناف المختارة للأوردر:</span>
+        <button type="button" class="btn btn-dark btn-sm" onclick="clearOrderDraft()">تفريغ السلة</button>
+      </div>
+      <div id="selectedCartList" style="font-size:12px; color:#a1a1aa;">لم يتم اختيار أي صنف بعد — اضغط على الأصناف أعلاه أو اكتب صنفاً يدوياً بالأسفل.</div>
+
+      <div style="margin-top:8px;">
+        <input type="text" id="customManualItemInput" placeholder="إضافة صنف حر غير موجود بالمنيو (ثم اضغط +)..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); addManualCartItem(); }">
+        <button type="button" class="btn btn-dark btn-sm" style="width:100%; margin-top:6px;" onclick="addManualCartItem()">+ إضافة الصنف الحر للأوردر</button>
       </div>
     </div>
 
-    <div style="margin-bottom:12px;">
+    <div style="margin:10px 0 12px;">
       <label style="font-size:12px; color:#cbd5e1; font-weight:700; display:block; margin-bottom:4px;">ملاحظات للبار أو الكاشير (اختياري)</label>
-      <input type="text" id="orderNotesInput" placeholder="مثال: بدون ثلج، تسليم عاجل، أو ملاحظة للنظام...">
+      <input type="text" id="orderNotesInput" placeholder="مثال: بدون ثلج، تسليم عاجل، أو ملاحظة لـ Omega...">
     </div>
 
     <button type="button" class="btn btn-primary" style="width:100%; padding:13px; font-size:15px;" onclick="submitNewOrder()">
@@ -160,19 +222,17 @@
     </button>
   </div>
 
-  <!-- النسخة الثالثة: سجل الأوردرات المحفوظة على التاب للمراجعة -->
   <div class="card">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
       <h3 style="margin:0; font-size:15px; color:#38bdf8;">
-        📒 النسخة الثالثة: سجل التاب للمراجعة • Tablet Audit Log
+        📒 النسخة الثالثة: سجل التاب للمراجعة • Audit Log
       </h3>
-      <input type="text" id="filterTableSearch" placeholder="بحث برقم طاولة..." style="width:150px; padding:6px 10px; font-size:12px;" oninput="renderOrdersLog()">
+      <input type="text" id="filterTableSearch" placeholder="بحث برقم طاولة..." style="width:145px; padding:6px 10px; font-size:12px;" oninput="renderOrdersLog()">
     </div>
     <div id="ordersLogContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
   </div>
 </div>
 
-<!-- حاوية الطباعة الخاصة بالطابعة الحرارية Star TSP100 (نسختان: بار + كاشير) -->
 <div id="printSlipContainer"></div>
 <div id="toastBanner" class="toast-banner"></div>
 
@@ -213,6 +273,43 @@
     'FW3': 'Abel • أبل (Free)',
     'FW4': 'Mahi • ماهي (Free)',
     'FW5': 'Salam • سلام (Free)'
+  };
+
+  const DEFAULT_MENU_ITEMS = {
+    'G_VODKA_PINE': { id: 'G_VODKA_PINE', name: 'فودكا أناناس', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_VODKA_CRAN': { id: 'G_VODKA_CRAN', name: 'فودكا كرامبري', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_VODKA_APPL': { id: 'G_VODKA_APPL', name: 'فودكا تفاح', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_VODKA_RB': { id: 'G_VODKA_RB', name: 'فودكا ريد بول', category: 'كاسات • Glasses', price: 55, active: true },
+    'G_VODKA_BB': { id: 'G_VODKA_BB', name: 'فودكا بوم بوم', category: 'كاسات • Glasses', price: 55, active: true },
+    'G_VODKA': { id: 'G_VODKA', name: 'فودكا', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_VODKA_7UP': { id: 'G_VODKA_7UP', name: 'فودكا سفن أب', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_WHISKY_PINE': { id: 'G_WHISKY_PINE', name: 'ويسكي أناناس', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_WHISKY_CRAN': { id: 'G_WHISKY_CRAN', name: 'ويسكي كرامبري', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_WHISKY_APPL': { id: 'G_WHISKY_APPL', name: 'ويسكي تفاح', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_WHISKY_RB': { id: 'G_WHISKY_RB', name: 'ويسكي ريد بول', category: 'كاسات • Glasses', price: 55, active: true },
+    'G_WHISKY_BB': { id: 'G_WHISKY_BB', name: 'ويسكي بوم بوم', category: 'كاسات • Glasses', price: 55, active: true },
+    'G_WHISKY_C': { id: 'G_WHISKY_C', name: 'ويسكي سي', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_WHISKY': { id: 'G_WHISKY', name: 'ويسكي', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_WHISKY_COLA': { id: 'G_WHISKY_COLA', name: 'ويسكي كولا', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_SEX_BEACH': { id: 'G_SEX_BEACH', name: 'سكس أون ذا بيتش', category: 'كاسات • Glasses', price: 70, active: true },
+    'G_LONG_ISLAND': { id: 'G_LONG_ISLAND', name: 'لونغ آيلند', category: 'كاسات • Glasses', price: 70, active: true },
+    'G_BOULEVARD': { id: 'G_BOULEVARD', name: 'بوليفارد', category: 'كاسات • Glasses', price: 70, active: true },
+    'G_7UP': { id: 'G_7UP', name: 'سفن أب', category: 'كاسات • Glasses', price: 15, active: true },
+    'G_COLA': { id: 'G_COLA', name: 'كولا', category: 'كاسات • Glasses', price: 15, active: true },
+
+    'S_SEX_BEACH': { id: 'S_SEX_BEACH', name: 'سكس أون ذا بيتش (شوت)', category: 'شوتات • Shots', price: 0, active: true },
+    'S_BLUE_KAMI': { id: 'S_BLUE_KAMI', name: 'بلو كاميكازي', category: 'شوتات • Shots', price: 0, active: true },
+    'S_B52': { id: 'S_B52', name: 'B52', category: 'شوتات • Shots', price: 0, active: true },
+    'S_DOUDOU': { id: 'S_DOUDOU', name: 'Dou Dou', category: 'شوتات • Shots', price: 0, active: true },
+    'S_SAMBUCA': { id: 'S_SAMBUCA', name: 'سامبوكا', category: 'شوتات • Shots', price: 0, active: true },
+    'S_TEQUILA': { id: 'S_TEQUILA', name: 'تيكيلا', category: 'شوتات • Shots', price: 0, active: true },
+
+    'B_ABSOLUT': { id: 'B_ABSOLUT', name: 'أبسولوت', category: 'بوتل • Bottles', price: 800, active: true },
+    'B_GREY_GOOSE_75': { id: 'B_GREY_GOOSE_75', name: 'غري غوز (75)', category: 'بوتل • Bottles', price: 1000, active: true },
+    'B_GREY_GOOSE_LG': { id: 'B_GREY_GOOSE_LG', name: 'غري غوز (كبير)', category: 'بوتل • Bottles', price: 1200, active: true },
+    'B_BLACK_LABEL': { id: 'B_BLACK_LABEL', name: 'بلاك لايبل', category: 'بوتل • Bottles', price: 1000, active: true },
+    'B_RED_LABEL': { id: 'B_RED_LABEL', name: 'ريد لايبل', category: 'بوتل • Bottles', price: 800, active: true },
+    'B_JACK_DANIELS': { id: 'B_JACK_DANIELS', name: 'جاك دانييلز', category: 'بوتل • Bottles', price: 800, active: true }
   };
 
   function safeGet(k) {
@@ -259,6 +356,7 @@
     waiters: {},
     sections: {},
     tables: {},
+    menuItems: {},
     posOrders: {}
   };
 
@@ -267,6 +365,7 @@
     if (cached.waiters) window.PhantomState.waiters = cached.waiters;
     if (cached.sections) window.PhantomState.sections = cached.sections;
     if (cached.tables) window.PhantomState.tables = cached.tables;
+    if (cached.menuItems) window.PhantomState.menuItems = cached.menuItems;
     if (cached.posOrders) window.PhantomState.posOrders = cached.posOrders;
   } catch (e) {}
 
@@ -277,10 +376,20 @@
     }
   }
 
+  function seedDefaultMenuIfEmpty(forceReset = false) {
+    const current = window.PhantomState.menuItems || {};
+    if (forceReset || Object.keys(current).length === 0) {
+      window.PhantomState.menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS));
+      fbRoomRef.child('menuItems').set(window.PhantomState.menuItems).catch(() => {});
+      saveState(true);
+      renderMenuUI();
+      if (forceReset) showToast('تم تحميل قائمة الأصناف من الورقة بنجاح');
+    }
+  }
+
   function fbSetOrder(orderId, obj) {
     fbRoomRef.child('posOrders').child(String(orderId)).set(obj).catch(() => {});
   }
-
   function fbPatchOrder(orderId, patch) {
     fbRoomRef.child('posOrders').child(String(orderId)).update(patch).catch(() => {});
   }
@@ -300,25 +409,207 @@
     if (remote.waiters) window.PhantomState.waiters = remote.waiters;
     if (remote.sections) window.PhantomState.sections = remote.sections;
     if (remote.tables) window.PhantomState.tables = remote.tables;
+    if (remote.menuItems && Object.keys(remote.menuItems).length > 0) {
+      window.PhantomState.menuItems = remote.menuItems;
+    } else {
+      seedDefaultMenuIfEmpty(false);
+    }
     window.PhantomState.posOrders = remote.posOrders || {};
     saveState(false);
     renderTestPage();
   });
 
   let activeTestWaiterId = safeGet('phantom_kiosk_waiter_id') || 'W1';
+  let selectedCategory = 'ALL';
+  let orderCart = {};
 
   function showToast(msg) {
     const el = document.getElementById('toastBanner');
     if (!el) return;
     el.innerText = msg;
     el.style.display = 'block';
-    setTimeout(() => { el.style.display = 'none'; }, 2800);
+    setTimeout(() => { el.style.display = 'none'; }, 2600);
   }
 
   function formatWaiterName(wId) {
     if (BILINGUAL_WAITER_NAMES[wId]) return BILINGUAL_WAITER_NAMES[wId];
     const w = (window.PhantomState.waiters || {})[wId];
     return (w && w.name) || wId || '---';
+  }
+
+  function toggleMenuManager() {
+    const box = document.getElementById('menuManagerCard');
+    if (!box) return;
+    const isHidden = box.style.display === 'none';
+    box.style.display = isHidden ? 'block' : 'none';
+    if (isHidden) renderManageMenuList();
+  }
+
+  function addMenuItem() {
+    const nameEl = document.getElementById('newMenuItemName');
+    const catEl = document.getElementById('newMenuItemCategory');
+    const priceEl = document.getElementById('newMenuItemPrice');
+
+    const name = (nameEl.value || '').trim();
+    const category = catEl.value || 'أخرى • Other';
+    const price = Math.max(0, Number(priceEl.value) || 0);
+
+    if (!name) {
+      alert('اكتب اسم الصنف أولاً');
+      nameEl.focus();
+      return;
+    }
+
+    const id = 'M_' + Date.now() + '_' + Math.random().toString(36).slice(2, 4);
+    const itemObj = { id, name, category, price, active: true };
+
+    if (!window.PhantomState.menuItems) window.PhantomState.menuItems = {};
+    window.PhantomState.menuItems[id] = itemObj;
+    fbRoomRef.child('menuItems').child(id).set(itemObj).catch(() => {});
+    saveState(true);
+
+    nameEl.value = '';
+    priceEl.value = '';
+    renderMenuUI();
+    showToast(`✅ تمت إضافة "${name}" إلى المنيو`);
+  }
+
+  function deleteMenuItem(itemId) {
+    if (!window.PhantomState.menuItems || !window.PhantomState.menuItems[itemId]) return;
+    delete window.PhantomState.menuItems[itemId];
+    fbRoomRef.child('menuItems').child(itemId).remove().catch(() => {});
+    saveState(true);
+    renderMenuUI();
+  }
+
+  function renderManageMenuList() {
+    const box = document.getElementById('manageMenuItemsList');
+    if (!box) return;
+    const items = Object.values(window.PhantomState.menuItems || {}).filter(Boolean);
+    if (!items.length) {
+      box.innerHTML = '<div style="font-size:12px; color:#71717a; text-align:center;">لا توجد أصناف محفوظة.</div>';
+      return;
+    }
+    box.innerHTML = items.map(it => `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#0d0d11; border:1px solid #27272f; padding:7px 10px; border-radius:10px;">
+        <div>
+          <div style="font-size:13px; font-weight:700;">${escapeHtml(it.name)}</div>
+          <div style="font-size:11px; color:#a1a1aa;">${escapeHtml(it.category)}${Number(it.price) > 0 ? ` • ${it.price}` : ''}</div>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm" onclick="deleteMenuItem('${escapeHtml(it.id)}')">حذف</button>
+      </div>
+    `).join('');
+  }
+
+  function setMenuCategory(cat) {
+    selectedCategory = cat;
+    renderMenuUI();
+  }
+
+  function addCartItem(itemId, name, price = 0) {
+    const key = String(itemId);
+    if (!orderCart[key]) {
+      orderCart[key] = { id: key, name, price: Number(price) || 0, qty: 1 };
+    } else {
+      orderCart[key].qty += 1;
+    }
+    renderCartUI();
+    renderMenuGrid();
+  }
+
+  function changeCartQty(key, delta) {
+    if (!orderCart[key]) return;
+    orderCart[key].qty += delta;
+    if (orderCart[key].qty <= 0) {
+      delete orderCart[key];
+    }
+    renderCartUI();
+    renderMenuGrid();
+  }
+
+  function addManualCartItem() {
+    const inp = document.getElementById('customManualItemInput');
+    const txt = (inp.value || '').trim();
+    if (!txt) return;
+    const key = 'CUSTOM_' + txt.toLowerCase();
+    addCartItem(key, txt, 0);
+    inp.value = '';
+  }
+
+  function clearOrderDraft() {
+    orderCart = {};
+    document.getElementById('orderNotesInput').value = '';
+    document.getElementById('customManualItemInput').value = '';
+    renderCartUI();
+    renderMenuGrid();
+  }
+
+  function renderCartUI() {
+    const box = document.getElementById('selectedCartList');
+    if (!box) return;
+    const entries = Object.values(orderCart);
+    if (!entries.length) {
+      box.innerHTML = '<span style="color:#71717a;">لم يتم اختيار أي صنف بعد — اضغط على الأصناف أعلاه أو اكتب صنفاً يدوياً بالأسفل.</span>';
+      return;
+    }
+    box.innerHTML = entries.map(item => `
+      <div class="cart-row">
+        <div>
+          <strong style="color:#f4f4f5; font-size:13px;">${escapeHtml(item.name)}</strong>
+          ${item.price > 0 ? `<span style="font-size:11px; color:#d4af37;"> (${item.price * item.qty})</span>` : ''}
+        </div>
+        <div class="qty-ctrl">
+          <button type="button" class="qty-btn" onclick="changeCartQty('${escapeHtml(item.id)}', -1)">-</button>
+          <span style="font-weight:900; min-width:22px; text-align:center; color:#d4af37;">${item.qty}</span>
+          <button type="button" class="qty-btn" onclick="changeCartQty('${escapeHtml(item.id)}', 1)">+</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderMenuGrid() {
+    const grid = document.getElementById('menuItemsGrid');
+    if (!grid) return;
+    const search = (document.getElementById('menuSearchInput')?.value || '').trim().toLowerCase();
+    const items = Object.values(window.PhantomState.menuItems || {}).filter(it => {
+      if (!it || it.active === false) return false;
+      if (selectedCategory !== 'ALL' && it.category !== selectedCategory) return false;
+      if (search && !String(it.name || '').toLowerCase().includes(search)) return false;
+      return true;
+    });
+
+    if (!items.length) {
+      grid.innerHTML = '<div style="grid-column:1 / -1; text-align:center; color:#71717a; font-size:12px; padding:12px;">لا توجد أصناف مطابقة.</div>';
+      return;
+    }
+
+    grid.innerHTML = items.map(it => {
+      const inCartQty = orderCart[it.id] ? orderCart[it.id].qty : 0;
+      return `
+        <button type="button" class="menu-item-btn ${inCartQty > 0 ? 'in-cart' : ''}" onclick="addCartItem('${escapeHtml(it.id)}', '${escapeHtml(it.name)}', ${Number(it.price) || 0})">
+          ${inCartQty > 0 ? `<span class="cart-qty-pill">${inCartQty}x</span>` : ''}
+          <div style="font-size:13px; font-weight:800; line-height:1.35;">${escapeHtml(it.name)}</div>
+          <div style="font-size:11px; color:#a1a1aa;">${Number(it.price) > 0 ? `${it.price}` : escapeHtml(it.category.split('•')[0].trim())}</div>
+        </button>
+      `;
+    }).join('');
+  }
+
+  function renderMenuUI() {
+    const tabsBox = document.getElementById('menuCategoryTabs');
+    const items = Object.values(window.PhantomState.menuItems || {}).filter(it => it && it.active !== false);
+    const cats = ['ALL', ...new Set(items.map(it => it.category).filter(Boolean))];
+    if (!cats.includes(selectedCategory)) selectedCategory = 'ALL';
+
+    if (tabsBox) {
+      tabsBox.innerHTML = cats.map(c => {
+        const label = c === 'ALL' ? 'الكل • All' : c;
+        return `<button type="button" class="cat-tab ${selectedCategory === c ? 'active' : ''}" onclick="setMenuCategory('${escapeHtml(c)}')">${escapeHtml(label)}</button>`;
+      }).join('');
+    }
+    renderMenuGrid();
+    renderManageMenuList();
+    renderCartUI();
   }
 
   function getTablesForWaiter(wId) {
@@ -386,23 +677,7 @@
   function syncCustomTableInput() {
     const sel = document.getElementById('orderTableSelect');
     const custom = document.getElementById('orderCustomTableInput');
-    if (sel && custom && sel.value) {
-      custom.value = '';
-    }
-  }
-
-  function appendQuickItem(itemText) {
-    const ta = document.getElementById('orderItemsTextarea');
-    if (!ta) return;
-    const cur = ta.value.trim();
-    ta.value = cur ? `${cur}\n${itemText}` : itemText;
-    ta.focus();
-  }
-
-  function clearOrderDraft() {
-    document.getElementById('orderItemsTextarea').value = '';
-    document.getElementById('orderNotesInput').value = '';
-    document.getElementById('orderCustomTableInput').value = '';
+    if (sel && custom && sel.value) custom.value = '';
   }
 
   function getNextOrderSerialNumber(nightKey) {
@@ -446,17 +721,21 @@
     const customTbl = normalizeTableId(document.getElementById('orderCustomTableInput').value);
     const selTbl = normalizeTableId(document.getElementById('orderTableSelect').value);
     const tableId = customTbl || selTbl;
-    const itemsText = (document.getElementById('orderItemsTextarea').value || '').trim();
+    const cartEntries = Object.values(orderCart);
     const notes = (document.getElementById('orderNotesInput').value || '').trim();
 
     if (!tableId) {
       alert('يرجى اختيار رقم الطاولة أو كتابته');
       return;
     }
-    if (!itemsText) {
-      alert('يرجى كتابة الأصناف المطلوبة أولاً');
+    if (!cartEntries.length) {
+      alert('يرجى اختيار صنف واحد على الأقل للأوردر');
       return;
     }
+
+    const itemsText = cartEntries
+      .map(it => `${it.qty}x ${it.name}${it.price > 0 ? ` (${it.price * it.qty})` : ''}`)
+      .join('\n');
 
     const nightKey = getCurrentNightKey();
     const serialNum = getNextOrderSerialNumber(nightKey);
@@ -469,6 +748,7 @@
       table: tableId,
       waiterId: activeTestWaiterId,
       waiterName: formatWaiterName(activeTestWaiterId),
+      items: cartEntries,
       itemsText,
       notes,
       timeStr: getUAETimeString(),
@@ -483,11 +763,11 @@
     saveState(true);
 
     clearOrderDraft();
+    document.getElementById('orderCustomTableInput').value = '';
     renderOrdersLog();
     showToast(`✅ تم حفظ الأوردر #${String(serialNum).padStart(3, '0')} لطاولة #${tableId}`);
 
-    const autoPrint = document.getElementById('autoPrintOnNewOrder')?.checked;
-    if (autoPrint) {
+    if (document.getElementById('autoPrintOnNewOrder')?.checked) {
       markPrintedAndRun(id);
     }
   }
@@ -588,7 +868,9 @@
       wSel.value = activeTestWaiterId;
     }
     document.getElementById('testWaiterLabel').innerText = formatWaiterName(activeTestWaiterId);
+    seedDefaultMenuIfEmpty(false);
     populateTableSelect();
+    renderMenuUI();
     renderOrdersLog();
   }
 
