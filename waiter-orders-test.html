@@ -174,8 +174,8 @@
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
       <h3 style="margin:0; font-size:15px; color:#d4af37;">🍾 تكوين وإرسال أوردر • New Order</h3>
       <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; color:#4ade80; font-weight:700; cursor:pointer;">
-        <input type="checkbox" id="autoPrintOnNewOrder" style="width:auto; margin:0;" checked>
-        طباعة تلقائية عند الإرسال
+        <input type="checkbox" id="autoPrintOnNewOrder" style="width:auto; margin:0;" onchange="toggleDevicePrintStationMode()">
+        وضع شاشة الطباعة التلقائية (للـ POS فقط)
       </label>
     </div>
 
@@ -240,6 +240,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
   const PHANTOM_ROOM = 'phantom_club_abudhabi_live_v3_roster12_2026';
+  const DEVICE_PRINT_STATION_KEY = 'phantom_device_is_print_station_v1';
   const FIREBASE_CONFIG = {
     databaseURL: 'https://phantom-e79ca-default-rtdb.firebaseio.com'
   };
@@ -369,6 +370,9 @@
     if (cached.posOrders) window.PhantomState.posOrders = cached.posOrders;
   } catch (e) {}
 
+  let knownOrderIdsOnStation = new Set(Object.keys(window.PhantomState.posOrders || {}));
+  let stationBaselineReady = false;
+
   function saveState(broadcast = true) {
     safeSet(PHANTOM_ROOM, JSON.stringify(window.PhantomState));
     if (broadcast && bc) {
@@ -394,10 +398,42 @@
     fbRoomRef.child('posOrders').child(String(orderId)).update(patch).catch(() => {});
   }
 
+  function toggleDevicePrintStationMode() {
+    const isStation = Boolean(document.getElementById('autoPrintOnNewOrder')?.checked);
+    safeSet(DEVICE_PRINT_STATION_KEY, isStation ? '1' : '0');
+    showToast(isStation ? '🖨️ تم تفعيل هذا الجهاز كشاشة طباعة تلقائية' : '📱 تم ضبط هذا الجهاز للإرسال فقط (بدون طباعة)');
+  }
+
+  function initDevicePrintStationMode() {
+    const cb = document.getElementById('autoPrintOnNewOrder');
+    if (cb) cb.checked = safeGet(DEVICE_PRINT_STATION_KEY) === '1';
+  }
+
+  function checkIncomingOrdersForPrintStation() {
+    const ordersMap = window.PhantomState.posOrders || {};
+    const ids = Object.keys(ordersMap);
+    if (!stationBaselineReady) {
+      knownOrderIdsOnStation = new Set(ids);
+      stationBaselineReady = true;
+      return;
+    }
+    const isStation = safeGet(DEVICE_PRINT_STATION_KEY) === '1';
+    ids.forEach(id => {
+      if (!knownOrderIdsOnStation.has(id)) {
+        knownOrderIdsOnStation.add(id);
+        const ord = ordersMap[id];
+        if (isStation && ord && (Number(ord.printedCount) || 0) === 0) {
+          markPrintedAndRun(id);
+        }
+      }
+    });
+  }
+
   if (bc) {
     bc.onmessage = (ev) => {
       if (ev.data && ev.data.type === 'SYNC' && ev.data.state) {
         window.PhantomState = ev.data.state;
+        checkIncomingOrdersForPrintStation();
         renderTestPage();
       }
     };
@@ -416,6 +452,7 @@
     }
     window.PhantomState.posOrders = remote.posOrders || {};
     saveState(false);
+    checkIncomingOrdersForPrintStation();
     renderTestPage();
   });
 
@@ -757,6 +794,7 @@
       enteredInOmega: false
     };
 
+    knownOrderIdsOnStation.add(id);
     if (!window.PhantomState.posOrders) window.PhantomState.posOrders = {};
     window.PhantomState.posOrders[id] = orderObj;
     fbSetOrder(id, orderObj);
@@ -767,7 +805,8 @@
     renderOrdersLog();
     showToast(`✅ تم حفظ الأوردر #${String(serialNum).padStart(3, '0')} لطاولة #${tableId}`);
 
-    if (document.getElementById('autoPrintOnNewOrder')?.checked) {
+    const isStation = safeGet(DEVICE_PRINT_STATION_KEY) === '1' || Boolean(document.getElementById('autoPrintOnNewOrder')?.checked);
+    if (isStation) {
       markPrintedAndRun(id);
     }
   }
@@ -874,6 +913,7 @@
     renderOrdersLog();
   }
 
+  initDevicePrintStationMode();
   renderTestPage();
 </script>
 </body>
