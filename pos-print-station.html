@@ -3,37 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#09090b">
+<title>Phantom Club | شاشة الـ POS • POS Auto-Print Screen</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
-  body { margin: 0; background: #09090b; color: #f4f4f5; min-height: 100vh; }
+  * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+  body { margin: 0; background: #09090b; color: #f4f4f5; min-height: 100vh; padding: 14px; }
   .gold { color: #d4af37; }
-  .card { background: #141418; border: 1px solid #27272f; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
-  .btn { border: none; border-radius: 10px; padding: 9px 13px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-  .btn:active { transform: scale(0.97); }
-  .btn-info { background: #0284c7; color: #fff; }
-  .btn-success { background: #16a34a; color: #fff; }
+  .card { background: #141418; border: 1px solid #27272f; border-radius: 16px; padding: 15px; margin-bottom: 14px; }
+  .btn { border: none; border-radius: 12px; padding: 9px 13px; font-weight: 700; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-primary { background: linear-gradient(135deg, #d4af37, #b38b22); color: #09090b; }
   .btn-dark { background: #22222a; color: #e4e4e7; border: 1px solid #32323e; }
+  .btn-ok { background: #15803d; color: #fff; }
   .badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
-  .order-card { background: #0d0d11; border: 1px solid #27272f; border-radius: 14px; padding: 14px; }
-  .order-card.pending-omega { border-color: #d97706; }
-  .order-items { background: #141418; border-right: 4px solid #d4af37; border-radius: 8px; padding: 10px 12px; margin: 10px 0; white-space: pre-wrap; font-size: 15px; font-weight: 700; line-height: 1.55; }
-  input { background: #0d0d11; border: 1px solid #2e2e38; color: #fff; padding: 8px 12px; border-radius: 10px; font-size: 13px; outline: none; }
+  .order-card { background: #0d0d11; border: 1px solid #2b2b36; border-radius: 14px; padding: 13px; }
+  .order-items { white-space: pre-wrap; background: #141418; border-right: 3px solid #d4af37; border-radius: 8px; padding: 9px 11px; margin: 8px 0; font-size: 13px; line-height: 1.55; }
+  .actions-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .hint-box { background: #121218; border: 1px solid #2b2b36; border-radius: 12px; padding: 10px 12px; font-size: 12px; color: #cbd5e1; line-height: 1.6; }
 
-  /* تنسيق الطباعة الحرارية 80mm السريعة بدون هوامش أو ترويسات متصفح */
   #printSlipContainer { display: none; }
-  @page {
-    size: 80mm auto;
-    margin: 0mm;
-  }
+  @page { size: 80mm auto; margin: 0mm; }
   @media print {
-    html, body {
-      margin: 0 !important;
-      padding: 0 !important;
-      background: #fff !important;
-      color: #000 !important;
-      width: 76mm !important;
-    }
+    html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; color: #000 !important; width: 76mm !important; }
     body * { visibility: hidden; }
     #printSlipContainer, #printSlipContainer * { visibility: visible; }
     #printSlipContainer {
@@ -57,89 +47,47 @@
       page-break-after: always;
       break-after: page;
     }
-    .thermal-slip:last-child {
-      page-break-after: auto;
-      break-after: auto;
-    }
-    .slip-copy-tag {
-      text-align: center;
-      font-size: 13px;
-      font-weight: 900;
-      border: 2px solid #000;
-      padding: 3px 4px;
-      margin-bottom: 5px;
-    }
-    .slip-title {
-      text-align: center;
-      font-size: 15px;
-      font-weight: 900;
-      margin: 2px 0;
-    }
-    .slip-meta {
-      font-size: 12px;
-      font-weight: 700;
-      border-top: 1px dashed #000;
-      border-bottom: 1px dashed #000;
-      padding: 4px 0;
-      margin: 5px 0;
-      line-height: 1.45;
-    }
-    .slip-body {
-      font-size: 14px;
-      font-weight: 900;
-      white-space: pre-wrap;
-      line-height: 1.5;
-      margin: 6px 0;
-    }
-    .slip-omega-box {
-      border: 1px solid #000;
-      padding: 4px 6px;
-      font-size: 11px;
-      font-weight: 700;
-      margin-top: 6px;
-    }
+    .thermal-slip:last-child { page-break-after: auto; break-after: auto; }
+    .slip-copy-tag { text-align: center; font-size: 13px; font-weight: 900; border: 2px solid #000; padding: 3px 4px; margin-bottom: 5px; }
+    .slip-title { text-align: center; font-size: 15px; font-weight: 900; margin: 2px 0; }
+    .slip-meta { font-size: 12px; font-weight: 700; border-top: 1px dashed #000; border-bottom: 1px dashed #000; padding: 4px 0; margin: 5px 0; line-height: 1.5; }
+    .slip-body { font-size: 14px; font-weight: 900; white-space: pre-wrap; line-height: 1.5; margin: 6px 0; }
+    .slip-omega-box { border: 1px solid #000; padding: 4px 6px; font-size: 11px; font-weight: 700; margin-top: 6px; line-height: 1.45; }
   }
 </style>
-<title>Phantom Club | محطة الطباعة والكاشير (POS)</title>
 </head>
 <body>
 
-<div style="max-width:780px; margin:0 auto; padding:16px;">
-  <div class="card" style="border-color:#16a34a;">
+<div style="max-width:760px; margin:0 auto;">
+  <div class="card" style="border-color:#d4af37;">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
       <div>
         <div class="badge" style="background:#14532d; color:#86efac; border:1px solid #16a34a; margin-bottom:4px;">
-          🖨️ شاشة محطة الطباعة والكاشير (Star TSP100 + Omega)
+          ⚡ طباعة تلقائية فورية • Instant Auto-Print Active
         </div>
-        <h2 class="gold" style="margin:0; font-size:19px;">استقبال الأوردرات والطباعة التلقائية الفورية</h2>
-        <div style="font-size:12px; color:#a1a1aa; margin-top:3px;">
-          حالة الاتصال: <strong id="connStatus" style="color:#4ade80;">متصل مباشر بـ Firebase</strong> • الليلة: <strong id="nightKeyLabel" style="color:#fde68a;">---</strong>
+        <h2 class="gold" style="margin:0; font-size:18px;">شاشة الـ POS • POS Orders Screen</h2>
+        <div style="font-size:12px; color:#a1a1aa; margin-top:2px;">
+          الليلة • Night: <strong id="posNightKey" style="color:#fde68a;">---</strong> • حالة الطباعة • Print Queue: <strong id="printQueueStatus" style="color:#38bdf8;">جاهز • Ready</strong>
         </div>
       </div>
+      <div class="actions-row">
+        <button type="button" id="autoPrintToggleBtn" class="btn btn-ok" onclick="toggleAutoPrint()">
+          ⚡ Auto-Print: ON
+        </button>
+        <button type="button" class="btn btn-dark" onclick="flushPrintQueue()">
+          🔄 مزامنة وطباعة • Sync
+        </button>
+      </div>
+    </div>
 
-      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-        <label style="display:inline-flex; align-items:center; gap:6px; background:#0d0d11; border:1px solid #2e2e38; padding:8px 12px; border-radius:10px; font-size:13px; font-weight:700; color:#4ade80; cursor:pointer;">
-          <input type="checkbox" id="autoPrintSwitch" checked style="width:16px; height:16px; margin:0;">
-          طباعة تلقائية فورية عند وصول الأوردر
-        </label>
-      </div>
+    <div class="hint-box" style="margin-top:10px;">
+      <strong>ملاحظة تشغيل الطابعة بدون توقف • Zero-Click Tip:</strong> لضمان إرسال أمر الطباعة مباشرة للطابعة الحرارية دون الوقوف على نافذة المعاينة، شغّل متصفح جهاز الشاشة بالمعامل <code>--kiosk-printing</code> واجعل طابعة الـ 80mm هي الطابعة الافتراضية في النظام.
     </div>
   </div>
 
   <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-      <h3 style="margin:0; font-size:16px; color:#38bdf8;">📋 أوردرات الليلة الواردة من الويترية</h3>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <input type="text" id="searchTableInput" placeholder="بحث برقم طاولة..." style="width:150px;" oninput="renderStationOrders()">
-        <select id="filterStatusSelect" style="background:#0d0d11; border:1px solid #2e2e38; color:#fff; padding:8px 10px; border-radius:10px; font-size:13px;" onchange="renderStationOrders()">
-          <option value="ALL">كل الأوردرات</option>
-          <option value="PENDING_OMEGA">بانتظار الإدخال على Omega</option>
-          <option value="DONE_OMEGA">تم إدخالها على Omega</option>
-        </select>
-      </div>
-    </div>
-
-    <div id="stationOrdersList" style="display:flex; flex-direction:column; gap:12px;"></div>
+    <h3 style="margin:0 0 10px; font-size:15px; color:#d4af37;">🧾 أوردرات السهرة المباشرة • Live Night Orders</h3>
+    <div id="posOrdersList" style="display:flex; flex-direction:column; gap:10px;"></div>
   </div>
 </div>
 
@@ -151,17 +99,17 @@
   const FIREBASE_CONFIG = {
     databaseURL: 'https://phantom-e79ca-default-rtdb.firebaseio.com'
   };
-
   if (!firebase.apps.length) {
     firebase.initializeApp(FIREBASE_CONFIG);
   }
-  const fbDb = firebase.database();
-  const ordersRef = fbDb.ref('phantom_club_state/posOrders');
+  const fbRoomRef = firebase.database().ref('phantom_club_state');
 
-  let ordersMap = {};
-  let printQueue = [];
+  const SCREEN_STARTED_AT = Date.now();
+  let autoPrintEnabled = true;
+  let posOrdersMap = {};
+  const queuedOrderIds = new Set();
+  const printQueue = [];
   let isPrintingNow = false;
-  const pageBootTime = Date.now();
 
   function escapeHtml(str) {
     return String(str || '')
@@ -185,50 +133,33 @@
     return `${shift.getFullYear()}-${String(shift.getMonth() + 1).padStart(2, '0')}-${String(shift.getDate()).padStart(2, '0')}`;
   }
 
-  function getUAETimeString() {
-    return getUAEDateObj().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-  }
-
-  function enqueueOrderPrint(orderId) {
-    if (!printQueue.includes(orderId)) {
-      printQueue.push(orderId);
+  function setQueueStatusLabel(text, color = '#38bdf8') {
+    const el = document.getElementById('printQueueStatus');
+    if (el) {
+      el.innerText = text;
+      el.style.color = color;
     }
-    processNextInPrintQueue();
   }
 
-  function processNextInPrintQueue() {
-    if (isPrintingNow || printQueue.length === 0) return;
-    const nextId = printQueue.shift();
-    const ord = ordersMap[nextId];
-    if (!ord) {
-      processNextInPrintQueue();
-      return;
+  function toggleAutoPrint() {
+    autoPrintEnabled = !autoPrintEnabled;
+    const btn = document.getElementById('autoPrintToggleBtn');
+    if (btn) {
+      btn.className = `btn ${autoPrintEnabled ? 'btn-ok' : 'btn-dark'}`;
+      btn.innerText = autoPrintEnabled ? '⚡ Auto-Print: ON' : '⏸️ Auto-Print: OFF';
     }
-
-    isPrintingNow = true;
-    const nextCount = (Number(ord.printedCount) || 0) + 1;
-    const printedAt = getUAETimeString();
-    ord.printedCount = nextCount;
-    ord.lastPrintedAt = printedAt;
-    ordersRef.child(nextId).update({ printedCount: nextCount, lastPrintedAt: printedAt }).catch(() => {});
-    renderStationOrders();
-
-    buildThermalSlipHtml(ord);
-    window.print();
+    if (autoPrintEnabled) {
+      enqueueUnprintedLiveOrders();
+      processPrintQueue();
+    }
   }
-
-  window.onafterprint = function () {
-    isPrintingNow = false;
-    setTimeout(processNextInPrintQueue, 150);
-  };
 
   function buildThermalSlipHtml(orderObj) {
     const slipBox = document.getElementById('printSlipContainer');
     if (!slipBox || !orderObj) return;
-
     const serialStr = `#${String(orderObj.serialNum || 1).padStart(3, '0')}`;
     const noteBlock = orderObj.notes
-      ? `<div style="margin-top:5px; border-top:1px dashed #000; padding-top:4px; font-size:12px;">ملاحظة: ${escapeHtml(orderObj.notes)}</div>`
+      ? `<div style="margin-top:5px; border-top:1px dashed #000; padding-top:4px; font-size:12px;">ملاحظة • Note: ${escapeHtml(orderObj.notes)}</div>`
       : '';
 
     const buildCopy = (copyTitle, footerText) => `
@@ -236,84 +167,152 @@
         <div class="slip-copy-tag">${copyTitle}</div>
         <div class="slip-title">PHANTOM CLUB</div>
         <div class="slip-meta">
-          <div>أوردر: <strong>${serialStr}</strong> &nbsp;|&nbsp; طاولة: <strong style="font-size:15px;">#${escapeHtml(orderObj.table)}</strong></div>
-          <div>الويتر: <strong>${escapeHtml(orderObj.waiterName)}</strong></div>
-          <div>الوقت: ${escapeHtml(orderObj.timeStr)}</div>
+          <div>أوردر • Order: <strong>${serialStr}</strong> &nbsp;|&nbsp; طاولة • Table: <strong style="font-size:15px;">#${escapeHtml(orderObj.table)}</strong></div>
+          <div>الويتر • Waiter: <strong>${escapeHtml(orderObj.waiterName || '')}</strong></div>
+          <div>الوقت • Time: ${escapeHtml(orderObj.timeStr || '')}</div>
         </div>
-        <div class="slip-body">${escapeHtml(orderObj.itemsText)}</div>
+        <div class="slip-body">${escapeHtml(orderObj.itemsText || '')}</div>
         ${noteBlock}
         <div class="slip-omega-box">${footerText}</div>
       </div>
     `;
 
     slipBox.innerHTML =
-      buildCopy('النسخة 1: للبارتندر • BAR COPY', 'تجهيز الطلب وتسليمه للويتر') +
-      buildCopy('النسخة 2: للكاشير • CASHIER / OMEGA', '[  ] تم الإدخال على طاولة Omega POS');
+      buildCopy('النسخة 1: للبارتندر • BAR COPY', 'تجهيز الطلب وتسليمه للويتر • Prepare & Serve to Waiter') +
+      buildCopy('النسخة 2: للكاشير • CASHIER / OMEGA', '[  ] تم الإدخال على طاولة Omega POS • Entered on Omega');
   }
 
-  function toggleOmegaStatus(orderId) {
-    const ord = ordersMap[orderId];
-    if (!ord) return;
-    const nextVal = !Boolean(ord.enteredInOmega);
-    ord.enteredInOmega = nextVal;
-    ordersRef.child(orderId).update({
-      enteredInOmega: nextVal,
-      omegaCheckedAt: nextVal ? getUAETimeString() : ''
-    }).catch(() => {});
-    renderStationOrders();
+  function enqueueOrderForInstantPrint(orderObj) {
+    if (!orderObj || !orderObj.id) return;
+    if (queuedOrderIds.has(orderObj.id)) return;
+    queuedOrderIds.add(orderObj.id);
+    printQueue.push(orderObj);
+    setQueueStatusLabel(`قيد الطباعة (${printQueue.length}) • Printing`, '#fde68a');
+    processPrintQueue();
   }
 
-  function renderStationOrders() {
-    document.getElementById('nightKeyLabel').innerText = getCurrentNightKey();
-    const container = document.getElementById('stationOrdersList');
-    const searchTbl = String(document.getElementById('searchTableInput')?.value || '').trim().toUpperCase();
-    const statusFilter = document.getElementById('filterStatusSelect')?.value || 'ALL';
+  function enqueueUnprintedLiveOrders() {
+    if (!autoPrintEnabled) return;
     const nightKey = getCurrentNightKey();
-
-    const list = Object.values(ordersMap)
+    const freshOrders = Object.values(posOrdersMap || {})
       .filter(o => {
-        if (!o) return false;
+        if (!o || !o.id) return false;
         if (o.nightKey && o.nightKey !== nightKey) return false;
-        if (searchTbl && !String(o.table || '').toUpperCase().includes(searchTbl)) return false;
-        if (statusFilter === 'PENDING_OMEGA' && o.enteredInOmega) return false;
-        if (statusFilter === 'DONE_OMEGA' && !o.enteredInOmega) return false;
-        return true;
+        const alreadyPrinted = (Number(o.printedCount) || 0) > 0;
+        const createdAfterScreenOpen = (Number(o.createdAt) || 0) >= (SCREEN_STARTED_AT - 10000);
+        return !alreadyPrinted && createdAfterScreenOpen;
       })
-      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
-    if (!list.length) {
-      container.innerHTML = '<div style="text-align:center; color:#71717a; padding:20px;">بانتظار وصول أوردرات من الآيباد...</div>';
+    freshOrders.forEach(o => enqueueOrderForInstantPrint(o));
+  }
+
+  function processPrintQueue() {
+    if (isPrintingNow) return;
+    if (!printQueue.length) {
+      setQueueStatusLabel('جاهز • Ready', '#4ade80');
       return;
     }
 
-    container.innerHTML = list.map(o => {
+    isPrintingNow = true;
+    const currentOrder = printQueue.shift();
+    setQueueStatusLabel(`يطبع #${String(currentOrder.serialNum || 1).padStart(3, '0')} • Printing...`, '#fde68a');
+    buildThermalSlipHtml(currentOrder);
+
+    const nextCount = (Number(currentOrder.printedCount) || 0) + 1;
+    fbRoomRef.child('posOrders').child(String(currentOrder.id)).update({
+      printedCount: nextCount,
+      lastPrintedAt: Date.now()
+    }).catch(() => {});
+
+    const triggerImmediatePrint = () => {
+      try {
+        window.print();
+      } catch (e) {}
+      setTimeout(() => {
+        isPrintingNow = false;
+        if (printQueue.length > 0) {
+          processPrintQueue();
+        } else {
+          setQueueStatusLabel('جاهز • Ready', '#4ade80');
+        }
+      }, 900);
+    };
+
+    if (typeof window.requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => setTimeout(triggerImmediatePrint, 60));
+    } else {
+      setTimeout(triggerImmediatePrint, 120);
+    }
+  }
+
+  function reprintOrderManual(orderId) {
+    const orderObj = posOrdersMap[orderId];
+    if (!orderObj) return;
+    buildThermalSlipHtml(orderObj);
+    const nextCount = (Number(orderObj.printedCount) || 0) + 1;
+    fbRoomRef.child('posOrders').child(String(orderObj.id)).update({
+      printedCount: nextCount,
+      lastPrintedAt: Date.now()
+    }).catch(() => {});
+    setTimeout(() => window.print(), 80);
+  }
+
+  function toggleOmegaEntered(orderId, currentVal) {
+    if (!orderId) return;
+    fbRoomRef.child('posOrders').child(String(orderId)).update({
+      enteredInOmega: !Boolean(currentVal)
+    }).catch(() => {});
+  }
+
+  function flushPrintQueue() {
+    enqueueUnprintedLiveOrders();
+    processPrintQueue();
+    renderPosOrders();
+  }
+
+  function renderPosOrders() {
+    document.getElementById('posNightKey').innerText = getCurrentNightKey();
+    const listBox = document.getElementById('posOrdersList');
+    if (!listBox) return;
+
+    const nightKey = getCurrentNightKey();
+    const list = Object.values(posOrdersMap || {})
+      .filter(o => o && (!o.nightKey || o.nightKey === nightKey))
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    if (!list.length) {
+      listBox.innerHTML = '<div style="text-align:center; color:#71717a; padding:16px;">بانتظار وصول الأوردرات • Waiting for incoming orders...</div>';
+      return;
+    }
+
+    listBox.innerHTML = list.map(o => {
       const serialStr = `#${String(o.serialNum || 1).padStart(3, '0')}`;
-      const printBadge = (Number(o.printedCount) || 0) > 0
-        ? `<span class="badge" style="background:#0c4a6e; color:#7dd3fc;">🖨️ مطبوع (${o.printedCount}x)</span>`
-        : `<span class="badge" style="background:#451a03; color:#fbbf24;">⏳ لم يُطبع بعد</span>`;
+      const printedTimes = Number(o.printedCount) || 0;
+      const printBadge = printedTimes > 0
+        ? `<span class="badge" style="background:#0c4a6e; color:#7dd3fc;">🖨️ طُبع تلقائياً • Printed (${printedTimes}x)</span>`
+        : `<span class="badge" style="background:#451a03; color:#fde68a;">⚡ بانتظار الطباعة • Queued</span>`;
 
       const omegaBadge = o.enteredInOmega
-        ? `<span class="badge" style="background:#14532d; color:#86efac;">✅ مُدخل على Omega</span>`
-        : `<span class="badge" style="background:#7c2d12; color:#fed7aa;">⚠️ بانتظار الإدخال على Omega</span>`;
+        ? `<span class="badge" style="background:#14532d; color:#86efac;">✅ Omega</span>`
+        : `<span class="badge" style="background:#27272f; color:#e4e4e7;">⏳ Pending Omega</span>`;
 
       return `
-        <div class="order-card ${o.enteredInOmega ? '' : 'pending-omega'}">
+        <div class="order-card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <strong class="gold" style="font-size:17px;">${serialStr} • طاولة #${escapeHtml(o.table)}</strong>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <strong class="gold" style="font-size:15px;">${serialStr} • طاولة / Table #${escapeHtml(o.table)}</strong>
               ${printBadge}
               ${omegaBadge}
             </div>
-            <span style="font-size:12px; color:#a1a1aa;">${escapeHtml(o.timeStr || '')}</span>
+            <span style="font-size:11px; color:#a1a1aa;">🕒 ${escapeHtml(o.timeStr || '')}</span>
           </div>
-          <div style="font-size:13px; color:#cbd5e1; margin-top:4px;">الويتر: <strong>${escapeHtml(o.waiterName || '')}</strong></div>
-          <div class="order-items">${escapeHtml(o.itemsText || '')}${o.notes ? `\n📝 ملاحظة: ${escapeHtml(o.notes)}` : ''}</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-info" style="flex:1;" onclick="enqueueOrderPrint('${escapeHtml(o.id)}')">
-              🖨️ طباعة نسختين (بار + كاشير)
-            </button>
-            <button type="button" class="btn ${o.enteredInOmega ? 'btn-dark' : 'btn-success'}" style="flex:1;" onclick="toggleOmegaStatus('${escapeHtml(o.id)}')">
-              ${o.enteredInOmega ? '↩️ إلغاء تأكيد Omega' : '✔ تم الإدخال على Omega'}
+          <div style="font-size:12px; color:#a1a1aa; margin-top:4px;">الويتر • Waiter: ${escapeHtml(o.waiterName || '')}</div>
+          <div class="order-items">${escapeHtml(o.itemsText || '')}${o.notes ? `\n📝 ملاحظة • Note: ${escapeHtml(o.notes)}` : ''}</div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" onclick="reprintOrderManual('${escapeHtml(o.id)}')">🖨️ إعادة طباعة • Reprint</button>
+            <button type="button" class="btn btn-dark" onclick="toggleOmegaEntered('${escapeHtml(o.id)}', ${Boolean(o.enteredInOmega)})">
+              ${o.enteredInOmega ? '↩️ إلغاء تأكيد Omega • Unmark' : '✅ تم إدخاله على Omega • Mark Entered'}
             </button>
           </div>
         </div>
@@ -321,34 +320,13 @@
     }).join('');
   }
 
-  // الاستماع الفوري للأوردرات الجديدة للطباعة السريعة
-  ordersRef.on('child_added', (snap) => {
-    const ord = snap.val();
-    if (!ord || !ord.id) return;
-    ordersMap[ord.id] = ord;
-    renderStationOrders();
-
-    const isFreshOrder = (Number(ord.createdAt) || 0) >= (pageBootTime - 3000);
-    const autoPrint = document.getElementById('autoPrintSwitch')?.checked;
-    if (isFreshOrder && autoPrint && (Number(ord.printedCount) || 0) === 0) {
-      enqueueOrderPrint(ord.id);
-    }
+  fbRoomRef.child('posOrders').on('value', (snap) => {
+    posOrdersMap = snap.val() || {};
+    renderPosOrders();
+    enqueueUnprintedLiveOrders();
+    processPrintQueue();
   });
-
-  ordersRef.on('child_changed', (snap) => {
-    const ord = snap.val();
-    if (!ord || !ord.id) return;
-    ordersMap[ord.id] = ord;
-    renderStationOrders();
-  });
-
-  ordersRef.on('child_removed', (snap) => {
-    const ord = snap.val();
-    if (ord && ord.id) delete ordersMap[ord.id];
-    renderStationOrders();
-  });
-
-  renderStationOrders();
 </script>
 </body>
 </html>
+
