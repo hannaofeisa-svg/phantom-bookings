@@ -24,7 +24,7 @@
   .cat-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
   .cat-tab { background: #1a1a22; border: 1px solid #2e2e3a; color: #d4d4d8; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
   .cat-tab.active { background: #d4af37; color: #09090b; border-color: #d4af37; }
-  .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 280px; overflow-y: auto; padding-left: 2px; }
+  .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 290px; overflow-y: auto; padding-left: 2px; }
   .menu-item-btn { background: #0d0d11; border: 1px solid #2c2c38; border-radius: 12px; padding: 10px; text-align: right; color: #f4f4f5; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; position: relative; }
   .menu-item-btn:active { border-color: #d4af37; transform: scale(0.98); }
   .menu-item-btn.in-cart { border-color: #d4af37; background: #1d190e; }
@@ -99,7 +99,7 @@
         <span style="font-size:12px; color:#a1a1aa; font-weight:700;">الأصناف المحفوظة حالياً:</span>
         <button type="button" class="btn btn-dark btn-sm" onclick="seedDefaultMenuIfEmpty(true)">إعادة تحميل قائمة الورقة</button>
       </div>
-      <div id="manageMenuItemsList" style="display:flex; flex-direction:column; gap:6px; max-height:200px; overflow-y:auto;"></div>
+      <div id="manageMenuItemsList" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;"></div>
     </div>
   </div>
 
@@ -145,7 +145,7 @@
       <input type="text" id="orderNotesInput" placeholder="مثال: بدون ثلج، تسليم عاجل، أو ملاحظة لـ Omega...">
     </div>
 
-    <button type="button" class="btn btn-primary" style="width:100%; padding:14px; font-size:15px;" onclick="submitNewOrder()">
+    <button type="button" id="submitOrderBtn" class="btn btn-primary" style="width:100%; padding:14px; font-size:15px;" onclick="submitNewOrder()">
       🚀 إرسال الأوردر للبار والكاشير فوراً
     </button>
   </div>
@@ -326,13 +326,15 @@
   let activeTestWaiterId = safeGet('phantom_kiosk_waiter_id') || 'W1';
   let selectedCategory = 'ALL';
   let orderCart = {};
+  let isSubmittingOrder = false;
 
   function showToast(msg) {
     const el = document.getElementById('toastBanner');
     if (!el) return;
     el.innerText = msg;
     el.style.display = 'block';
-    setTimeout(() => { el.style.display = 'none'; }, 2600);
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => { el.style.display = 'none'; }, 2600);
   }
 
   function formatWaiterName(wId) {
@@ -364,7 +366,7 @@
       return;
     }
 
-    const id = 'M_' + Date.now() + '_' + Math.random().toString(36).slice(2, 4);
+    const id = 'M_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
     const itemObj = { id, name, category, price, active: true };
 
     if (!window.PhantomState.menuItems) window.PhantomState.menuItems = {};
@@ -376,6 +378,28 @@
     priceEl.value = '';
     renderMenuUI();
     showToast(`✅ تمت إضافة "${name}" إلى المنيو`);
+  }
+
+  function editMenuItem(itemId) {
+    const item = (window.PhantomState.menuItems || {})[itemId];
+    if (!item) return;
+    const nextName = prompt('تعديل اسم الصنف:', item.name);
+    if (nextName === null) return;
+    const cleanName = nextName.trim();
+    if (!cleanName) {
+      alert('اسم الصنف لا يمكن أن يكون فارغاً');
+      return;
+    }
+    const nextPriceRaw = prompt('تعديل السعر (0 إذا بدون سعر):', String(Number(item.price) || 0));
+    if (nextPriceRaw === null) return;
+    const nextPrice = Math.max(0, Number(nextPriceRaw) || 0);
+
+    const updated = { ...item, name: cleanName, price: nextPrice };
+    window.PhantomState.menuItems[itemId] = updated;
+    fbRoomRef.child('menuItems').child(itemId).set(updated).catch(() => {});
+    saveState();
+    renderMenuUI();
+    showToast(`✏️ تم تحديث "${cleanName}"`);
   }
 
   function deleteMenuItem(itemId) {
@@ -400,7 +424,10 @@
           <div style="font-size:13px; font-weight:700;">${escapeHtml(it.name)}</div>
           <div style="font-size:11px; color:#a1a1aa;">${escapeHtml(it.category)}${Number(it.price) > 0 ? ` • ${it.price}` : ''}</div>
         </div>
-        <button type="button" class="btn btn-danger btn-sm" onclick="deleteMenuItem('${escapeHtml(it.id)}')">حذف</button>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-dark btn-sm" data-action="edit-menu" data-id="${escapeHtml(it.id)}">تعديل</button>
+          <button type="button" class="btn btn-danger btn-sm" data-action="del-menu" data-id="${escapeHtml(it.id)}">حذف</button>
+        </div>
       </div>
     `).join('');
   }
@@ -435,7 +462,7 @@
     const inp = document.getElementById('customManualItemInput');
     const txt = (inp.value || '').trim();
     if (!txt) return;
-    const key = 'CUSTOM_' + txt.toLowerCase();
+    const key = 'CUSTOM_' + encodeURIComponent(txt.toLowerCase());
     addCartItem(key, txt, 0);
     inp.value = '';
   }
@@ -463,9 +490,9 @@
           ${item.price > 0 ? `<span style="font-size:11px; color:#d4af37;"> (${item.price * item.qty})</span>` : ''}
         </div>
         <div class="qty-ctrl">
-          <button type="button" class="qty-btn" onclick="changeCartQty('${escapeHtml(item.id)}', -1)">-</button>
+          <button type="button" class="qty-btn" data-action="qty-dec" data-id="${escapeHtml(item.id)}">-</button>
           <span style="font-weight:900; min-width:22px; text-align:center; color:#d4af37;">${item.qty}</span>
-          <button type="button" class="qty-btn" onclick="changeCartQty('${escapeHtml(item.id)}', 1)">+</button>
+          <button type="button" class="qty-btn" data-action="qty-inc" data-id="${escapeHtml(item.id)}">+</button>
         </div>
       </div>
     `).join('');
@@ -490,10 +517,10 @@
     grid.innerHTML = items.map(it => {
       const inCartQty = orderCart[it.id] ? orderCart[it.id].qty : 0;
       return `
-        <button type="button" class="menu-item-btn ${inCartQty > 0 ? 'in-cart' : ''}" onclick="addCartItem('${escapeHtml(it.id)}', '${escapeHtml(it.name)}', ${Number(it.price) || 0})">
+        <button type="button" class="menu-item-btn ${inCartQty > 0 ? 'in-cart' : ''}" data-action="add-menu-item" data-id="${escapeHtml(it.id)}">
           ${inCartQty > 0 ? `<span class="cart-qty-pill">${inCartQty}x</span>` : ''}
           <div style="font-size:13px; font-weight:800; line-height:1.35;">${escapeHtml(it.name)}</div>
-          <div style="font-size:11px; color:#a1a1aa;">${Number(it.price) > 0 ? `${it.price}` : escapeHtml(it.category.split('•')[0].trim())}</div>
+          <div style="font-size:11px; color:#a1a1aa;">${Number(it.price) > 0 ? `${it.price}` : escapeHtml(String(it.category || '').split('•')[0].trim())}</div>
         </button>
       `;
     }).join('');
@@ -508,7 +535,7 @@
     if (tabsBox) {
       tabsBox.innerHTML = cats.map(c => {
         const label = c === 'ALL' ? 'الكل • All' : c;
-        return `<button type="button" class="cat-tab ${selectedCategory === c ? 'active' : ''}" onclick="setMenuCategory('${escapeHtml(c)}')">${escapeHtml(label)}</button>`;
+        return `<button type="button" class="cat-tab ${selectedCategory === c ? 'active' : ''}" data-action="set-cat" data-cat="${escapeHtml(c)}">${escapeHtml(label)}</button>`;
       }).join('');
     }
     renderMenuGrid();
@@ -554,6 +581,7 @@
     const sel = document.getElementById('testWaiterSelect');
     if (!sel || !sel.value) return;
     activeTestWaiterId = sel.value;
+    safeSet('phantom_kiosk_waiter_id', activeTestWaiterId);
     populateTableSelect();
     renderWaiterPage();
   }
@@ -571,7 +599,7 @@
     }
     list.forEach(t => {
       const tag = wTables.includes(t) ? 'طاولتي' : 'طاولة أخرى';
-      sel.innerHTML += `<option value="${t}">طاولة #${t} (${tag})</option>`;
+      sel.innerHTML += `<option value="${escapeHtml(t)}">طاولة #${escapeHtml(t)} (${tag})</option>`;
     });
     if (prev && sel.querySelector(`option[value="${prev}"]`)) {
       sel.value = prev;
@@ -590,7 +618,8 @@
     return maxNum + 1;
   }
 
-  function submitNewOrder() {
+  async function submitNewOrder() {
+    if (isSubmittingOrder) return;
     const customTbl = normalizeTableId(document.getElementById('orderCustomTableInput').value);
     const selTbl = normalizeTableId(document.getElementById('orderTableSelect').value);
     const tableId = customTbl || selTbl;
@@ -606,39 +635,55 @@
       return;
     }
 
-    const itemsText = cartEntries
-      .map(it => `${it.qty}x ${it.name}${it.price > 0 ? ` (${it.price * it.qty})` : ''}`)
-      .join('\n');
+    isSubmittingOrder = true;
+    const btn = document.getElementById('submitOrderBtn');
+    if (btn) btn.disabled = true;
 
-    const nightKey = getCurrentNightKey();
-    const serialNum = getNextOrderSerialNumber(nightKey);
-    const id = 'ORD_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+    try {
+      const latestSnap = await fbRoomRef.child('posOrders').get();
+      if (latestSnap.exists()) {
+        window.PhantomState.posOrders = latestSnap.val() || {};
+      }
 
-    const orderObj = {
-      id,
-      serialNum,
-      nightKey,
-      table: tableId,
-      waiterId: activeTestWaiterId,
-      waiterName: formatWaiterName(activeTestWaiterId),
-      items: cartEntries,
-      itemsText,
-      notes,
-      timeStr: getUAETimeString(),
-      createdAt: Date.now(),
-      printedCount: 0,
-      enteredInOmega: false
-    };
+      const itemsText = cartEntries
+        .map(it => `${it.qty}x ${it.name}${it.price > 0 ? ` (${it.price * it.qty})` : ''}`)
+        .join('\n');
 
-    if (!window.PhantomState.posOrders) window.PhantomState.posOrders = {};
-    window.PhantomState.posOrders[id] = orderObj;
-    fbRoomRef.child('posOrders').child(String(id)).set(orderObj).catch(() => {});
-    saveState();
+      const nightKey = getCurrentNightKey();
+      const serialNum = getNextOrderSerialNumber(nightKey);
+      const id = 'ORD_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
 
-    clearOrderDraft();
-    document.getElementById('orderCustomTableInput').value = '';
-    renderOrdersLog();
-    showToast(`🚀 تم إرسال الأوردر #${String(serialNum).padStart(3, '0')} لطاولة #${tableId}`);
+      const orderObj = {
+        id,
+        serialNum,
+        nightKey,
+        table: tableId,
+        waiterId: activeTestWaiterId,
+        waiterName: formatWaiterName(activeTestWaiterId),
+        items: cartEntries,
+        itemsText,
+        notes,
+        timeStr: getUAETimeString(),
+        createdAt: Date.now(),
+        printedCount: 0,
+        enteredInOmega: false
+      };
+
+      if (!window.PhantomState.posOrders) window.PhantomState.posOrders = {};
+      window.PhantomState.posOrders[id] = orderObj;
+      await fbRoomRef.child('posOrders').child(String(id)).set(orderObj);
+      saveState();
+
+      clearOrderDraft();
+      document.getElementById('orderCustomTableInput').value = '';
+      renderOrdersLog();
+      showToast(`🚀 تم إرسال الأوردر #${String(serialNum).padStart(3, '0')} لطاولة #${tableId}`);
+    } catch (err) {
+      alert('تعذر إرسال الأوردر حالياً، تحقق من الاتصال وحاول مرة أخرى');
+    } finally {
+      isSubmittingOrder = false;
+      if (btn) btn.disabled = false;
+    }
   }
 
   function renderOrdersLog() {
@@ -688,6 +733,28 @@
     }).join('');
   }
 
+  document.addEventListener('click', (e) => {
+    const target = e.target.closest('[data-action]');
+    if (!target) return;
+    const action = target.getAttribute('data-action');
+    const id = target.getAttribute('data-id');
+
+    if (action === 'add-menu-item') {
+      const item = (window.PhantomState.menuItems || {})[id];
+      if (item) addCartItem(item.id, item.name, item.price);
+    } else if (action === 'set-cat') {
+      setMenuCategory(target.getAttribute('data-cat') || 'ALL');
+    } else if (action === 'qty-inc') {
+      changeCartQty(id, 1);
+    } else if (action === 'qty-dec') {
+      changeCartQty(id, -1);
+    } else if (action === 'edit-menu') {
+      editMenuItem(id);
+    } else if (action === 'del-menu') {
+      deleteMenuItem(id);
+    }
+  });
+
   function renderWaiterPage() {
     document.getElementById('testNightKey').innerText = getCurrentNightKey();
     const wSel = document.getElementById('testWaiterSelect');
@@ -698,6 +765,7 @@
       ]);
       wSel.innerHTML = '';
       [...waiterIds].forEach(wId => {
+        if (!wId) return;
         wSel.innerHTML += `<option value="${escapeHtml(wId)}">${escapeHtml(formatWaiterName(wId))}</option>`;
       });
       if (!wSel.querySelector(`option[value="${activeTestWaiterId}"]`) && wSel.options.length > 0) {
@@ -716,4 +784,3 @@
 </script>
 </body>
 </html>
-
