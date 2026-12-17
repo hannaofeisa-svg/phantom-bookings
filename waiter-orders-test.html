@@ -1,415 +1,168 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <link rel="manifest" href="./manifest-waiter.json">
-
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
-      });
-    }
-  </script>
-
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#09090b">
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
-  <style>
-    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; background: #09090b; color: #f4f4f5; min-height: 100vh; }
-    .gold { color: #d4af37; }
-    .card { background: #141418; border: 1px solid #27272f; border-radius: 16px; padding: 16px; }
-    .btn { border: none; border-radius: 12px; padding: 11px 16px; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    .btn:active { transform: scale(0.97); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
-    .btn-primary { background: linear-gradient(135deg, #d4af37, #b38b22); color: #09090b; }
-    .btn-success { background: #16a34a; color: #fff; }
-    .btn-update { background: #0284c7; color: #fff; }
-    .btn-warning { background: #d97706; color: #fff; }
-    .btn-info { background: #0284c7; color: #fff; }
-    .btn-purple { background: #7e22ce; color: #fff; }
-    .btn-dark { background: #22222a; color: #e4e4e7; border: 1px solid #32323e; }
-    input, select, textarea { width: 100%; background: #0d0d11; border: 1px solid #2e2e38; color: #fff; padding: 11px 12px; border-radius: 12px; font-size: 15px; outline: none; }
-    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .note-box {
-      background: #181820;
-      border-right: 3px solid #d4af37;
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 12px;
-      color: #fde68a;
-      margin-top: 6px;
-      line-height: 1.5;
-    }
-    .drinks-note-box {
-      background: #1d1329;
-      border-right: 3px solid #c084fc;
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 12px;
-      color: #e9d5ff;
-      margin-top: 6px;
-      line-height: 1.5;
-    }
-    .free-note-box {
-      background: #0d2230;
-      border-right: 3px solid #38bdf8;
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 12px;
-      color: #bae6fd;
-      margin-top: 6px;
-      line-height: 1.5;
-    }
-
-    /* أزرار طاولات الويتر ولوحة أوردرات الطاولة المختارة */
-    .waiter-tables-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-    }
-    .waiter-table-tile {
-      background: #0d0d11;
-      border: 1.5px solid #2e2e38;
-      border-radius: 14px;
-      padding: 12px;
-      text-align: right;
-      cursor: pointer;
-      transition: 0.15s;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .waiter-table-tile:hover { border-color: #d4af37; }
-    .waiter-table-tile.selected {
-      background: #1d190c;
-      border-color: #d4af37;
-      box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.45);
-    }
-    .table-order-drawer {
-      margin-top: 12px;
-      background: #0b0b0f;
-      border: 1.5px solid #d4af37;
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .menu-items-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 8px;
-    }
-    .menu-item-btn {
-      background: #141418;
-      border: 1px solid #2e2e38;
-      border-radius: 12px;
-      padding: 10px;
-      color: #f4f4f5;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 4px;
-      text-align: right;
-      transition: 0.15s;
-    }
-    .menu-item-btn:hover { border-color: #d4af37; background: #191812; }
-    .menu-item-btn.has-qty { border-color: #22c55e; background: #0f2015; }
-    .cart-line-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: #141418;
-      border: 1px solid #27272f;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 13px;
-    }
-
-    @keyframes flashDanger {
-      0%, 100% { background-color: #09090b; }
-      50% { background-color: #5c1313; }
-    }
-    .danger-alarm-bg { animation: flashDanger 0.9s infinite; }
-
-    .snap-studio-box { background: #0d0d11; border: 1px solid #2a2a35; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-    .snap-style-options.is-collapsed { display: none; }
-    .snap-style-options.is-expanded { display: flex; flex-direction: column; gap: 8px; }
-    .snap-preview-stage {
-      min-height: 110px;
-      background: radial-gradient(circle at top, #1d1d24, #09090b);
-      border: 1px dashed #3f3f4e;
-      border-radius: 12px;
-      padding: 16px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      overflow-x: auto;
-    }
-    .snap-styled-text {
-      display: inline;
-      white-space: pre-wrap;
-      word-break: break-word;
-      padding: 4px 10px;
-      border-radius: 8px;
-      -webkit-box-decoration-break: clone;
-      box-decoration-break: clone;
-    }
-    .snap-controls-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .snap-control-item { background: #141418; border: 1px solid #27272f; border-radius: 10px; padding: 8px 10px; }
-    .snap-control-label { display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; margin-bottom: 4px; font-weight: 700; }
-    .snap-control-item input[type="range"] { padding: 0; height: 18px; accent-color: #d4af37; cursor: pointer; }
-    .snap-bg-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-    .snap-pill { padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid #32323e; background: #18181f; color: #e4e4e7; cursor: pointer; }
-    .snap-pill.active { background: #d4af37; color: #09090b; border-color: #d4af37; }
-
-    .sent-greetings-box { margin-top: 12px; border-top: 1px solid #27272f; padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .sent-greeting-card {
-      background: #0d0d11;
-      border: 1px solid #27272f;
-      border-radius: 11px;
-      padding: 9px 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .sent-greeting-card.has-screen-reply {
-      border-color: #a855f7;
-      background: #140d1d;
-    }
-    .sent-greeting-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .sent-greeting-meta { font-size: 11px; color: #a1a1aa; }
-    .sent-greeting-text { font-size: 13px; font-weight: 700; color: #f4f4f5; white-space: pre-wrap; margin-top: 2px; }
-    .screen-reply-under-greeting {
-      background: #231336;
-      border-right: 3px solid #c084fc;
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 12px;
-      color: #f3e8ff;
-      line-height: 1.5;
-    }
-    .screen-reply-time {
-      font-size: 10px;
-      color: #d8b4fe;
-      margin-top: 2px;
-    }
-
-    /* منطقة الطباعة المخصصة للأوردر (عربي + إنجليزي) */
-    #bilingualOrderPrintArea { display: none; }
-    @media print {
-      body > *:not(#bilingualOrderPrintArea) { display: none !important; }
-      body { background: #ffffff !important; color: #000000 !important; margin: 0 !important; padding: 0 !important; }
-      #bilingualOrderPrintArea {
-        display: block !important;
-        width: 100%;
-        max-width: 80mm;
-        margin: 0 auto;
-        padding: 12px;
-        background: #ffffff;
-        color: #000000;
-        font-family: 'Cairo', 'Tajawal', sans-serif;
-      }
-      .print-receipt-box {
-        border: 2px solid #000000;
-        border-radius: 8px;
-        padding: 12px;
-      }
-      .print-header {
-        text-align: center;
-        border-bottom: 1px dashed #000000;
-        padding-bottom: 8px;
-        margin-bottom: 10px;
-      }
-      .print-row {
-        display: flex;
-        justify-content: space-between;
-        gap: 8px;
-        padding: 5px 0;
-        border-bottom: 1px dotted #cccccc;
-        font-size: 13px;
-      }
-      .print-order-body {
-        background: #f4f4f5;
-        border: 1px solid #000000;
-        border-radius: 6px;
-        padding: 8px;
-        margin: 10px 0;
-        font-size: 14px;
-        font-weight: 800;
-        white-space: pre-wrap;
-        line-height: 1.5;
-      }
-      .print-footer {
-        text-align: center;
-        font-size: 11px;
-        margin-top: 10px;
-        border-top: 1px dashed #000000;
-        padding-top: 8px;
-      }
-    }
-  </style>
-  <title>Phantom Club | جهاز الويتر • Waiter Kiosk</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#09090b">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: #09090b; color: #f4f4f5; min-height: 100vh; }
+  .gold { color: #d4af37; }
+  .card { background: #141418; border: 1px solid #27272f; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .btn { border: none; border-radius: 12px; padding: 11px 14px; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn:active { transform: scale(0.97); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+  .btn-primary { background: linear-gradient(135deg, #d4af37, #b38b22); color: #09090b; }
+  .btn-success { background: #16a34a; color: #fff; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-dark { background: #22222a; color: #e4e4e7; border: 1px solid #32323e; }
+  input, select { width: 100%; background: #0d0d11; border: 1px solid #2e2e38; color: #fff; padding: 10px 12px; border-radius: 12px; font-size: 14px; outline: none; }
+  input:focus, select:focus { border-color: #d4af37; }
+  .badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .cat-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+  .cat-tab { background: #1a1a22; border: 1px solid #2e2e3a; color: #d4d4d8; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+  .cat-tab.active { background: #d4af37; color: #09090b; border-color: #d4af37; }
+  .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 280px; overflow-y: auto; padding-left: 2px; }
+  .menu-item-btn { background: #0d0d11; border: 1px solid #2c2c38; border-radius: 12px; padding: 10px; text-align: right; color: #f4f4f5; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; position: relative; }
+  .menu-item-btn:active { border-color: #d4af37; transform: scale(0.98); }
+  .menu-item-btn.in-cart { border-color: #d4af37; background: #1d190e; }
+  .cart-qty-pill { position: absolute; top: 8px; left: 8px; background: #d4af37; color: #09090b; font-weight: 900; font-size: 11px; padding: 2px 7px; border-radius: 999px; }
+  .cart-box { background: #0d0d11; border: 1px solid #2e2e38; border-radius: 12px; padding: 10px; margin-top: 10px; }
+  .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #1f1f27; }
+  .cart-row:last-child { border-bottom: none; }
+  .qty-ctrl { display: inline-flex; align-items: center; gap: 6px; }
+  .qty-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid #383846; background: #1c1c24; color: #fff; font-weight: 900; font-size: 15px; cursor: pointer; }
+  .order-log-card { background: #0d0d11; border: 1px solid #27272f; border-radius: 14px; padding: 12px; }
+  .order-items-box { background: #141418; border-right: 3px solid #d4af37; border-radius: 8px; padding: 8px 10px; margin: 8px 0; white-space: pre-wrap; font-size: 13px; line-height: 1.5; }
+  .toast-banner { display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 13px; z-index: 999; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
+</style>
+<title>Phantom Club | أوردرات الويتر (آيباد)</title>
 </head>
-<body id="waiterBody">
+<body>
 
-<div id="setupScreen" style="max-width:440px; margin:60px auto; padding:16px;">
-  <div class="card" style="text-align:center;">
-    <h2 class="gold" style="margin:0 0 6px;">تخصيص جهاز الويتر • Waiter Setup</h2>
-    <p style="color:#a1a1aa; font-size:13px; margin-bottom:16px;">
-      اختر الويتر المسؤول عن هذا الجهاز لعرض سكشنه وطاولاته واستقبال الطلبات والأوردرات<br>
-      <span dir="ltr">Select the waiter assigned to this device to view sections, tables &amp; receive requests/orders</span>
-    </p>
-    <select id="deviceWaiterSelect" style="margin-bottom:14px;"></select>
-    <button type="button" class="btn btn-primary" style="width:100%;" onclick="lockDeviceToWaiter()">تفعيل وقفل الجهاز • Activate &amp; Lock</button>
+<div style="max-width:600px; margin:0 auto; padding:14px;">
+  <div class="card" style="border-color:#d4af37;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div>
+        <div class="badge" style="background:#0c4a6e; color:#7dd3fc; border:1px solid #0284c7; margin-bottom:4px;">
+          📱 جهاز الويتر (الآيباد) • إرسال الأوردرات فقط
+        </div>
+        <h2 class="gold" style="margin:0; font-size:17px;">إرسال أوردرات الويتر للبار والكاشير</h2>
+        <div style="font-size:12px; color:#a1a1aa; margin-top:2px;">
+          الويتر: <strong id="testWaiterLabel" style="color:#38bdf8;">---</strong> • الليلة: <strong id="testNightKey" style="color:#fde68a;">---</strong>
+        </div>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <select id="testWaiterSelect" style="width:auto; padding:6px 10px; font-size:12px;" onchange="switchTestWaiter()"></select>
+        <button type="button" class="btn btn-dark btn-sm" onclick="toggleMenuManager()">⚙️ إدارة الأصناف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- لوحة إدارة الأصناف -->
+  <div id="menuManagerCard" class="card" style="display:none; border-color:#38bdf8;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:15px; color:#38bdf8;">⚙️ إضافة وتعديل أصناف المنيو</h3>
+      <button type="button" class="btn btn-dark btn-sm" onclick="toggleMenuManager()">إغلاق ✕</button>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:8px;">
+      <div>
+        <label style="font-size:11px; color:#cbd5e1; font-weight:700;">اسم الصنف</label>
+        <input type="text" id="newMenuItemName" placeholder="مثال: فودكا ريد بول">
+      </div>
+      <div>
+        <label style="font-size:11px; color:#cbd5e1; font-weight:700;">القسم / Category</label>
+        <select id="newMenuItemCategory">
+          <option value="كاسات • Glasses">كاسات • Glasses</option>
+          <option value="شوتات • Shots">شوتات • Shots</option>
+          <option value="بوتل • Bottles">بوتل • Bottles</option>
+          <option value="أخرى • Other">أخرى • Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div>
+        <label style="font-size:11px; color:#cbd5e1; font-weight:700;">السعر (اختياري)</label>
+        <input type="number" id="newMenuItemPrice" placeholder="0" min="0">
+      </div>
+      <div style="display:flex; align-items:flex-end;">
+        <button type="button" class="btn btn-success" style="width:100%;" onclick="addMenuItem()">+ إضافة الصنف للمنيو</button>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid #27272f; padding-top:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px; flex-wrap:wrap;">
+        <span style="font-size:12px; color:#a1a1aa; font-weight:700;">الأصناف المحفوظة حالياً:</span>
+        <button type="button" class="btn btn-dark btn-sm" onclick="seedDefaultMenuIfEmpty(true)">إعادة تحميل قائمة الورقة</button>
+      </div>
+      <div id="manageMenuItemsList" style="display:flex; flex-direction:column; gap:6px; max-height:200px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- نموذج إرسال أوردر جديد -->
+  <div class="card">
+    <h3 style="margin:0 0 10px; font-size:15px; color:#d4af37;">🍾 تكوين وإرسال أوردر جديد • New Order</h3>
+
+    <div class="grid-2" style="margin-bottom:10px;">
+      <div>
+        <label style="font-size:12px; color:#cbd5e1; font-weight:700; display:block; margin-bottom:4px;">اختر الطاولة</label>
+        <select id="orderTableSelect" onchange="syncCustomTableInput()"></select>
+      </div>
+      <div>
+        <label style="font-size:12px; color:#cbd5e1; font-weight:700; display:block; margin-bottom:4px;">أو رقم طاولة يدوي</label>
+        <input type="text" id="orderCustomTableInput" placeholder="مثال: 14 أو VIP2" style="text-transform:uppercase;">
+      </div>
+    </div>
+
+    <div style="margin-bottom:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:12px; color:#cbd5e1; font-weight:700;">اضغط على الصنف لإضافته للأوردر:</span>
+        <input type="text" id="menuSearchInput" placeholder="بحث صنف..." style="width:130px; padding:4px 9px; font-size:12px;" oninput="renderMenuGrid()">
+      </div>
+      <div id="menuCategoryTabs" class="cat-tabs"></div>
+      <div id="menuItemsGrid" class="menu-grid"></div>
+    </div>
+
+    <div class="cart-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:13px; font-weight:800; color:#d4af37;">🛒 الأصناف المختارة للأوردر:</span>
+        <button type="button" class="btn btn-dark btn-sm" onclick="clearOrderDraft()">تفريغ السلة</button>
+      </div>
+      <div id="selectedCartList" style="font-size:12px; color:#a1a1aa;">لم يتم اختيار أي صنف بعد — اضغط على الأصناف أعلاه أو اكتب صنفاً يدوياً بالأسفل.</div>
+
+      <div style="margin-top:8px;">
+        <input type="text" id="customManualItemInput" placeholder="إضافة صنف حر غير موجود بالمنيو (ثم اضغط +)..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); addManualCartItem(); }">
+        <button type="button" class="btn btn-dark btn-sm" style="width:100%; margin-top:6px;" onclick="addManualCartItem()">+ إضافة الصنف الحر للأوردر</button>
+      </div>
+    </div>
+
+    <div style="margin:10px 0 12px;">
+      <label style="font-size:12px; color:#cbd5e1; font-weight:700; display:block; margin-bottom:4px;">ملاحظات للبار أو الكاشير (اختياري)</label>
+      <input type="text" id="orderNotesInput" placeholder="مثال: بدون ثلج، تسليم عاجل، أو ملاحظة لـ Omega...">
+    </div>
+
+    <button type="button" class="btn btn-primary" style="width:100%; padding:14px; font-size:15px;" onclick="submitNewOrder()">
+      🚀 إرسال الأوردر للبار والكاشير فوراً
+    </button>
+  </div>
+
+  <!-- النسخة الثالثة: سجل التاب للمراجعة -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:15px; color:#38bdf8;">
+        📒 النسخة الثالثة: سجل التاب للمراجعة • Tablet Log
+      </h3>
+      <input type="text" id="filterTableSearch" placeholder="بحث برقم طاولة..." style="width:145px; padding:6px 10px; font-size:12px;" oninput="renderOrdersLog()">
+    </div>
+    <div id="ordersLogContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
   </div>
 </div>
 
-<div id="kioskScreen" style="display:none; max-width:580px; margin:0 auto; padding:14px;">
-  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#141418; padding:12px 16px; border-radius:14px; border:1px solid #27272f; margin-bottom:12px; flex-wrap:wrap;">
-    <div>
-      <div style="font-size:12px; color:#a1a1aa;">PHANTOM CLUB — جهاز الخدمة • Service Device</div>
-      <div style="font-size:18px; font-weight:900; color:#d4af37;" id="currentWaiterTitle"></div>
-      <div style="font-size:12px; color:#38bdf8;" id="currentSectionSubtitle"></div>
-      <div style="font-size:11px; color:#a1a1aa; margin-top:2px;" id="wakeLockStatus">💡 وضع الشاشة: جارٍ التحقق... • Screen: Checking...</div>
-      <div style="font-size:11px; color:#fbbf24; margin-top:2px;" id="audioReadyStatus">🔇 الصوت: اضغط "فحص الصوت" لتفعيل صوت Safari • Audio: Tap "Test"</div>
-    </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button type="button" class="btn btn-info" style="padding:8px 10px; font-size:12px;" onclick="testAlarmSoundNow()">🔊 فحص الصوت • Test Sound</button>
-      <button type="button" class="btn btn-dark" style="padding:8px 10px; font-size:12px;" onclick="enableAudioAndAlerts(false)">🔔 التنبيهات • Alerts</button>
-      <button type="button" class="btn btn-dark" style="padding:8px 10px; font-size:12px;" onclick="changeWaiterPrompt()">تبديل • Switch</button>
-    </div>
-  </div>
-
-  <!-- طاولات الويتر: اكبس على طاولة لتفتح لك خيارات الأوردرات الخاصة بها -->
-  <div class="card" style="margin-bottom:14px; border-color:#3b3216;">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-      <div style="font-size:14px; font-weight:700; color:#d4af37;">
-        طاولاتك والأوردرات • Your Tables &amp; Orders
-      </div>
-      <div style="font-size:11px; color:#a1a1aa;">
-        اضغط على أي طاولة لفتح خيارات أوردراتها • Tap a table for orders
-      </div>
-    </div>
-
-    <div id="myTablesList" class="waiter-tables-grid"></div>
-    <div id="selectedTableOrderDrawer"></div>
-  </div>
-
-  <!-- إرسال وتعديل تحية مباشرة للشاشة + تنبيه تأخر التحية + رسائل الشاشة أسفل كل تحية -->
-  <div id="waiterGreetingCard" class="card" style="margin-bottom:14px; border-color:#3b3216;">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-      <div style="font-size:14px; font-weight:700; color:#d4af37;">
-        ✨ إرسال وتعديل تحية للشاشة • Greeting to Screen
-      </div>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <button type="button" id="toggleWaiterGreetingSizeBtn" class="btn btn-dark btn-sm" onclick="toggleWaiterGreetingSize()">🔍 تكبير الخيارات • Expand</button>
-        <button type="button" id="cancelWaiterGreetingEditBtn" class="btn btn-dark btn-sm" style="display:none;" onclick="cancelWaiterGreetingEdit()">إلغاء التعديل • Cancel Edit</button>
-      </div>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:10px;">
-      <select id="directGreetingTableSelect"></select>
-
-      <div class="snap-studio-box">
-        <textarea id="directGreetingInput" rows="3" placeholder="اكتب نص التحية هنا • Type your greeting here...&#10;سطر جديد • New line" maxlength="240" oninput="renderGreetingLivePreview()"></textarea>
-
-        <div id="waiterGreetingStyleOptions" class="snap-style-options is-collapsed">
-          <div class="snap-bg-pills">
-            <button type="button" class="snap-pill active" id="bgPillWhite" onclick="setGreetingBgMode('white')">⬜ خلفية نص بيضاء • White BG</button>
-            <button type="button" class="snap-pill" id="bgPillClear" onclick="setGreetingBgMode('transparent')">🚫 بدون خلفية نص • No BG</button>
-            <button type="button" class="snap-pill" onclick="insertGreetingNewLine()">↵ سطر جديد • New Line</button>
-          </div>
-
-          <div class="snap-controls-grid">
-            <div class="snap-control-item">
-              <div class="snap-control-label"><span>شكل الخط • Font</span></div>
-              <select id="greetingFontStyle" style="padding:6px 8px; font-size:12px;" onchange="renderGreetingLivePreview()">
-                <option value="cairo_bold">كايرو عريض • Cairo Bold</option>
-                <option value="tajawal_clean">تجوال أنيق • Tajawal Clean</option>
-                <option value="amiri_classic">أميري كلاسيكي • Amiri Classic</option>
-                <option value="modern_wide">عصري مائل • Modern Italic</option>
-              </select>
-            </div>
-
-            <div class="snap-control-item">
-              <div class="snap-control-label"><span>لون الكتابة • Text Color</span></div>
-              <select id="greetingTextColor" style="padding:6px 8px; font-size:12px;" onchange="renderGreetingLivePreview()">
-                <option value="#09090b">أسود • Black</option>
-                <option value="#ffffff">أبيض • White</option>
-                <option value="#d4af37">ذهبي • Gold</option>
-                <option value="#16a34a">أخضر • Green</option>
-                <option value="#dc2626">أحمر • Red</option>
-                <option value="#0284c7">أزرق • Blue</option>
-                <option value="#ec4899">وردي • Pink</option>
-                <option value="#f97316">برتقالي • Orange</option>
-                <option value="#a855f7">بنفسجي • Purple</option>
-                <option value="#06b6d4">سماوي • Cyan</option>
-              </select>
-            </div>
-
-            <div class="snap-control-item">
-              <div class="snap-control-label"><span>بين الحروف • Letter Spacing</span><span id="letterSpacingVal">1px</span></div>
-              <input type="range" id="greetingLetterSpacing" min="0" max="8" step="0.5" value="1" oninput="renderGreetingLivePreview()">
-            </div>
-
-            <div class="snap-control-item">
-              <div class="snap-control-label"><span>بين الكلمات • Word Spacing</span><span id="wordSpacingVal">4px</span></div>
-              <input type="range" id="greetingWordSpacing" min="0" max="20" step="1" value="4" oninput="renderGreetingLivePreview()">
-            </div>
-
-            <div class="snap-control-item" style="grid-column:1 / -1;">
-              <div class="snap-control-label"><span>الفراغ بين الأسطر • Line Height</span><span id="lineHeightVal">1.55</span></div>
-              <input type="range" id="greetingLineHeight" min="1.15" max="2.4" step="0.05" value="1.55" oninput="renderGreetingLivePreview()">
-            </div>
-          </div>
-        </div>
-
-        <div class="snap-preview-stage" id="greetingPreviewStage">
-          <span id="greetingPreviewText" class="snap-styled-text">معاينة التحية على الشاشة • Screen Preview</span>
-        </div>
-      </div>
-
-      <button type="button" id="submitWaiterGreetingBtn" class="btn btn-primary" style="width:100%;" onclick="sendDirectGreetingToScreen()">
-        📺 إرسال التحية للشاشة الآن • Send Greeting to Screen
-      </button>
-
-      <div id="waiterSentGreetingsList" class="sent-greetings-box"></div>
-    </div>
-  </div>
-
-  <div id="alarmBanner" style="display:none; background:#b91c1c; color:#fff; padding:16px; border-radius:16px; text-align:center; margin-bottom:16px; box-shadow:0 0 24px rgba(220,38,38,0.65);">
-    <div style="font-size:20px; font-weight:900; margin-bottom:4px;">🚨 تنبيه طلب عاجل • URGENT ALERT 🚨</div>
-    <div id="alarmCountLabel" style="font-size:12px; font-weight:800; color:#fde047; margin-bottom:6px;"></div>
-    <div id="alarmDetails" style="font-size:16px; font-weight:700; margin-bottom:12px;"></div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button type="button" class="btn" style="background:#fff; color:#dc2626; font-size:15px; font-weight:900; flex:2; padding:12px;" onclick="acknowledgeAllPending()">
-        ✔ تم الاستلام / إيقاف الإنذار • Acknowledge All
-      </button>
-      <button type="button" class="btn btn-dark" style="font-size:13px; flex:1; padding:12px;" onclick="snoozeAlarmBannerLocally()">
-        ⏭️ إخفاء مؤقت • Dismiss
-      </button>
-    </div>
-  </div>
-
-  <h3 style="margin:0 0 10px; font-size:16px; color:#e4e4e7;">الطلبات والأوردرات والتنبيهات والتحيات الواردة • Incoming Orders, Requests, Alerts &amp; Greetings</h3>
-  <div id="waiterRequestsList" style="display:flex; flex-direction:column; gap:10px;"></div>
-</div>
-
-<!-- قالب الطباعة ثنائي اللغة (عربي + إنجليزي) للأوردر -->
-<div id="bilingualOrderPrintArea" aria-hidden="true"></div>
+<div id="toastBanner" class="toast-banner"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -425,94 +178,6 @@
   const fbDb = firebase.database();
   const fbRoomRef = fbDb.ref('phantom_club_state');
 
-  let bc = null;
-  try {
-    if ('BroadcastChannel' in window) {
-      bc = new BroadcastChannel(PHANTOM_ROOM);
-    }
-  } catch (e) {}
-
-  function safeStorageGet(key) {
-    try { return localStorage.getItem(key); } catch (e) { return null; }
-  }
-
-  function safeStorageSet(key, val) {
-    try { localStorage.setItem(key, val); } catch (e) {}
-  }
-
-  function safeStorageRemove(key) {
-    try { localStorage.removeItem(key); } catch (e) {}
-  }
-
-  function normalizeTableId(raw) {
-    return String(raw == null ? '' : raw).trim().toUpperCase();
-  }
-
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function compareTableIds(a, b) {
-    const ka = normalizeTableId(a);
-    const kb = normalizeTableId(b);
-    const na = Number(ka);
-    const nb = Number(kb);
-    const aIsNum = !isNaN(na) && String(na) === ka;
-    const bIsNum = !isNaN(nb) && String(nb) === kb;
-    if (aIsNum && bIsNum) return na - nb;
-    if (aIsNum && !bIsNum) return -1;
-    if (!aIsNum && bIsNum) return 1;
-    return ka.localeCompare(kb, 'en', { numeric: true });
-  }
-
-  function isFreeSectionItem(sec) {
-    if (!sec || typeof sec !== 'object' || sec.active === false) return false;
-    if (sec.isFree === true || sec.isFree === 'true' || sec.isFree === 1) return true;
-    const typeStr = String(sec.type || '').trim().toLowerCase();
-    if (typeStr === 'free' || typeStr === 'free_section') return true;
-    const idStr = String(sec.id || '').trim().toUpperCase();
-    const nameStr = String(sec.name || '').trim().toLowerCase();
-    return idStr.startsWith('FS') || idStr.startsWith('FREE') || nameStr.includes('free') || nameStr.includes('فري');
-  }
-
-  function getWaiterMode(w) {
-    if (!w) return 'regular';
-    return (w.mode === 'free' || w.type === 'free' || w.isFree === true) ? 'free' : 'regular';
-  }
-
-  function isFreeWaiterId(wId) {
-    const idStr = String(wId || '');
-    if (!idStr) return false;
-    if (idStr.toUpperCase().startsWith('FW')) return true;
-    const wObj = (window.PhantomState.waiters || {})[idStr];
-    if (getWaiterMode(wObj) === 'free') return true;
-    return Object.values(window.PhantomState.sections || {}).some(
-      s => s && s.active !== false && isFreeSectionItem(s) && String(s.waiterId || '') === idStr
-    );
-  }
-
-  function getTableSessionMode(tObj) {
-    if (!tObj) return 'paid';
-    const raw = String(tObj.sessionMode || '').trim().toLowerCase();
-    if (raw === 'free' || tObj.isFree === true || tObj.free === true || String(tObj.mode || '').toLowerCase() === 'free') return 'free';
-    if (raw === 'drinks' || raw === 'drink') return 'drinks';
-    return 'paid';
-  }
-
-  function getCurrentNightKey() {
-    const now = new Date();
-    const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-    const uae = new Date(utc + (3600000 * 4));
-    const mins = uae.getHours() * 60 + uae.getMinutes();
-    const shift = new Date(uae.getTime());
-    if (mins < 210) shift.setDate(shift.getDate() - 1);
-    return `${shift.getFullYear()}-${String(shift.getMonth() + 1).padStart(2, '0')}-${String(shift.getDate()).padStart(2, '0')}`;
-  }
-
   const BILINGUAL_WAITER_NAMES = {
     'W1': 'Amira • أميرة',
     'W2': 'Hussen • حسين',
@@ -526,22 +191,350 @@
     'W10': 'Rita • ريتا',
     'W11': 'Somar • سومر',
     'W12': 'Karim • كريم',
-    'FW1': 'Abeba • أبيبا (Free • فري)',
-    'FW2': 'Zinat • زينات (Free • فري)',
-    'FW3': 'Abel • أبل (Free • فري)',
-    'FW4': 'Mahi • ماهي (Free • فري)',
-    'FW5': 'Salam • سلام (Free • فري)'
+    'FW1': 'Abeba • أبيبا (Free)',
+    'FW2': 'Zinat • زينات (Free)',
+    'FW3': 'Abel • أبل (Free)',
+    'FW4': 'Mahi • ماهي (Free)',
+    'FW5': 'Salam • سلام (Free)'
   };
 
-  function formatWaiterLabel(wId, fallbackName = '') {
-    const key = String(wId || '');
-    if (BILINGUAL_WAITER_NAMES[key]) return BILINGUAL_WAITER_NAMES[key];
-    const wObj = (window.PhantomState.waiters || {})[key];
-    const modeTag = isFreeWaiterId(key) ? ' (Free • فري)' : '';
-    return (wObj && wObj.name) ? (wObj.name + modeTag) : (fallbackName || key || '---');
+  const DEFAULT_MENU_ITEMS = {
+    'G_VODKA_PINE': { id: 'G_VODKA_PINE', name: 'فودكا أناناس', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_VODKA_CRAN': { id: 'G_VODKA_CRAN', name: 'فودكا كرامبري', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_VODKA_APPL': { id: 'G_VODKA_APPL', name: 'فودكا تفاح', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_VODKA_RB': { id: 'G_VODKA_RB', name: 'فودكا ريد بول', category: 'كاسات • Glasses', price: 55, active: true },
+    'G_VODKA_BB': { id: 'G_VODKA_BB', name: 'فودكا بوم بوم', category: 'كاسات • Glasses', price: 55, active: true },
+    'G_VODKA': { id: 'G_VODKA', name: 'فودكا', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_VODKA_7UP': { id: 'G_VODKA_7UP', name: 'فودكا سفن أب', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_WHISKY_PINE': { id: 'G_WHISKY_PINE', name: 'ويسكي أناناس', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_WHISKY_CRAN': { id: 'G_WHISKY_CRAN', name: 'ويسكي كرامبري', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_WHISKY_APPL': { id: 'G_WHISKY_APPL', name: 'ويسكي تفاح', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_WHISKY_RB': { id: 'G_WHISKY_RB', name: 'ويسكي ريد بول', category: 'كاسات • Glasses', price: 55, active: true },
+    'G_WHISKY_BB': { id: 'G_WHISKY_BB', name: 'ويسكي بوم بوم', category: 'كاسات • Glasses', price: 55, active: true },
+    'G_WHISKY_C': { id: 'G_WHISKY_C', name: 'ويسكي سي', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_WHISKY': { id: 'G_WHISKY', name: 'ويسكي', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_WHISKY_COLA': { id: 'G_WHISKY_COLA', name: 'ويسكي كولا', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_SEX_BEACH': { id: 'G_SEX_BEACH', name: 'سكس أون ذا بيتش', category: 'كاسات • Glasses', price: 70, active: true },
+    'G_LONG_ISLAND': { id: 'G_LONG_ISLAND', name: 'لونغ آيلند', category: 'كاسات • Glasses', price: 70, active: true },
+    'G_BOULEVARD': { id: 'G_BOULEVARD', name: 'بوليفارد', category: 'كاسات • Glasses', price: 70, active: true },
+    'G_7UP': { id: 'G_7UP', name: 'سفن أب', category: 'كاسات • Glasses', price: 15, active: true },
+    'G_COLA': { id: 'G_COLA', name: 'كولا', category: 'كاسات • Glasses', price: 15, active: true },
+
+    'S_SEX_BEACH': { id: 'S_SEX_BEACH', name: 'سكس أون ذا بيتش (شوت)', category: 'شوتات • Shots', price: 0, active: true },
+    'S_BLUE_KAMI': { id: 'S_BLUE_KAMI', name: 'بلو كاميكازي', category: 'شوتات • Shots', price: 0, active: true },
+    'S_B52': { id: 'S_B52', name: 'B52', category: 'شوتات • Shots', price: 0, active: true },
+    'S_DOUDOU': { id: 'S_DOUDOU', name: 'Dou Dou', category: 'شوتات • Shots', price: 0, active: true },
+    'S_SAMBUCA': { id: 'S_SAMBUCA', name: 'سامبوكا', category: 'شوتات • Shots', price: 0, active: true },
+    'S_TEQUILA': { id: 'S_TEQUILA', name: 'تيكيلا', category: 'شوتات • Shots', price: 0, active: true },
+
+    'B_ABSOLUT': { id: 'B_ABSOLUT', name: 'أبسولوت', category: 'بوتل • Bottles', price: 800, active: true },
+    'B_GREY_GOOSE_75': { id: 'B_GREY_GOOSE_75', name: 'غري غوز (75)', category: 'بوتل • Bottles', price: 1000, active: true },
+    'B_GREY_GOOSE_LG': { id: 'B_GREY_GOOSE_LG', name: 'غري غوز (كبير)', category: 'بوتل • Bottles', price: 1200, active: true },
+    'B_BLACK_LABEL': { id: 'B_BLACK_LABEL', name: 'بلاك لايبل', category: 'بوتل • Bottles', price: 1000, active: true },
+    'B_RED_LABEL': { id: 'B_RED_LABEL', name: 'ريد لايبل', category: 'بوتل • Bottles', price: 800, active: true },
+    'B_JACK_DANIELS': { id: 'B_JACK_DANIELS', name: 'جاك دانييلز', category: 'بوتل • Bottles', price: 800, active: true }
+  };
+
+  function safeGet(k) {
+    try { return localStorage.getItem(k); } catch (e) { return null; }
+  }
+  function safeSet(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) {}
+  }
+  function normalizeTableId(raw) {
+    return String(raw == null ? '' : raw).trim().toUpperCase();
+  }
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+  function compareTableIds(a, b) {
+    const ka = normalizeTableId(a);
+    const kb = normalizeTableId(b);
+    const na = Number(ka);
+    const nb = Number(kb);
+    if (!isNaN(na) && String(na) === ka && !isNaN(nb) && String(nb) === kb) return na - nb;
+    return ka.localeCompare(kb, 'en', { numeric: true });
+  }
+  function getUAEDateObj() {
+    const now = new Date();
+    const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+    return new Date(utc + (3600000 * 4));
+  }
+  function getCurrentNightKey() {
+    const uae = getUAEDateObj();
+    const mins = uae.getHours() * 60 + uae.getMinutes();
+    const shift = new Date(uae.getTime());
+    if (mins < 210) shift.setDate(shift.getDate() - 1);
+    return `${shift.getFullYear()}-${String(shift.getMonth() + 1).padStart(2, '0')}-${String(shift.getDate()).padStart(2, '0')}`;
+  }
+  function getUAETimeString() {
+    return getUAEDateObj().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
   }
 
-  function getAllConfiguredTables() {
+  window.PhantomState = {
+    waiters: {},
+    sections: {},
+    tables: {},
+    menuItems: {},
+    posOrders: {}
+  };
+
+  try {
+    const cached = JSON.parse(safeGet(PHANTOM_ROOM) || '{}');
+    if (cached.waiters) window.PhantomState.waiters = cached.waiters;
+    if (cached.sections) window.PhantomState.sections = cached.sections;
+    if (cached.tables) window.PhantomState.tables = cached.tables;
+    if (cached.menuItems) window.PhantomState.menuItems = cached.menuItems;
+    if (cached.posOrders) window.PhantomState.posOrders = cached.posOrders;
+  } catch (e) {}
+
+  function saveState() {
+    safeSet(PHANTOM_ROOM, JSON.stringify(window.PhantomState));
+  }
+
+  function seedDefaultMenuIfEmpty(forceReset = false) {
+    const current = window.PhantomState.menuItems || {};
+    if (forceReset || Object.keys(current).length === 0) {
+      window.PhantomState.menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS));
+      fbRoomRef.child('menuItems').set(window.PhantomState.menuItems).catch(() => {});
+      saveState();
+      renderMenuUI();
+      if (forceReset) showToast('تم تحميل قائمة الأصناف من الورقة بنجاح');
+    }
+  }
+
+  fbRoomRef.on('value', (snap) => {
+    const remote = snap.val();
+    if (!remote || typeof remote !== 'object') return;
+    if (remote.waiters) window.PhantomState.waiters = remote.waiters;
+    if (remote.sections) window.PhantomState.sections = remote.sections;
+    if (remote.tables) window.PhantomState.tables = remote.tables;
+    if (remote.menuItems && Object.keys(remote.menuItems).length > 0) {
+      window.PhantomState.menuItems = remote.menuItems;
+    } else {
+      seedDefaultMenuIfEmpty(false);
+    }
+    window.PhantomState.posOrders = remote.posOrders || {};
+    saveState();
+    renderWaiterPage();
+  });
+
+  let activeTestWaiterId = safeGet('phantom_kiosk_waiter_id') || 'W1';
+  let selectedCategory = 'ALL';
+  let orderCart = {};
+
+  function showToast(msg) {
+    const el = document.getElementById('toastBanner');
+    if (!el) return;
+    el.innerText = msg;
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 2600);
+  }
+
+  function formatWaiterName(wId) {
+    if (BILINGUAL_WAITER_NAMES[wId]) return BILINGUAL_WAITER_NAMES[wId];
+    const w = (window.PhantomState.waiters || {})[wId];
+    return (w && w.name) || wId || '---';
+  }
+
+  function toggleMenuManager() {
+    const box = document.getElementById('menuManagerCard');
+    if (!box) return;
+    const isHidden = box.style.display === 'none';
+    box.style.display = isHidden ? 'block' : 'none';
+    if (isHidden) renderManageMenuList();
+  }
+
+  function addMenuItem() {
+    const nameEl = document.getElementById('newMenuItemName');
+    const catEl = document.getElementById('newMenuItemCategory');
+    const priceEl = document.getElementById('newMenuItemPrice');
+
+    const name = (nameEl.value || '').trim();
+    const category = catEl.value || 'أخرى • Other';
+    const price = Math.max(0, Number(priceEl.value) || 0);
+
+    if (!name) {
+      alert('اكتب اسم الصنف أولاً');
+      nameEl.focus();
+      return;
+    }
+
+    const id = 'M_' + Date.now() + '_' + Math.random().toString(36).slice(2, 4);
+    const itemObj = { id, name, category, price, active: true };
+
+    if (!window.PhantomState.menuItems) window.PhantomState.menuItems = {};
+    window.PhantomState.menuItems[id] = itemObj;
+    fbRoomRef.child('menuItems').child(id).set(itemObj).catch(() => {});
+    saveState();
+
+    nameEl.value = '';
+    priceEl.value = '';
+    renderMenuUI();
+    showToast(`✅ تمت إضافة "${name}" إلى المنيو`);
+  }
+
+  function deleteMenuItem(itemId) {
+    if (!window.PhantomState.menuItems || !window.PhantomState.menuItems[itemId]) return;
+    delete window.PhantomState.menuItems[itemId];
+    fbRoomRef.child('menuItems').child(itemId).remove().catch(() => {});
+    saveState();
+    renderMenuUI();
+  }
+
+  function renderManageMenuList() {
+    const box = document.getElementById('manageMenuItemsList');
+    if (!box) return;
+    const items = Object.values(window.PhantomState.menuItems || {}).filter(Boolean);
+    if (!items.length) {
+      box.innerHTML = '<div style="font-size:12px; color:#71717a; text-align:center;">لا توجد أصناف محفوظة.</div>';
+      return;
+    }
+    box.innerHTML = items.map(it => `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#0d0d11; border:1px solid #27272f; padding:7px 10px; border-radius:10px;">
+        <div>
+          <div style="font-size:13px; font-weight:700;">${escapeHtml(it.name)}</div>
+          <div style="font-size:11px; color:#a1a1aa;">${escapeHtml(it.category)}${Number(it.price) > 0 ? ` • ${it.price}` : ''}</div>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm" onclick="deleteMenuItem('${escapeHtml(it.id)}')">حذف</button>
+      </div>
+    `).join('');
+  }
+
+  function setMenuCategory(cat) {
+    selectedCategory = cat;
+    renderMenuUI();
+  }
+
+  function addCartItem(itemId, name, price = 0) {
+    const key = String(itemId);
+    if (!orderCart[key]) {
+      orderCart[key] = { id: key, name, price: Number(price) || 0, qty: 1 };
+    } else {
+      orderCart[key].qty += 1;
+    }
+    renderCartUI();
+    renderMenuGrid();
+  }
+
+  function changeCartQty(key, delta) {
+    if (!orderCart[key]) return;
+    orderCart[key].qty += delta;
+    if (orderCart[key].qty <= 0) {
+      delete orderCart[key];
+    }
+    renderCartUI();
+    renderMenuGrid();
+  }
+
+  function addManualCartItem() {
+    const inp = document.getElementById('customManualItemInput');
+    const txt = (inp.value || '').trim();
+    if (!txt) return;
+    const key = 'CUSTOM_' + txt.toLowerCase();
+    addCartItem(key, txt, 0);
+    inp.value = '';
+  }
+
+  function clearOrderDraft() {
+    orderCart = {};
+    document.getElementById('orderNotesInput').value = '';
+    document.getElementById('customManualItemInput').value = '';
+    renderCartUI();
+    renderMenuGrid();
+  }
+
+  function renderCartUI() {
+    const box = document.getElementById('selectedCartList');
+    if (!box) return;
+    const entries = Object.values(orderCart);
+    if (!entries.length) {
+      box.innerHTML = '<span style="color:#71717a;">لم يتم اختيار أي صنف بعد — اضغط على الأصناف أعلاه أو اكتب صنفاً يدوياً بالأسفل.</span>';
+      return;
+    }
+    box.innerHTML = entries.map(item => `
+      <div class="cart-row">
+        <div>
+          <strong style="color:#f4f4f5; font-size:13px;">${escapeHtml(item.name)}</strong>
+          ${item.price > 0 ? `<span style="font-size:11px; color:#d4af37;"> (${item.price * item.qty})</span>` : ''}
+        </div>
+        <div class="qty-ctrl">
+          <button type="button" class="qty-btn" onclick="changeCartQty('${escapeHtml(item.id)}', -1)">-</button>
+          <span style="font-weight:900; min-width:22px; text-align:center; color:#d4af37;">${item.qty}</span>
+          <button type="button" class="qty-btn" onclick="changeCartQty('${escapeHtml(item.id)}', 1)">+</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderMenuGrid() {
+    const grid = document.getElementById('menuItemsGrid');
+    if (!grid) return;
+    const search = (document.getElementById('menuSearchInput')?.value || '').trim().toLowerCase();
+    const items = Object.values(window.PhantomState.menuItems || {}).filter(it => {
+      if (!it || it.active === false) return false;
+      if (selectedCategory !== 'ALL' && it.category !== selectedCategory) return false;
+      if (search && !String(it.name || '').toLowerCase().includes(search)) return false;
+      return true;
+    });
+
+    if (!items.length) {
+      grid.innerHTML = '<div style="grid-column:1 / -1; text-align:center; color:#71717a; font-size:12px; padding:12px;">لا توجد أصناف مطابقة.</div>';
+      return;
+    }
+
+    grid.innerHTML = items.map(it => {
+      const inCartQty = orderCart[it.id] ? orderCart[it.id].qty : 0;
+      return `
+        <button type="button" class="menu-item-btn ${inCartQty > 0 ? 'in-cart' : ''}" onclick="addCartItem('${escapeHtml(it.id)}', '${escapeHtml(it.name)}', ${Number(it.price) || 0})">
+          ${inCartQty > 0 ? `<span class="cart-qty-pill">${inCartQty}x</span>` : ''}
+          <div style="font-size:13px; font-weight:800; line-height:1.35;">${escapeHtml(it.name)}</div>
+          <div style="font-size:11px; color:#a1a1aa;">${Number(it.price) > 0 ? `${it.price}` : escapeHtml(it.category.split('•')[0].trim())}</div>
+        </button>
+      `;
+    }).join('');
+  }
+
+  function renderMenuUI() {
+    const tabsBox = document.getElementById('menuCategoryTabs');
+    const items = Object.values(window.PhantomState.menuItems || {}).filter(it => it && it.active !== false);
+    const cats = ['ALL', ...new Set(items.map(it => it.category).filter(Boolean))];
+    if (!cats.includes(selectedCategory)) selectedCategory = 'ALL';
+
+    if (tabsBox) {
+      tabsBox.innerHTML = cats.map(c => {
+        const label = c === 'ALL' ? 'الكل • All' : c;
+        return `<button type="button" class="cat-tab ${selectedCategory === c ? 'active' : ''}" onclick="setMenuCategory('${escapeHtml(c)}')">${escapeHtml(label)}</button>`;
+      }).join('');
+    }
+    renderMenuGrid();
+    renderManageMenuList();
+    renderCartUI();
+  }
+
+  function getTablesForWaiter(wId) {
+    const set = new Set();
+    Object.values(window.PhantomState.sections || {}).forEach(sec => {
+      if (!sec || sec.active === false) return;
+      if (String(sec.waiterId || '') === String(wId)) {
+        (sec.tables || []).forEach(t => {
+          const k = normalizeTableId(t);
+          if (k) set.add(k);
+        });
+      }
+    });
+    Object.entries(window.PhantomState.tables || {}).forEach(([key, tObj]) => {
+      const k = normalizeTableId(tObj && tObj.table ? tObj.table : key);
+      if (k && String((tObj && tObj.waiterId) || '') === String(wId)) set.add(k);
+    });
+    return [...set].sort(compareTableIds);
+  }
+
+  function getAllTablesFallback() {
     const set = new Set();
     Object.values(window.PhantomState.sections || {}).forEach(sec => {
       if (!sec || sec.active === false) return;
@@ -550,1712 +543,177 @@
         if (k) set.add(k);
       });
     });
-    Object.entries(window.PhantomState.tables || {}).forEach(([key, tObj]) => {
-      const k = normalizeTableId(tObj && tObj.table ? tObj.table : key);
-      if (k) set.add(k);
+    Object.keys(window.PhantomState.tables || {}).forEach(k => {
+      const n = normalizeTableId(k);
+      if (n) set.add(n);
     });
     return [...set].sort(compareTableIds);
   }
 
-  window.PhantomState = {
-    settings: { adminPin: '0000', waiterPin: '9999', freeSectionsRotatedNight: '' },
-    waiters: {},
-    sections: {},
-    tables: {},
-    menuItems: {},
-    requests: {},
-    greetings: {},
-    screenAlerts: {},
-    screenWaiterChats: {}
-  };
-
-  try {
-    const cached = JSON.parse(safeStorageGet(PHANTOM_ROOM) || '{}');
-    if (cached.settings) Object.assign(window.PhantomState.settings, cached.settings);
-    if (cached.waiters) window.PhantomState.waiters = cached.waiters;
-    if (cached.sections) window.PhantomState.sections = cached.sections;
-    if (cached.tables) window.PhantomState.tables = cached.tables;
-    if (cached.menuItems) window.PhantomState.menuItems = cached.menuItems;
-    if (cached.requests) window.PhantomState.requests = cached.requests;
-    if (cached.greetings) window.PhantomState.greetings = cached.greetings;
-    if (cached.screenAlerts) window.PhantomState.screenAlerts = cached.screenAlerts;
-    if (cached.screenWaiterChats) window.PhantomState.screenWaiterChats = cached.screenWaiterChats;
-  } catch(e) {}
-
-  function saveLocal(broadcast = true) {
-    safeStorageSet(PHANTOM_ROOM, JSON.stringify(window.PhantomState));
-    if (broadcast && bc) {
-      try { bc.postMessage({ type: 'SYNC', state: window.PhantomState }); } catch (e) {}
-    }
+  function switchTestWaiter() {
+    const sel = document.getElementById('testWaiterSelect');
+    if (!sel || !sel.value) return;
+    activeTestWaiterId = sel.value;
+    populateTableSelect();
+    renderWaiterPage();
   }
 
-  function fbSetItem(col, key, val) { fbRoomRef.child(col).child(String(key)).set(val); }
-  function fbPatchItem(col, key, patch) { fbRoomRef.child(col).child(String(key)).update(patch); }
-
-  function autoRotateFreeSectionsIfNewNight() {
-    const nightKey = getCurrentNightKey();
-    if (!window.PhantomState.settings) window.PhantomState.settings = {};
-    if (window.PhantomState.settings.freeSectionsRotatedNight === nightKey) return;
-
-    const freeSecs = Object.values(window.PhantomState.sections || {})
-      .filter(s => s && isFreeSectionItem(s) && s.active !== false)
-      .sort((a,b) => (Number(a.num) || 0) - (Number(b.num) || 0));
-
-    if (freeSecs.length >= 2) {
-      const prevWaiters = freeSecs.map(s => s.waiterId || '');
-      freeSecs.forEach((sec, idx) => {
-        const prevIdx = (idx - 1 + freeSecs.length) % freeSecs.length;
-        const nextW = prevWaiters[prevIdx];
-        window.PhantomState.sections[sec.id].waiterId = nextW;
-        fbPatchItem('sections', sec.id, { waiterId: nextW });
-      });
-      window.PhantomState.settings.freeSectionsRotatedNight = nightKey;
-      fbRoomRef.child('settings').update({ freeSectionsRotatedNight: nightKey });
-      saveLocal(true);
-    }
-  }
-
-  if (bc) {
-    bc.onmessage = (ev) => {
-      if (ev.data && ev.data.type === 'SYNC') {
-        window.PhantomState = ev.data.state;
-        autoRotateFreeSectionsIfNewNight();
-        if (typeof window.onPhantomUpdate === 'function') window.onPhantomUpdate();
-      }
-    };
-  }
-
-  fbRoomRef.on('value', (snap) => {
-    const remote = snap.val();
-    if (!remote || typeof remote !== 'object') return;
-    if (remote.settings) Object.assign(window.PhantomState.settings, remote.settings);
-    if (remote.waiters) window.PhantomState.waiters = remote.waiters;
-    if (remote.sections) window.PhantomState.sections = remote.sections;
-    window.PhantomState.tables = remote.tables || {};
-    window.PhantomState.menuItems = remote.menuItems || {};
-    window.PhantomState.requests = remote.requests || {};
-    window.PhantomState.greetings = remote.greetings || {};
-    window.PhantomState.screenAlerts = remote.screenAlerts || {};
-    window.PhantomState.screenWaiterChats = remote.screenWaiterChats || {};
-    autoRotateFreeSectionsIfNewNight();
-    saveLocal(false);
-    if (typeof window.onPhantomUpdate === 'function') window.onPhantomUpdate();
-  });
-
-  window.PhantomAPI = {
-    getSectionForTable(tableId, preferFree = false) {
-      const target = normalizeTableId(tableId);
-      if (!target) return null;
-      const list = Object.values(window.PhantomState.sections || {}).filter(s => s && s.active !== false);
-      if (preferFree) {
-        for (const sec of list) {
-          if (!isFreeSectionItem(sec)) continue;
-          const arr = Array.isArray(sec.tables) ? sec.tables.map(normalizeTableId) : [];
-          if (arr.includes(target)) return sec;
-        }
-      }
-      for (const sec of list) {
-        if (isFreeSectionItem(sec)) continue;
-        const arr = Array.isArray(sec.tables) ? sec.tables.map(normalizeTableId) : [];
-        if (arr.includes(target)) return sec;
-      }
-      for (const sec of list) {
-        const arr = Array.isArray(sec.tables) ? sec.tables.map(normalizeTableId) : [];
-        if (arr.includes(target)) return sec;
-      }
-      return null;
-    },
-    getEffectiveWaiterId(tableId, sessionModeOverride = null) {
-      const k = normalizeTableId(tableId);
-      if (!k) return '';
-      const tObj = (window.PhantomState.tables || {})[k] || {};
-      const mode = sessionModeOverride || getTableSessionMode(tObj);
-      const waiters = window.PhantomState.waiters || {};
-      const allSecs = Object.values(window.PhantomState.sections || {}).filter(s => s && s.active !== false);
-
-      const isWaiterAvailable = (wId) => {
-        if (!wId) return false;
-        if (BILINGUAL_WAITER_NAMES[wId]) return true;
-        return Boolean(waiters[wId] && waiters[wId].active !== false);
-      };
-
-      if (mode === 'free') {
-        for (const sec of allSecs) {
-          if (!isFreeSectionItem(sec)) continue;
-          const arr = Array.isArray(sec.tables) ? sec.tables.map(normalizeTableId) : [];
-          if (arr.includes(k) && sec.waiterId && isWaiterAvailable(String(sec.waiterId))) {
-            return String(sec.waiterId);
-          }
-        }
-        if (tObj.waiterId && isFreeWaiterId(String(tObj.waiterId)) && isWaiterAvailable(String(tObj.waiterId))) {
-          return String(tObj.waiterId);
-        }
-        return '';
-      }
-
-      if (tObj.waiterId && !isFreeWaiterId(String(tObj.waiterId)) && isWaiterAvailable(String(tObj.waiterId))) {
-        return String(tObj.waiterId);
-      }
-      for (const sec of allSecs) {
-        if (isFreeSectionItem(sec)) continue;
-        const arr = Array.isArray(sec.tables) ? sec.tables.map(normalizeTableId) : [];
-        if (arr.includes(k) && sec.waiterId) return String(sec.waiterId);
-      }
-      if (tObj.waiterId && isWaiterAvailable(String(tObj.waiterId))) {
-        return String(tObj.waiterId);
-      }
-      return '';
-    },
-    getTablePrice(tableId) {
-      const k = normalizeTableId(tableId);
-      const tObj = (window.PhantomState.tables || {})[k];
-      if (!tObj || getTableSessionMode(tObj) !== 'paid') return 0;
-      return (Number(tObj.tablePrice) > 0) ? Number(tObj.tablePrice) : 0;
-    },
-    getTablesForWaiter(waiterId) {
-      const wId = String(waiterId || '');
-      const result = [];
-      const wIsFree = isFreeWaiterId(wId);
-
-      Object.values(window.PhantomState.sections || {}).forEach(sec => {
-        if (!sec || sec.active === false) return;
-        const isFreeSec = isFreeSectionItem(sec);
-        if (String(sec.waiterId || '') !== wId) return;
-
-        (sec.tables || []).forEach(t => {
-          const k = normalizeTableId(t);
-          if (!k) return;
-          const tObj = (window.PhantomState.tables || {})[k] || {};
-          const sMode = getTableSessionMode(tObj);
-
-          result.push({
-            table: k,
-            sectionId: sec.id,
-            sectionName: sec.name,
-            isFreeSection: isFreeSec,
-            sessionMode: sMode,
-            tablePrice: sMode === 'paid' ? ((Number(tObj.tablePrice) > 0) ? Number(tObj.tablePrice) : 0) : 0,
-            paymentNote: String(tObj.paymentNote || '').trim(),
-            code: tObj.status === 'active' ? tObj.code : '',
-            status: tObj.status || 'idle'
-          });
-        });
-      });
-
-      Object.entries(window.PhantomState.tables || {}).forEach(([key, tObj]) => {
-        const k = normalizeTableId(tObj && tObj.table ? tObj.table : key);
-        if (!k || String(tObj.waiterId || '') !== wId) return;
-        if (result.some(item => item.table === k)) return;
-        const sMode = getTableSessionMode(tObj);
-        const sec = this.getSectionForTable(k, wIsFree || sMode === 'free');
-        result.push({
-          table: k,
-          sectionId: sec ? sec.id : '',
-          sectionName: sec ? sec.name : 'بدون سكشن • No Section',
-          isFreeSection: sec ? isFreeSectionItem(sec) : wIsFree,
-          sessionMode: sMode,
-          tablePrice: sMode === 'paid' ? ((Number(tObj.tablePrice) > 0) ? Number(tObj.tablePrice) : 0) : 0,
-          paymentNote: String(tObj.paymentNote || '').trim(),
-          code: tObj.status === 'active' ? tObj.code : '',
-          status: tObj.status || 'idle'
-        });
-      });
-
-      return result.sort((a, b) => compareTableIds(a.table, b.table));
-    },
-    addRequest(reqObj) {
-      if (!window.PhantomState.requests) window.PhantomState.requests = {};
-      window.PhantomState.requests[reqObj.id] = reqObj;
-      fbSetItem('requests', reqObj.id, reqObj);
-      saveLocal(true);
-      if (typeof window.onPhantomUpdate === 'function') window.onPhantomUpdate();
-    },
-    updateRequest(id, patch) {
-      if (window.PhantomState.requests[id]) {
-        Object.assign(window.PhantomState.requests[id], patch);
-        fbPatchItem('requests', id, patch);
-        saveLocal(true);
-        if (typeof window.onPhantomUpdate === 'function') window.onPhantomUpdate();
-      }
-    },
-    addGreeting(gr) {
-      window.PhantomState.greetings[gr.id] = gr;
-      fbSetItem('greetings', gr.id, gr);
-      saveLocal(true);
-      if (typeof window.onPhantomUpdate === 'function') window.onPhantomUpdate();
-    },
-    sendGreetingDelayAlert(alertObj) {
-      if (!window.PhantomState.screenAlerts) window.PhantomState.screenAlerts = {};
-      window.PhantomState.screenAlerts[alertObj.id] = alertObj;
-      fbSetItem('screenAlerts', alertObj.id, alertObj);
-      saveLocal(true);
-      if (typeof window.onPhantomUpdate === 'function') window.onPhantomUpdate();
-    },
-    getUAETimeString() {
-      const now = new Date();
-      const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-      const uae = new Date(utc + (3600000 * 4));
-      return uae.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-    },
-    getUAEDateTimeString() {
-      const now = new Date();
-      const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-      const uae = new Date(utc + (3600000 * 4));
-      const dateStr = uae.toLocaleDateString('en-GB');
-      const timeStr = uae.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
-      return `${dateStr} • ${timeStr}`;
-    }
-  };
-</script>
-
-<script>
-  let assignedWaiterId = safeStorageGet('phantom_kiosk_waiter_id') || '';
-  let selectedTableForOrder = '';
-  let tableOrderDrafts = {}; // { [tableKey]: { items: { [itemId]: qty }, note: '' } }
-  let audioCtx = null;
-  let alarmPlayer = null;
-  let alarmWavUrl = '';
-  let isAudioPlaying = false;
-  let safariAudioUnlocked = false;
-  let alarmInterval = null;
-  let wakeLockSentinel = null;
-  let notifiedRequestIds = new Set();
-  let lastKnownTableSignatures = {};
-  let syntheticActivationAlerts = {};
-  let snoozedAlertIds = new Set();
-  let lastRenderedRequestsSignature = '';
-  let tablesBaselineInitialized = false;
-  let currentGreetingBgMode = 'white';
-  let editingWaiterGreetingId = null;
-  let isWaiterGreetingStyleExpanded = false;
-
-  const FONT_PRESETS = {
-    cairo_bold: { fontFamily: "'Cairo', sans-serif", fontWeight: '900', fontStyle: 'normal' },
-    tajawal_clean: { fontFamily: "'Tajawal', sans-serif", fontWeight: '700', fontStyle: 'normal' },
-    amiri_classic: { fontFamily: "'Amiri', serif", fontWeight: '700', fontStyle: 'normal' },
-    modern_wide: { fontFamily: "'Cairo', sans-serif", fontWeight: '800', fontStyle: 'italic' }
-  };
-
-  function ensureTableOrderDraft(tableKey) {
-    const k = normalizeTableId(tableKey);
-    if (!tableOrderDrafts[k]) {
-      tableOrderDrafts[k] = { items: {}, note: '' };
-    }
-    return tableOrderDrafts[k];
-  }
-
-  function selectTableForOrders(tableKey) {
-    const k = normalizeTableId(tableKey);
-    if (!k) return;
-    selectedTableForOrder = (selectedTableForOrder === k) ? '' : k;
-    renderSelectedTableOrderDrawer();
-    renderWaiterTablesGrid();
-  }
-
-  function adjustDraftItemQty(tableKey, itemId, delta) {
-    const k = normalizeTableId(tableKey);
-    const draft = ensureTableOrderDraft(k);
-    const nextQty = (Number(draft.items[itemId]) || 0) + delta;
-    if (nextQty <= 0) {
-      delete draft.items[itemId];
-    } else {
-      draft.items[itemId] = nextQty;
-    }
-    renderSelectedTableOrderDrawer();
-    renderWaiterTablesGrid();
-  }
-
-  function updateDraftOrderNote(tableKey, val) {
-    const k = normalizeTableId(tableKey);
-    const draft = ensureTableOrderDraft(k);
-    draft.note = String(val || '');
-  }
-
-  function clearDraftOrder(tableKey) {
-    const k = normalizeTableId(tableKey);
-    tableOrderDrafts[k] = { items: {}, note: '' };
-    renderSelectedTableOrderDrawer();
-    renderWaiterTablesGrid();
-  }
-
-  function submitDraftOrderForTable(tableKey) {
-    const k = normalizeTableId(tableKey);
-    if (!k) return;
-    const draft = ensureTableOrderDraft(k);
-    const menuMap = window.PhantomState.menuItems || {};
-    const lines = [];
-    let totalAmount = 0;
-
-    Object.entries(draft.items || {}).forEach(([itemId, qty]) => {
-      const q = Number(qty) || 0;
-      const item = menuMap[itemId];
-      if (q > 0 && item) {
-        const price = Number(item.price) || 0;
-        const sub = price * q;
-        totalAmount += sub;
-        lines.push(`${item.name} × ${q}${price > 0 ? ` (${sub} AED)` : ''}`);
-      }
-    });
-
-    const cleanNote = String(draft.note || '').trim();
-    if (!lines.length && !cleanNote) {
-      alert('اختر صنفاً واحداً على الأقل أو اكتب ملاحظة الأوردر • Please select an item or enter an order note');
-      return;
-    }
-
-    const summaryParts = [];
-    if (lines.length) summaryParts.push(lines.join(' • '));
-    if (totalAmount > 0) summaryParts.push(`الإجمالي • Total: ${totalAmount} AED`);
-    if (cleanNote) summaryParts.push(`ملاحظة • Note: ${cleanNote}`);
-
-    const tObj = (window.PhantomState.tables || {})[k] || {};
-    const mode = getTableSessionMode(tObj);
-    const effW = window.PhantomAPI.getEffectiveWaiterId(k, mode) || String(assignedWaiterId || '');
-    const reqId = 'ORD_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
-
-    window.PhantomAPI.addRequest({
-      id: reqId,
-      table: k,
-      type: 'order',
-      text: summaryParts.join(' | '),
-      orderItems: { ...draft.items },
-      orderTotal: totalAmount,
-      paymentNote: cleanNote,
-      waiterId: effW,
-      sessionMode: mode,
-      source: 'waiter_table_drawer',
-      status: 'pending',
-      createdAt: Date.now(),
-      timeStr: window.PhantomAPI.getUAETimeString()
-    });
-
-    tableOrderDrafts[k] = { items: {}, note: '' };
-    renderSelectedTableOrderDrawer();
-    renderWaiterTablesGrid();
-  }
-
-  function renderSelectedTableOrderDrawer() {
-    const drawer = document.getElementById('selectedTableOrderDrawer');
-    if (!drawer) return;
-
-    if (!selectedTableForOrder) {
-      drawer.innerHTML = '';
-      return;
-    }
-
-    const k = normalizeTableId(selectedTableForOrder);
-    const draft = ensureTableOrderDraft(k);
-    const menuItems = Object.values(window.PhantomState.menuItems || {})
-      .filter(Boolean)
-      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-
-    let totalPrice = 0;
-    let totalCount = 0;
-    Object.entries(draft.items || {}).forEach(([itemId, qty]) => {
-      const q = Number(qty) || 0;
-      const it = (window.PhantomState.menuItems || {})[itemId];
-      if (q > 0 && it) {
-        totalCount += q;
-        totalPrice += (Number(it.price) || 0) * q;
-      }
-    });
-
-    const itemsHtml = menuItems.length > 0
-      ? `<div class="menu-items-grid">` + menuItems.map(it => {
-          const qty = Number(draft.items[it.id]) || 0;
-          const priceTxt = Number(it.price) > 0 ? `${Number(it.price)} AED` : '';
-          return `
-            <button type="button" class="menu-item-btn ${qty > 0 ? 'has-qty' : ''}" onclick="adjustDraftItemQty('${escapeHtml(k)}', '${escapeHtml(it.id)}', 1)">
-              <div style="font-weight:800; font-size:13px; color:#f4f4f5;">${escapeHtml(it.name)}</div>
-              <div style="display:flex; justify-content:space-between; width:100%; align-items:center; font-size:11px;">
-                <span style="color:#d4af37; font-weight:700;">${priceTxt}</span>
-                ${qty > 0 ? `<span class="badge" style="background:#16a34a; color:#fff; padding:2px 7px;">×${qty}</span>` : `<span style="color:#a1a1aa;">+ إضافة • Add</span>`}
-              </div>
-            </button>
-          `;
-        }).join('') + `</div>`
-      : `<div style="font-size:12px; color:#a1a1aa; background:#141418; border:1px dashed #2e2e38; border-radius:10px; padding:10px; text-align:center;">
-           لا توجد أصناف مضافة في الأدمن بعد — يمكنك كتابة الأوردر مباشرة في الملاحظة أدناه<br>
-           <span dir="ltr">No menu items yet — enter order details in the note below</span>
-         </div>`;
-
-    const selectedLinesHtml = Object.entries(draft.items || {})
-      .filter(([, q]) => Number(q) > 0)
-      .map(([itemId, qty]) => {
-        const it = (window.PhantomState.menuItems || {})[itemId];
-        if (!it) return '';
-        const q = Number(qty);
-        const sub = (Number(it.price) || 0) * q;
-        return `
-          <div class="cart-line-row">
-            <div>
-              <strong>${escapeHtml(it.name)}</strong>
-              ${sub > 0 ? `<span style="color:#d4af37; font-size:12px; margin-right:6px;">(${sub} AED)</span>` : ''}
-            </div>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <button type="button" class="btn btn-dark btn-sm" onclick="adjustDraftItemQty('${escapeHtml(k)}', '${escapeHtml(itemId)}', -1)">−</button>
-              <strong style="min-width:20px; text-align:center;">${q}</strong>
-              <button type="button" class="btn btn-dark btn-sm" onclick="adjustDraftItemQty('${escapeHtml(k)}', '${escapeHtml(itemId)}', 1)">+</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-    drawer.innerHTML = `
-      <div class="table-order-drawer">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <div>
-            <div style="font-size:15px; font-weight:900; color:#d4af37;">
-              🍾 أوردرات طاولة #${escapeHtml(k)} • Table #${escapeHtml(k)} Orders
-            </div>
-            <div style="font-size:11px; color:#a1a1aa;">
-              اختر الأصناف أو اكتب تفاصيل الأوردر • Pick items or type order details
-            </div>
-          </div>
-          <button type="button" class="btn btn-dark btn-sm" onclick="selectTableForOrders('${escapeHtml(k)}')">✕ إغلاق • Close</button>
-        </div>
-
-        ${itemsHtml}
-
-        ${selectedLinesHtml ? `<div style="display:flex; flex-direction:column; gap:6px;">${selectedLinesHtml}</div>` : ''}
-
-        <input type="text" value="${escapeHtml(draft.note || '')}" placeholder="ملاحظة أو تفاصيل الأوردر • Order note / custom items..." oninput="updateDraftOrderNote('${escapeHtml(k)}', this.value)">
-
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <div style="font-size:12px; font-weight:800; color:#fde047;">
-            الأصناف • Items: ${totalCount}${totalPrice > 0 ? ` • المجموع • Total: ${totalPrice} AED` : ''}
-          </div>
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="btn btn-dark btn-sm" onclick="clearDraftOrder('${escapeHtml(k)}')">مسح • Clear</button>
-            <button type="button" class="btn btn-success btn-sm" onclick="submitDraftOrderForTable('${escapeHtml(k)}')">🚀 إرسال الأوردر • Send Order</button>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
-  function renderWaiterTablesGrid() {
-    const myTablesEl = document.getElementById('myTablesList');
-    if (!myTablesEl) return;
-    myTablesEl.innerHTML = '';
-    const myTables = window.PhantomAPI.getTablesForWaiter(assignedWaiterId);
-
-    if (myTables.length === 0) {
-      myTablesEl.innerHTML = '<div style="font-size:12px; color:#71717a; text-align:center; padding:8px; grid-column:1 / -1;">لا توجد طاولات مسندة حالياً • No Tables Assigned</div>';
-      return;
-    }
-
-    if (selectedTableForOrder && !myTables.some(t => normalizeTableId(t.table) === normalizeTableId(selectedTableForOrder))) {
-      selectedTableForOrder = '';
-    }
-
-    myTables.forEach(item => {
-      const isSelected = normalizeTableId(selectedTableForOrder) === normalizeTableId(item.table);
-      const draft = tableOrderDrafts[normalizeTableId(item.table)];
-      const draftCount = draft
-        ? Object.values(draft.items || {}).reduce((acc, v) => acc + (Number(v) || 0), 0)
-        : 0;
-
-      const badge = item.status === 'active'
-        ? '<span class="badge" style="background:#16a34a; color:#fff; padding:2px 8px; font-size:11px;">مفعّلة • Active</span>'
-        : '<span class="badge" style="background:#27272f; color:#a1a1aa; padding:2px 8px; font-size:11px;">فارغة • Idle</span>';
-
-      let modeBadge = '<span class="badge" style="background:#27272f; color:#e4e4e7; padding:2px 8px; font-size:11px;">مدفوع • PAID</span>';
-      if (item.sessionMode === 'free') {
-        modeBadge = '<span class="badge" style="background:#0c4a6e; color:#7dd3fc; padding:2px 8px; font-size:11px;">مجاني • FREE</span>';
-      } else if (item.sessionMode === 'drinks') {
-        modeBadge = '<span class="badge" style="background:#3b0764; color:#e9d5ff; border:1px solid #c084fc; padding:2px 8px; font-size:11px;">على المشاريب • By Order</span>';
-      }
-
-      const priceBadge = (item.sessionMode === 'paid' && item.tablePrice > 0)
-        ? `<span class="badge" style="background:#241f10; color:#d4af37; border:1px solid #d4af37; padding:2px 8px; font-size:11px;">${item.tablePrice} AED</span>`
-        : '';
-
-      const draftBadge = draftCount > 0
-        ? `<span class="badge" style="background:#d97706; color:#fff; padding:2px 8px; font-size:11px;">🛒 ${draftCount}</span>`
-        : '';
-
-      const noteClass = item.sessionMode === 'drinks'
-        ? 'drinks-note-box'
-        : (item.sessionMode === 'free' ? 'free-note-box' : 'note-box');
-      const noteHtml = item.paymentNote
-        ? `<div class="${noteClass}" style="font-size:11px; padding:5px 8px;">📝 ${escapeHtml(item.paymentNote)}</div>`
-        : '';
-
-      const tile = document.createElement('button');
-      tile.type = 'button';
-      tile.className = `waiter-table-tile ${isSelected ? 'selected' : ''}`;
-      tile.onclick = () => selectTableForOrders(item.table);
-      tile.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:4px;">
-          <strong class="gold" style="font-size:15px;">طاولة #${escapeHtml(item.table)}</strong>
-          ${draftBadge}
-        </div>
-        <div style="font-size:11px; color:#cbd5e1; font-weight:700;">Table #${escapeHtml(item.table)} • ${escapeHtml(item.sectionName)}</div>
-        <div style="display:flex; gap:4px; flex-wrap:wrap;">${modeBadge} ${badge} ${priceBadge}</div>
-        ${noteHtml}
-        <div style="font-size:11px; color:${isSelected ? '#fde047' : '#38bdf8'}; font-weight:700; margin-top:2px;">
-          ${isSelected ? '▼ الأوردرات مفتوحة • Orders Open' : '🍾 أوردرات الطاولة • Table Orders'}
-        </div>
-      `;
-      myTablesEl.appendChild(tile);
-    });
-  }
-
-  function applyWaiterGreetingStyleToggleUI() {
-    const optsBox = document.getElementById('waiterGreetingStyleOptions');
-    const btn = document.getElementById('toggleWaiterGreetingSizeBtn');
-    if (optsBox) {
-      optsBox.classList.toggle('is-expanded', isWaiterGreetingStyleExpanded);
-      optsBox.classList.toggle('is-collapsed', !isWaiterGreetingStyleExpanded);
-    }
-    if (btn) {
-      btn.innerText = isWaiterGreetingStyleExpanded ? '🔎 تصغير الخيارات • Collapse' : '🔍 تكبير الخيارات • Expand';
-    }
-  }
-
-  function toggleWaiterGreetingSize() {
-    isWaiterGreetingStyleExpanded = !isWaiterGreetingStyleExpanded;
-    applyWaiterGreetingStyleToggleUI();
-  }
-
-  function getScreenMessagesForGreeting(greeting) {
-    if (!greeting) return [];
-    const chatsMap = window.PhantomState.screenWaiterChats || {};
-    const grId = String(greeting.id || '');
-    const grTable = normalizeTableId(greeting.table);
-    const matchedMsgs = [];
-    const seenMsgIds = new Set();
-
-    Object.values(chatsMap).forEach(th => {
-      if (!th || !th.messages) return;
-      const wId = String(th.waiterId || '');
-      if (wId && String(assignedWaiterId) && wId !== String(assignedWaiterId)) return;
-
-      const byGreetingId = grId && (String(th.greetingId || '') === grId || String(th.key || '') === grId);
-      const byTableFallback = !th.greetingId && grTable && normalizeTableId(th.table) === grTable;
-
-      if (byGreetingId || byTableFallback) {
-        Object.values(th.messages).forEach(m => {
-          if (!m || m.sender !== 'screen') return;
-          if (m.greetingId && grId && String(m.greetingId) !== grId) return;
-          if (m.id && seenMsgIds.has(m.id)) return;
-          if (m.id) seenMsgIds.add(m.id);
-          matchedMsgs.push({ ...m, _threadKey: th.key });
-        });
-      }
-    });
-
-    return matchedMsgs.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-  }
-
-  function markScreenMessagesReadForGreeting(greeting) {
-    const msgs = getScreenMessagesForGreeting(greeting);
-    let changed = false;
-    msgs.forEach(m => {
-      if (m && m.readByWaiter !== true && m._threadKey && m.id) {
-        m.readByWaiter = true;
-        fbPatchItem(`screenWaiterChats/${m._threadKey}/messages`, m.id, { readByWaiter: true });
-        changed = true;
-      }
-    });
-    if (changed) saveLocal(true);
-  }
-
-  function sanitizeBgMode(rawMode) {
-    return rawMode === 'transparent' ? 'transparent' : 'white';
-  }
-
-  function setGreetingBgMode(mode) {
-    currentGreetingBgMode = sanitizeBgMode(mode);
-    const colorSel = document.getElementById('greetingTextColor');
-    if (currentGreetingBgMode === 'white' && colorSel && colorSel.value === '#ffffff') {
-      colorSel.value = '#09090b';
-    } else if (currentGreetingBgMode === 'transparent' && colorSel && colorSel.value === '#09090b') {
-      colorSel.value = '#ffffff';
-    }
-    document.getElementById('bgPillWhite')?.classList.toggle('active', currentGreetingBgMode === 'white');
-    document.getElementById('bgPillClear')?.classList.toggle('active', currentGreetingBgMode === 'transparent');
-    renderGreetingLivePreview();
-  }
-
-  function insertGreetingNewLine() {
-    const inputEl = document.getElementById('directGreetingInput');
-    if (!inputEl) return;
-    const start = inputEl.selectionStart ?? inputEl.value.length;
-    const end = inputEl.selectionEnd ?? inputEl.value.length;
-    inputEl.value = inputEl.value.slice(0, start) + '\n' + inputEl.value.slice(end);
-    inputEl.focus();
-    const nextPos = start + 1;
-    inputEl.setSelectionRange(nextPos, nextPos);
-    renderGreetingLivePreview();
-  }
-
-  function getGreetingStyleConfig() {
-    const fontKey = document.getElementById('greetingFontStyle')?.value || 'cairo_bold';
-    const fontCfg = FONT_PRESETS[fontKey] || FONT_PRESETS.cairo_bold;
-    const textColor = document.getElementById('greetingTextColor')?.value || '#09090b';
-    const letterSpacing = Number(document.getElementById('greetingLetterSpacing')?.value ?? 1);
-    const wordSpacing = Number(document.getElementById('greetingWordSpacing')?.value ?? 4);
-    const lineHeight = Number(document.getElementById('greetingLineHeight')?.value ?? 1.55);
-    const mode = sanitizeBgMode(currentGreetingBgMode);
-    const bgColor = mode === 'transparent' ? 'transparent' : '#ffffff';
-
-    return {
-      textBg: mode,
-      bgColor,
-      textColor,
-      fontStyle: fontKey,
-      fontFamily: fontCfg.fontFamily,
-      fontWeight: fontCfg.fontWeight,
-      fontItalic: fontCfg.fontStyle,
-      letterSpacing,
-      wordSpacing,
-      lineHeight
-    };
-  }
-
-  function applyGreetingStyleToControls(styleObj) {
-    if (!styleObj || typeof styleObj !== 'object') return;
-    setGreetingBgMode(sanitizeBgMode(styleObj.textBg));
-    const fontEl = document.getElementById('greetingFontStyle');
-    const colorEl = document.getElementById('greetingTextColor');
-    const lsEl = document.getElementById('greetingLetterSpacing');
-    const wsEl = document.getElementById('greetingWordSpacing');
-    const lhEl = document.getElementById('greetingLineHeight');
-    if (fontEl && styleObj.fontStyle) fontEl.value = styleObj.fontStyle;
-    if (colorEl && styleObj.textColor) colorEl.value = styleObj.textColor;
-    if (lsEl && styleObj.letterSpacing != null) lsEl.value = styleObj.letterSpacing;
-    if (wsEl && styleObj.wordSpacing != null) wsEl.value = styleObj.wordSpacing;
-    if (lhEl && styleObj.lineHeight != null) lhEl.value = styleObj.lineHeight;
-  }
-
-  function syncWaiterGreetingEditUI() {
-    const btn = document.getElementById('submitWaiterGreetingBtn');
-    const cancelBtn = document.getElementById('cancelWaiterGreetingEditBtn');
-    if (editingWaiterGreetingId) {
-      if (btn) btn.innerText = '💾 حفظ التعديل وإرسال تنبيه للشاشة • Save & Alert Screen';
-      if (cancelBtn) cancelBtn.style.display = 'inline-flex';
-    } else {
-      if (btn) btn.innerText = '📺 إرسال التحية للشاشة الآن • Send Greeting to Screen';
-      if (cancelBtn) cancelBtn.style.display = 'none';
-    }
-  }
-
-  function startEditWaiterGreeting(grId) {
-    const gr = (window.PhantomState.greetings || {})[grId];
-    if (!gr) return;
-    editingWaiterGreetingId = grId;
-    const tableSel = document.getElementById('directGreetingTableSelect');
-    const inputEl = document.getElementById('directGreetingInput');
-    const targetTbl = normalizeTableId(gr.table);
-    if (tableSel && targetTbl) {
-      if (!tableSel.querySelector(`option[value="${targetTbl}"]`)) {
-        tableSel.innerHTML += `<option value="${targetTbl}">طاولة #${targetTbl} • Table #${targetTbl}</option>`;
-      }
-      tableSel.value = targetTbl;
-    }
-    if (inputEl) {
-      inputEl.value = gr.text || '';
-      inputEl.focus();
-    }
-    applyGreetingStyleToControls(gr.style);
-    syncWaiterGreetingEditUI();
-    renderGreetingLivePreview();
-    renderWaiterSentGreetings();
-  }
-
-  function cancelWaiterGreetingEdit() {
-    editingWaiterGreetingId = null;
-    const inputEl = document.getElementById('directGreetingInput');
-    if (inputEl) inputEl.value = '';
-    syncWaiterGreetingEditUI();
-    renderGreetingLivePreview();
-    renderWaiterSentGreetings();
-  }
-
-  function notifyScreenOfEditedGreeting(updatedGr) {
-    const alertId = 'GR_WTR_UPD_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
-    const alertObj = {
-      id: alertId,
-      table: updatedGr.table || 'SCREEN',
-      targetGreetingId: updatedGr.id,
-      text: `✏️ تم تعديل التحية • Greeting Updated (${updatedGr.table || 'SCREEN'}): ${updatedGr.text}`,
-      alertBanner: `✏️ تنبيه: تم تعديل التحية • Greeting Updated (${updatedGr.table || 'SCREEN'})`,
-      style: updatedGr.style || getGreetingStyleConfig(),
-      waiterId: String(assignedWaiterId),
-      type: 'greeting_updated',
-      isUpdateNotice: true,
-      status: 'approved',
-      createdAt: Date.now(),
-      timeStr: window.PhantomAPI.getUAETimeString()
-    };
-    if (!window.PhantomState.greetings) window.PhantomState.greetings = {};
-    window.PhantomState.greetings[alertId] = alertObj;
-    fbSetItem('greetings', alertId, alertObj);
-  }
-
-  function sendSentGreetingDelayAlert(grId) {
-    const gr = (window.PhantomState.greetings || {})[grId];
-    if (!gr) return;
-    const cleanTbl = normalizeTableId(gr.table) || 'SCREEN';
-    const wLabel = formatWaiterLabel(assignedWaiterId);
-    const alertId = 'ALERT_DELAY_' + Date.now();
-    window.PhantomAPI.sendGreetingDelayAlert({
-      id: alertId,
-      greetingId: gr.id,
-      table: cleanTbl,
-      greetingText: gr.text,
-      waiterId: assignedWaiterId,
-      waiterName: wLabel,
-      message: `تنبيه: التحية تأخرت لطاولة #${cleanTbl} (${gr.text}) • Greeting Delayed for Table #${cleanTbl} (${wLabel})`,
-      status: 'active',
-      createdAt: Date.now(),
-      timeStr: window.PhantomAPI.getUAETimeString()
-    });
-    fbPatchItem('greetings', grId, { delayAlertSentAt: Date.now() });
-    alert('تم إرسال تنبيه للشاشة بأن التحية تأخرت • Delay Alert Sent to Screen!');
-  }
-
-  function renderWaiterSentGreetings() {
-    const box = document.getElementById('waiterSentGreetingsList');
-    if (!box) return;
-    const list = Object.values(window.PhantomState.greetings || {})
-      .filter(g => g && !g.isUpdateNotice && String(g.waiterId || '') === String(assignedWaiterId) && g.id !== editingWaiterGreetingId)
-      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
-      .slice(0, 6);
-
+  function populateTableSelect() {
+    const sel = document.getElementById('orderTableSelect');
+    if (!sel) return;
+    const prev = normalizeTableId(sel.value);
+    const wTables = getTablesForWaiter(activeTestWaiterId);
+    const list = wTables.length ? wTables : getAllTablesFallback();
+    sel.innerHTML = '';
     if (!list.length) {
-      box.innerHTML = '';
+      sel.innerHTML = '<option value="">-- اكتب الطاولة يدوياً --</option>';
       return;
     }
-
-    box.innerHTML = `<div style="font-size:12px; color:#a1a1aa; font-weight:700;">تحياتك المرسلة مؤخراً • Recent Sent Greetings</div>` +
-      list.map(g => {
-        const screenMsgs = getScreenMessagesForGreeting(g);
-        const hasUnreadScreen = screenMsgs.some(m => m && m.readByWaiter !== true);
-        if (screenMsgs.length > 0) {
-          markScreenMessagesReadForGreeting(g);
-        }
-
-        const screenReplyHtml = screenMsgs.length > 0
-          ? screenMsgs.map(m => `
-              <div class="screen-reply-under-greeting">
-                <div>📺 <strong>من الشاشة • From Screen:</strong> ${escapeHtml(m.text || '')}</div>
-                <div class="screen-reply-time">${escapeHtml(m.timeStr || '')}</div>
-              </div>
-            `).join('')
-          : '';
-
-        return `
-          <div class="sent-greeting-card ${screenMsgs.length > 0 ? 'has-screen-reply' : ''}">
-            <div class="sent-greeting-top">
-              <div>
-                <div class="sent-greeting-meta">
-                  <strong style="color:#d4af37;">طاولة #${escapeHtml(g.table || '---')} • Table #${escapeHtml(g.table || '---')}</strong> • ${escapeHtml(g.timeStr || '')}
-                  ${g.edited ? `<span style="color:#fbbf24;"> • ✏️ معدّلة • Edited (${escapeHtml(g.editedAtStr || '')})</span>` : ''}
-                  ${hasUnreadScreen ? `<span class="badge" style="background:#9333ea; color:#fff; margin-right:4px;">تنبيه جديد من الشاشة • New Screen Alert</span>` : ''}
-                </div>
-                <div class="sent-greeting-text">${escapeHtml(g.text || '')}</div>
-              </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-warning btn-sm" onclick="sendSentGreetingDelayAlert('${escapeHtml(g.id)}')">⚠️ تأخرت • Delayed</button>
-                <button type="button" class="btn btn-update btn-sm" onclick="startEditWaiterGreeting('${escapeHtml(g.id)}')">✏️ تعديل • Edit</button>
-              </div>
-            </div>
-            ${screenReplyHtml}
-          </div>
-        `;
-      }).join('');
-  }
-
-  function applyGreetingStyleToElement(el, styleCfg) {
-    if (!el || !styleCfg) return;
-    const preset = FONT_PRESETS[styleCfg.fontStyle] || FONT_PRESETS.cairo_bold;
-    const mode = sanitizeBgMode(styleCfg.textBg);
-    el.style.fontFamily = styleCfg.fontFamily || preset.fontFamily;
-    el.style.fontWeight = styleCfg.fontWeight || preset.fontWeight;
-    el.style.fontStyle = styleCfg.fontItalic || preset.fontStyle;
-    el.style.color = styleCfg.textColor || (mode === 'transparent' ? '#ffffff' : '#09090b');
-    el.style.letterSpacing = `${Number(styleCfg.letterSpacing ?? 0)}px`;
-    el.style.wordSpacing = `${Number(styleCfg.wordSpacing ?? 0)}px`;
-    el.style.lineHeight = String(Number(styleCfg.lineHeight ?? 1.5));
-
-    if (mode === 'transparent') {
-      el.style.backgroundColor = 'transparent';
-      el.style.boxShadow = 'none';
-    } else {
-      el.style.backgroundColor = '#ffffff';
-      el.style.boxShadow = '0 4px 14px rgba(0, 0, 0, 0.25)';
-    }
-  }
-
-  function renderGreetingLivePreview() {
-    const rawText = (document.getElementById('directGreetingInput')?.value || '').trim();
-    const previewEl = document.getElementById('greetingPreviewText');
-    const lsLabel = document.getElementById('letterSpacingVal');
-    const wsLabel = document.getElementById('wordSpacingVal');
-    const lhLabel = document.getElementById('lineHeightVal');
-    const cfg = getGreetingStyleConfig();
-
-    if (lsLabel) lsLabel.innerText = `${cfg.letterSpacing}px`;
-    if (wsLabel) wsLabel.innerText = `${cfg.wordSpacing}px`;
-    if (lhLabel) lhLabel.innerText = `${cfg.lineHeight}`;
-
-    if (previewEl) {
-      previewEl.textContent = rawText || 'معاينة التحية على الشاشة • Screen Preview';
-      applyGreetingStyleToElement(previewEl, cfg);
-    }
-  }
-
-  const ACTIVATION_TYPES = new Set([
-    'table_activated',
-    'table_updated',
-    'table_activate',
-    'activate',
-    'door_activate',
-    'door_activated',
-    'table_open',
-    'table_opened',
-    'unlock_table',
-    'free_activate',
-    'free_table_activated'
-  ]);
-
-  function normalizeEventKind(r) {
-    const rawType = String((r && r.type) || '').trim().toLowerCase();
-    const rawText = String((r && r.text) || '').trim().toLowerCase();
-    if (
-      ACTIVATION_TYPES.has(rawType) ||
-      rawText.includes('تفعيل الطاولة') ||
-      rawText.includes('تم تفعيل طاولة') ||
-      rawText.includes('تم تحديث طاولة') ||
-      rawText.includes('table activated') ||
-      rawText.includes('فري') ||
-      rawText.includes('free')
-    ) {
-      return 'table_activated';
-    }
-    if (rawType === 'call' || rawType.includes('call')) return 'call';
-    if (rawType === 'greeting' || rawType.includes('greeting')) return 'greeting';
-    return 'order';
-  }
-
-  function isAlertTriggeringRequest(r) {
-    if (!r) return false;
-    const st = String(r.status || 'pending').toLowerCase();
-    if (st === 'done' || st === 'acknowledged' || st === 'resolved' || st === 'expired' || st === 'cancelled') {
-      return false;
-    }
-    const kind = normalizeEventKind(r);
-    return kind === 'table_activated' || kind === 'call' || kind === 'order' || kind === 'greeting';
-  }
-
-  function formatRequestLine(r) {
-    const kind = normalizeEventKind(r);
-    if (kind === 'call') return '🔔 استدعاء ويتر عاجل • Urgent Waiter Call';
-    if (kind === 'greeting') return `✨ تحية • Greeting: ${r.text || ''}`;
-    if (kind === 'table_activated') {
-      if (r && r.text) return r.text;
-      return '🟢 تم تفعيل الطاولة من كود الباب • Table Activated from Door Code';
-    }
-    return `🍾 أوردر • Order: ${r.text || ''}`;
-  }
-
-  function getBilingualModeLabel(mode, priceVal) {
-    if (mode === 'free') return 'مجاني • FREE';
-    if (mode === 'drinks') return 'على المشاريب • BY ORDER';
-    return priceVal > 0 ? `مدفوع (${priceVal} AED) • PAID (${priceVal} AED)` : 'مدفوع • PAID';
-  }
-
-  function getBilingualStatusLabel(isPending) {
-    return isPending ? 'قيد الانتظار • PENDING' : 'مستلم • DONE';
-  }
-
-  function printBilingualOrder(reqId) {
-    const combinedEntries = [
-      ...Object.values(window.PhantomState.requests || {}),
-      ...Object.values(syntheticActivationAlerts || {})
-    ];
-    const r = combinedEntries.find(item => item && String(item.id) === String(reqId));
-    if (!r) return;
-
-    const cleanTbl = normalizeTableId(r.table);
-    const tObj = (window.PhantomState.tables || {})[cleanTbl] || {};
-    const rMode = r.sessionMode || getTableSessionMode(tObj);
-    const effW = window.PhantomAPI.getEffectiveWaiterId(cleanTbl, rMode) || String(r.waiterId || assignedWaiterId || '');
-    const waiterLabel = formatWaiterLabel(effW);
-    const secObj = window.PhantomAPI.getSectionForTable(cleanTbl, rMode === 'free');
-    const sectionLabel = secObj && secObj.name ? secObj.name : 'بدون سكشن • No Section';
-    const priceVal = window.PhantomAPI.getTablePrice(cleanTbl);
-    const modeLabel = getBilingualModeLabel(rMode, priceVal);
-    const statusLabel = getBilingualStatusLabel(isAlertTriggeringRequest(r));
-    const kind = normalizeEventKind(r);
-    const kindLabel = kind === 'call'
-      ? 'استدعاء ويتر • Waiter Call'
-      : (kind === 'greeting'
-          ? 'تحية • Greeting'
-          : (kind === 'table_activated' ? 'تفعيل طاولة • Table Activation' : 'أوردر / طلب • Order / Request'));
-    const bodyText = String(r.text || formatRequestLine(r)).trim();
-    const noteText = String(r.paymentNote || tObj.paymentNote || '').trim();
-    const printedAt = window.PhantomAPI.getUAEDateTimeString();
-
-    const printArea = document.getElementById('bilingualOrderPrintArea');
-    if (!printArea) return;
-
-    printArea.innerHTML = `
-      <div class="print-receipt-box">
-        <div class="print-header">
-          <div style="font-size:17px; font-weight:900;">PHANTOM CLUB • فانتوم كلوب</div>
-          <div style="font-size:12px; font-weight:700;">تذكرة أوردر وطلب • Order &amp; Request Slip</div>
-        </div>
-        <div class="print-row">
-          <span>الطاولة • Table</span>
-          <strong>#${escapeHtml(cleanTbl)}</strong>
-        </div>
-        <div class="print-row">
-          <span>الويتر • Waiter</span>
-          <strong>${escapeHtml(waiterLabel)}</strong>
-        </div>
-        <div class="print-row">
-          <span>السكشن • Section</span>
-          <strong>${escapeHtml(sectionLabel)}</strong>
-        </div>
-        <div class="print-row">
-          <span>النوع • Type</span>
-          <strong>${escapeHtml(kindLabel)}</strong>
-        </div>
-        <div class="print-row">
-          <span>النظام • Mode</span>
-          <strong>${escapeHtml(modeLabel)}</strong>
-        </div>
-        <div class="print-row">
-          <span>الحالة • Status</span>
-          <strong>${escapeHtml(statusLabel)}</strong>
-        </div>
-        <div class="print-row">
-          <span>الوقت • Time</span>
-          <strong>${escapeHtml(r.timeStr || printedAt)}</strong>
-        </div>
-        <div class="print-order-body">${escapeHtml(bodyText)}</div>
-        ${noteText ? `<div style="font-size:12px; font-weight:700; margin-bottom:8px;">ملاحظة • Note: ${escapeHtml(noteText)}</div>` : ''}
-        <div class="print-footer">
-          <div>تمت الطباعة • Printed: ${escapeHtml(printedAt)}</div>
-          <div>أهلاً بكم • Welcome to Phantom Club</div>
-        </div>
-      </div>
-    `;
-
-    window.print();
-  }
-
-  function createAlarmWavDataUrl() {
-    const sampleRate = 22050;
-    const duration = 0.55;
-    const numSamples = Math.floor(sampleRate * duration);
-    const buffer = new ArrayBuffer(44 + numSamples * 2);
-    const view = new DataView(buffer);
-
-    function writeString(offset, str) {
-      for (let i = 0; i < str.length; i++) {
-        view.setUint8(offset + i, str.charCodeAt(i));
-      }
-    }
-
-    writeString(0, 'RIFF');
-    view.setUint32(4, 36 + numSamples * 2, true);
-    writeString(8, 'WAVE');
-    writeString(12, 'fmt ');
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true);
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate * 2, true);
-    view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true);
-    writeString(36, 'data');
-    view.setUint32(40, numSamples * 2, true);
-
-    for (let i = 0; i < numSamples; i++) {
-      const t = i / sampleRate;
-      const freq = i < numSamples * 0.5 ? 920 : 620;
-      const env = Math.min(1, (numSamples - i) / (sampleRate * 0.05));
-      const wave = Math.sin(2 * Math.PI * freq * t) >= 0 ? 0.85 : -0.85;
-      const sample = Math.max(-1, Math.min(1, wave * env));
-      view.setInt16(44 + i * 2, sample * 32767, true);
-    }
-
-    const bytes = new Uint8Array(buffer);
-    let binary = '';
-    for (let i = 0; i < bytes.byteLength; i++) {
-      binary += String.fromCharCode(bytes[i]);
-    }
-    return 'data:audio/wav;base64,' + btoa(binary);
-  }
-
-  function ensureAlarmAudioElement() {
-    if (!alarmWavUrl) {
-      alarmWavUrl = createAlarmWavDataUrl();
-    }
-    if (!alarmPlayer) {
-      alarmPlayer = new Audio(alarmWavUrl);
-      alarmPlayer.preload = 'auto';
-      alarmPlayer.volume = 1.0;
-      alarmPlayer.muted = false;
-    }
-    return alarmPlayer;
-  }
-
-  function updateAudioStatusLabel(unlocked) {
-    const el = document.getElementById('audioReadyStatus');
-    if (!el) return;
-    if (unlocked) {
-      el.innerText = '🔊 الصوت جاهز وينتظر التنبيهات • Audio Armed & Ready';
-      el.style.color = '#4ade80';
-    } else {
-      el.innerText = '🔇 الصوت: اضغط "فحص الصوت" أو المس الشاشة • Audio: Tap Test or Screen';
-      el.style.color = '#fbbf24';
-    }
-  }
-
-  function silentlyArmSafariAudio() {
-    try {
-      const ctx = getOrCreateAudioCtx();
-      if (ctx && ctx.state === 'suspended') {
-        ctx.resume().catch(() => {});
-      }
-      const player = ensureAlarmAudioElement();
-      player.muted = true;
-      player.currentTime = 0;
-      const p = player.play();
-      if (p && typeof p.then === 'function') {
-        p.then(() => {
-          player.pause();
-          player.currentTime = 0;
-          player.muted = false;
-          safariAudioUnlocked = true;
-          updateAudioStatusLabel(true);
-        }).catch(() => {
-          player.muted = false;
-        });
-      } else {
-        player.pause();
-        player.currentTime = 0;
-        player.muted = false;
-        safariAudioUnlocked = true;
-        updateAudioStatusLabel(true);
-      }
-    } catch (e) {}
-  }
-
-  document.addEventListener('pointerdown', silentlyArmSafariAudio, { passive: true });
-  document.addEventListener('touchstart', silentlyArmSafariAudio, { passive: true });
-
-  function testAlarmSoundNow() {
-    silentlyArmSafariAudio();
-    playBeep();
-    try {
-      if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
-    } catch (e) {}
-  }
-
-  function updateWakeLockLabel(text, color = '#a1a1aa') {
-    const el = document.getElementById('wakeLockStatus');
-    if (el) {
-      el.innerText = text;
-      el.style.color = color;
-    }
-  }
-
-  async function requestScreenWakeLock() {
-    if (!('wakeLock' in navigator)) {
-      updateWakeLockLabel('💡 وضع الشاشة: اضبط مهلة الشاشة من الهاتف • Screen: Adjust Phone Timeout', '#fbbf24');
-      return;
-    }
-    try {
-      wakeLockSentinel = await navigator.wakeLock.request('screen');
-      updateWakeLockLabel('💡 الشاشة مضاءة أثناء فتح الصفحة • Screen Wake Lock ON', '#4ade80');
-      wakeLockSentinel.addEventListener('release', () => {
-        if (document.visibilityState === 'visible') {
-          updateWakeLockLabel('💡 الشاشة: إعادة تفعيل وضع الإضاءة • Screen: Re-enabling...', '#fbbf24');
-        }
-      });
-    } catch (err) {
-      updateWakeLockLabel('💡 وضع الشاشة: اضبط مهلة الشاشة من الهاتف • Screen: Adjust Phone Timeout', '#fbbf24');
-    }
-  }
-
-  async function requestNotificationPermission() {
-    try {
-      if (!('Notification' in window)) return;
-      if (Notification.permission === 'default') {
-        await Notification.requestPermission();
-      }
-    } catch(e) {}
-  }
-
-  function triggerSystemNotification(title, body, tag) {
-    try {
-      if (!('Notification' in window) || Notification.permission !== 'granted') return;
-      if (navigator.serviceWorker && navigator.serviceWorker.ready) {
-        navigator.serviceWorker.ready.then(reg => {
-          reg.showNotification(title, {
-            body,
-            tag: tag || 'phantom-waiter-alert',
-            renotify: true,
-            requireInteraction: true,
-            vibrate: [500, 200, 500]
-          }).catch(() => {});
-        }).catch(() => {});
-      }
-    } catch(e) {}
-  }
-
-  function getOrCreateAudioCtx() {
-    try {
-      if (!audioCtx) {
-        const AudioCtor = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtor) audioCtx = new AudioCtor();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-    } catch (e) {}
-    return audioCtx;
-  }
-
-  async function enableAudioAndAlerts(showConfirmation = false) {
-    silentlyArmSafariAudio();
-    await requestNotificationPermission();
-    await requestScreenWakeLock();
-
-    if (showConfirmation) {
-      alert('تم تفعيل إعدادات التنبيه والإشعارات وإبقاء الشاشة • Alerts, Notifications & Screen Enabled');
-    }
-  }
-
-  function playBeep() {
-    if (isAudioPlaying) return;
-    isAudioPlaying = true;
-    setTimeout(() => { isAudioPlaying = false; }, 650);
-
-    let played = false;
-    try {
-      const player = ensureAlarmAudioElement();
-      player.muted = false;
-      player.currentTime = 0;
-      player.volume = 1.0;
-      const p = player.play();
-      if (p && typeof p.then === 'function') {
-        p.then(() => {
-          safariAudioUnlocked = true;
-          updateAudioStatusLabel(true);
-        }).catch(() => {});
-      }
-      played = true;
-    } catch(e) {}
-
-    try {
-      const ctx = getOrCreateAudioCtx();
-      if (ctx && ctx.state === 'running') {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.32);
-        gain.gain.setValueAtTime(0.65, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.35);
-        played = true;
-      }
-    } catch(e) {}
-
-    if (!played) {
-      updateAudioStatusLabel(false);
-    }
-  }
-
-  function startDangerAlarm() {
-    const bodyEl = document.getElementById('waiterBody');
-    if (bodyEl && !bodyEl.classList.contains('danger-alarm-bg')) {
-      bodyEl.classList.add('danger-alarm-bg');
-    }
-    if (alarmInterval) return;
-    playBeep();
-    try { if (navigator.vibrate) navigator.vibrate([500, 200, 500]); } catch (e) {}
-    alarmInterval = setInterval(() => {
-      playBeep();
-      try { if (navigator.vibrate) navigator.vibrate([500, 200, 500]); } catch (e) {}
-    }, 1350);
-  }
-
-  function stopDangerAlarm() {
-    const bodyEl = document.getElementById('waiterBody');
-    if (bodyEl) bodyEl.classList.remove('danger-alarm-bg');
-    if (alarmInterval) {
-      clearInterval(alarmInterval);
-      alarmInterval = null;
-    }
-    isAudioPlaying = false;
-    try {
-      if (alarmPlayer) {
-        alarmPlayer.pause();
-        alarmPlayer.currentTime = 0;
-      }
-    } catch (e) {}
-    try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
-  }
-
-  function snoozeAlarmBannerLocally() {
-    Object.keys(syntheticActivationAlerts).forEach(id => {
-      const item = syntheticActivationAlerts[id];
-      if (item && String(item.waiterId) === String(assignedWaiterId) && item.status === 'pending') {
-        snoozedAlertIds.add(id);
-      }
+    list.forEach(t => {
+      const tag = wTables.includes(t) ? 'طاولتي' : 'طاولة أخرى';
+      sel.innerHTML += `<option value="${t}">طاولة #${t} (${tag})</option>`;
     });
-    Object.values(window.PhantomState.requests || {}).forEach(r => {
-      if (r && isAlertTriggeringRequest(r)) {
-        snoozedAlertIds.add(r.id);
-      }
-    });
-    stopDangerAlarm();
-    const alarmBanner = document.getElementById('alarmBanner');
-    if (alarmBanner) alarmBanner.style.display = 'none';
-  }
-
-  function lockDeviceToWaiter() {
-    const sel = document.getElementById('deviceWaiterSelect');
-    let wId = sel ? sel.value : '';
-    if (!wId && sel && sel.options.length > 0) {
-      wId = sel.options[0].value;
-      sel.value = wId;
-    }
-    if (!wId) return;
-
-    assignedWaiterId = String(wId);
-    selectedTableForOrder = '';
-    safeStorageSet('phantom_kiosk_waiter_id', assignedWaiterId);
-
-    document.getElementById('setupScreen').style.display = 'none';
-    document.getElementById('kioskScreen').style.display = 'block';
-
-    window.onPhantomUpdate();
-    silentlyArmSafariAudio();
-    requestScreenWakeLock();
-    requestNotificationPermission();
-  }
-
-  function changeWaiterPrompt() {
-    const pin = prompt('أدخل رمز المشرف لتغيير الويتر • Supervisor PIN (Default 9999):');
-    if (pin === (window.PhantomState.settings.waiterPin || '9999')) {
-      stopDangerAlarm();
-      assignedWaiterId = '';
-      selectedTableForOrder = '';
-      safeStorageRemove('phantom_kiosk_waiter_id');
-      window.onPhantomUpdate();
-    } else if (pin !== null) {
-      alert('الرمز غير صحيح • Incorrect PIN');
+    if (prev && sel.querySelector(`option[value="${prev}"]`)) {
+      sel.value = prev;
     }
   }
 
-  function acknowledgeRequest(id) {
-    snoozedAlertIds.delete(id);
-    if (syntheticActivationAlerts[id]) {
-      syntheticActivationAlerts[id].status = 'done';
-      if (typeof window.onPhantomUpdate === 'function') window.onPhantomUpdate();
-      return;
-    }
-    window.PhantomAPI.updateRequest(id, { status: 'done' });
+  function syncCustomTableInput() {
+    const sel = document.getElementById('orderTableSelect');
+    const custom = document.getElementById('orderCustomTableInput');
+    if (sel && custom && sel.value) custom.value = '';
   }
 
-  function acknowledgeAllPending() {
-    snoozedAlertIds.clear();
-    Object.values(syntheticActivationAlerts).forEach(item => {
-      if (item && String(item.waiterId) === String(assignedWaiterId) && item.status === 'pending') {
-        item.status = 'done';
-      }
-    });
-
-    Object.values(window.PhantomState.requests).forEach(r => {
-      const k = normalizeTableId(r.table);
-      const tObj = (window.PhantomState.tables || {})[k] || {};
-      const rMode = r.sessionMode || getTableSessionMode(tObj);
-      const effW = window.PhantomAPI.getEffectiveWaiterId(k, rMode) || String(r.waiterId || '');
-      if (effW === String(assignedWaiterId) && isAlertTriggeringRequest(r)) {
-        window.PhantomAPI.updateRequest(r.id, { status: 'done' });
-      }
-    });
-    stopDangerAlarm();
-    if (typeof window.onPhantomUpdate === 'function') window.onPhantomUpdate();
+  function getNextOrderSerialNumber(nightKey) {
+    const orders = Object.values(window.PhantomState.posOrders || {}).filter(o => o && o.nightKey === nightKey);
+    const maxNum = orders.reduce((max, o) => Math.max(max, Number(o.serialNum) || 0), 0);
+    return maxNum + 1;
   }
 
-  function forwardGreetingToScreen(reqId) {
-    const r = window.PhantomState.requests[reqId];
-    if (!r) return;
-    const cleanTbl = normalizeTableId(r.table);
-    const styleCfg = r.style || getGreetingStyleConfig();
-    window.PhantomAPI.updateRequest(reqId, { status: 'done', forwarded: true });
-    window.PhantomAPI.addGreeting({
-      id: 'GR_' + Date.now(),
-      table: cleanTbl,
-      text: r.text,
-      style: styleCfg,
-      waiterId: assignedWaiterId,
-      status: 'approved',
-      createdAt: Date.now(),
-      timeStr: window.PhantomAPI.getUAETimeString()
-    });
-    alert('تم إرسال التحية إلى الشاشة • Greeting Sent to Screen');
-  }
-
-  function sendDirectGreetingToScreen() {
-    const tableSel = document.getElementById('directGreetingTableSelect');
-    const inputEl = document.getElementById('directGreetingInput');
-    const tableId = normalizeTableId(tableSel.value);
-    const text = (inputEl.value || '').trim();
+  function submitNewOrder() {
+    const customTbl = normalizeTableId(document.getElementById('orderCustomTableInput').value);
+    const selTbl = normalizeTableId(document.getElementById('orderTableSelect').value);
+    const tableId = customTbl || selTbl;
+    const cartEntries = Object.values(orderCart);
+    const notes = (document.getElementById('orderNotesInput').value || '').trim();
 
     if (!tableId) {
-      alert('اختر الطاولة أولاً • Please select a table');
+      alert('يرجى اختيار رقم الطاولة أو كتابته');
       return;
     }
-    if (!text) {
-      alert('اكتب نص التحية أولاً • Please enter a greeting message');
-      inputEl.focus();
-      return;
-    }
-
-    const styleCfg = getGreetingStyleConfig();
-    const nowTime = window.PhantomAPI.getUAETimeString();
-
-    if (editingWaiterGreetingId && (window.PhantomState.greetings || {})[editingWaiterGreetingId]) {
-      const prevGr = window.PhantomState.greetings[editingWaiterGreetingId];
-      const updatedGr = {
-        ...prevGr,
-        table: tableId,
-        text,
-        style: styleCfg,
-        edited: true,
-        editedAt: Date.now(),
-        editedAtStr: nowTime,
-        editedBy: formatWaiterLabel(assignedWaiterId),
-        alertBanner: `✏️ تم تعديل التحية • Greeting Updated (${tableId})`
-      };
-      window.PhantomState.greetings[editingWaiterGreetingId] = updatedGr;
-      fbSetItem('greetings', editingWaiterGreetingId, updatedGr);
-      notifyScreenOfEditedGreeting(updatedGr);
-      saveLocal(true);
-
-      editingWaiterGreetingId = null;
-      inputEl.value = '';
-      syncWaiterGreetingEditUI();
-      renderGreetingLivePreview();
-      if (typeof window.onPhantomUpdate === 'function') window.onPhantomUpdate();
-      alert('تم تعديل التحية وإرسال تنبيه للشاشة • Greeting Updated & Screen Alerted!');
+    if (!cartEntries.length) {
+      alert('يرجى اختيار صنف واحد على الأقل للأوردر');
       return;
     }
 
-    window.PhantomAPI.addGreeting({
-      id: 'GR_' + Date.now(),
+    const itemsText = cartEntries
+      .map(it => `${it.qty}x ${it.name}${it.price > 0 ? ` (${it.price * it.qty})` : ''}`)
+      .join('\n');
+
+    const nightKey = getCurrentNightKey();
+    const serialNum = getNextOrderSerialNumber(nightKey);
+    const id = 'ORD_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+
+    const orderObj = {
+      id,
+      serialNum,
+      nightKey,
       table: tableId,
-      text: text,
-      style: styleCfg,
-      waiterId: assignedWaiterId,
-      source: 'waiter_direct',
-      status: 'approved',
+      waiterId: activeTestWaiterId,
+      waiterName: formatWaiterName(activeTestWaiterId),
+      items: cartEntries,
+      itemsText,
+      notes,
+      timeStr: getUAETimeString(),
       createdAt: Date.now(),
-      timeStr: nowTime
-    });
+      printedCount: 0,
+      enteredInOmega: false
+    };
 
-    inputEl.value = '';
-    renderGreetingLivePreview();
-    alert(`تم إرسال التحية لطاولة #${tableId} إلى الشاشة • Greeting Sent to Table #${tableId} Screen!`);
+    if (!window.PhantomState.posOrders) window.PhantomState.posOrders = {};
+    window.PhantomState.posOrders[id] = orderObj;
+    fbRoomRef.child('posOrders').child(String(id)).set(orderObj).catch(() => {});
+    saveState();
+
+    clearOrderDraft();
+    document.getElementById('orderCustomTableInput').value = '';
+    renderOrdersLog();
+    showToast(`🚀 تم إرسال الأوردر #${String(serialNum).padStart(3, '0')} لطاولة #${tableId}`);
   }
 
-  function sendDelayAlertToScreen(reqId) {
-    const r = window.PhantomState.requests[reqId];
-    if (!r) return;
-    const cleanTbl = normalizeTableId(r.table);
-    const wLabel = formatWaiterLabel(assignedWaiterId);
-    const alertId = 'ALERT_DELAY_' + Date.now();
-    window.PhantomAPI.sendGreetingDelayAlert({
-      id: alertId,
-      reqId: r.id,
-      table: cleanTbl,
-      greetingText: r.text,
-      waiterId: assignedWaiterId,
-      waiterName: wLabel,
-      message: `تنبيه: تأخر عرض تحية طاولة #${cleanTbl} (${r.text}) • Delayed Greeting Alert for Table #${cleanTbl} from ${wLabel}`,
-      status: 'active',
-      createdAt: Date.now(),
-      timeStr: window.PhantomAPI.getUAETimeString()
-    });
-    window.PhantomAPI.updateRequest(reqId, { delayAlertSentAt: Date.now() });
-    alert('تم إرسال تنبيه تأخر التحية إلى صفحة الشاشة • Delay Alert Sent to Screen!');
-  }
+  function renderOrdersLog() {
+    const container = document.getElementById('ordersLogContainer');
+    if (!container) return;
+    const searchTbl = normalizeTableId(document.getElementById('filterTableSearch')?.value || '');
+    const nightKey = getCurrentNightKey();
 
-  function syncTableActivationsFromState() {
-    const tablesMap = window.PhantomState.tables || {};
-    const currentSignatures = {};
-
-    Object.entries(tablesMap).forEach(([key, tObj]) => {
-      if (!tObj || typeof tObj !== 'object') return;
-      const k = normalizeTableId(tObj.table || key);
-      if (!k) return;
-      const st = String(tObj.status || 'idle').toLowerCase();
-      const rMode = getTableSessionMode(tObj);
-      const noteSig = String(tObj.paymentNote || '');
-      const priceSig = String(tObj.tablePrice || 0);
-      const token = String(tObj.code || tObj.sessionId || tObj.activatedAt || tObj.updatedAt || '');
-      const sig = `${st}|${rMode}|${priceSig}|${noteSig}|${token}`;
-      currentSignatures[k] = sig;
-
-      if (tablesBaselineInitialized) {
-        const prevSig = lastKnownTableSignatures[k] || 'idle|paid|0||';
-        const isNowActiveOrFreeActivated = (st === 'active' || rMode === 'free') && prevSig !== sig;
-        if (isNowActiveOrFreeActivated) {
-          const effW = window.PhantomAPI.getEffectiveWaiterId(k, rMode) || String(tObj.waiterId || '');
-          const synId = `SYN_ACT_${k}_${encodeURIComponent(sig)}`;
-          if (!syntheticActivationAlerts[synId]) {
-            syntheticActivationAlerts[synId] = {
-              id: synId,
-              table: k,
-              type: 'table_activated',
-              waiterId: effW,
-              sessionMode: rMode,
-              paymentNote: noteSig,
-              status: 'pending',
-              createdAt: Date.now(),
-              timeStr: window.PhantomAPI.getUAETimeString()
-            };
-          } else if (syntheticActivationAlerts[synId].status === 'done') {
-            syntheticActivationAlerts[synId].status = 'pending';
-          }
-        }
-      }
-    });
-
-    lastKnownTableSignatures = currentSignatures;
-    tablesBaselineInitialized = true;
-  }
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') {
-      if (assignedWaiterId) requestScreenWakeLock();
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-      if (typeof window.onPhantomUpdate === 'function') window.onPhantomUpdate();
-    }
-  });
-
-  window.onPhantomUpdate = function() {
-    autoRotateFreeSectionsIfNewNight();
-    syncTableActivationsFromState();
-    updateAudioStatusLabel(safariAudioUnlocked);
-    applyWaiterGreetingStyleToggleUI();
-    syncWaiterGreetingEditUI();
-    renderGreetingLivePreview();
-    renderWaiterSentGreetings();
-
-    const sel = document.getElementById('deviceWaiterSelect');
-    const activeWaiters = Object.values(window.PhantomState.waiters || {}).filter(w => w && w.active !== false);
-    const prevSel = sel ? sel.value : '';
-    if (sel) {
-      sel.innerHTML = '';
-      if (activeWaiters.length > 0) {
-        activeWaiters.forEach(w => {
-          sel.innerHTML += `<option value="${w.id}">${formatWaiterLabel(w.id, w.name)}</option>`;
-        });
-      } else {
-        Object.keys(BILINGUAL_WAITER_NAMES).forEach(wId => {
-          sel.innerHTML += `<option value="${wId}">${formatWaiterLabel(wId)}</option>`;
-        });
-      }
-      if (prevSel && sel.querySelector(`option[value="${prevSel}"]`)) {
-        sel.value = prevSel;
-      } else if (sel.options.length > 0) {
-        sel.selectedIndex = 0;
-      }
-    }
-
-    if (!assignedWaiterId) {
-      document.getElementById('setupScreen').style.display = 'block';
-      document.getElementById('kioskScreen').style.display = 'none';
-      stopDangerAlarm();
-      return;
-    }
-
-    document.getElementById('setupScreen').style.display = 'none';
-    document.getElementById('kioskScreen').style.display = 'block';
-    document.getElementById('currentWaiterTitle').innerText = formatWaiterLabel(assignedWaiterId);
-
-    const mySecs = Object.values(window.PhantomState.sections || {})
-      .filter(s => s && s.active !== false && String(s.waiterId || '') === String(assignedWaiterId))
-      .map(s => s.name);
-    document.getElementById('currentSectionSubtitle').innerText = mySecs.length > 0
-      ? 'السكشن • Section: ' + mySecs.join('، ')
-      : 'طاولات مخصصة • Assigned Tables';
-
-    renderWaiterTablesGrid();
-    renderSelectedTableOrderDrawer();
-
-    const myTables = window.PhantomAPI.getTablesForWaiter(assignedWaiterId);
-    const directTableSel = document.getElementById('directGreetingTableSelect');
-    if (directTableSel) {
-      const prevTableVal = normalizeTableId(directTableSel.value);
-      const myTableSet = new Set(myTables.map(t => normalizeTableId(t.table)));
-      const allTables = getAllConfiguredTables();
-      const orderedTables = [
-        ...myTables.map(t => normalizeTableId(t.table)),
-        ...allTables.filter(t => !myTableSet.has(normalizeTableId(t)))
-      ];
-
-      directTableSel.innerHTML = '';
-      if (orderedTables.length === 0) {
-        directTableSel.innerHTML = '<option value="">لا توجد طاولات مضافة • No Tables Configured</option>';
-      } else {
-        orderedTables.forEach(tId => {
-          const k = normalizeTableId(tId);
-          const tObj = (window.PhantomState.tables || {})[k] || {};
-          const tag = myTableSet.has(k) ? 'طاولتي • My Table' : 'طاولة أخرى • Other Table';
-          const statusTxt = tObj.status === 'active' ? 'مفعّلة • Active' : 'فارغة • Idle';
-          directTableSel.innerHTML += `<option value="${k}">طاولة #${k} • Table #${k} (${tag} — ${statusTxt})</option>`;
-        });
-        if (prevTableVal && directTableSel.querySelector(`option[value="${prevTableVal}"]`)) {
-          directTableSel.value = prevTableVal;
-        }
-      }
-    }
-
-    const combinedEntries = [
-      ...Object.values(window.PhantomState.requests || {}),
-      ...Object.values(syntheticActivationAlerts || {})
-    ];
-
-    const myReqs = combinedEntries
-      .filter(r => {
-        if (!r || r.status === 'expired') return false;
-        const k = normalizeTableId(r.table);
-        const tObj = (window.PhantomState.tables || {})[k] || {};
-        const rMode = r.sessionMode || getTableSessionMode(tObj);
-        const effW = window.PhantomAPI.getEffectiveWaiterId(k, rMode) || String(r.waiterId || '');
-        return effW === String(assignedWaiterId);
+    const list = Object.values(window.PhantomState.posOrders || {})
+      .filter(o => {
+        if (!o) return false;
+        if (o.nightKey && o.nightKey !== nightKey) return false;
+        if (searchTbl && !normalizeTableId(o.table).includes(searchTbl)) return false;
+        return true;
       })
-      .sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-    const pendingAlertReqs = myReqs.filter(r => isAlertTriggeringRequest(r));
-    const activeBannerReqs = pendingAlertReqs.filter(r => !snoozedAlertIds.has(r.id));
-
-    pendingAlertReqs.forEach(r => {
-      if (!notifiedRequestIds.has(r.id)) {
-        notifiedRequestIds.add(r.id);
-        triggerSystemNotification(
-          `Phantom Club • طاولة #${normalizeTableId(r.table)} • Table #${normalizeTableId(r.table)}`,
-          formatRequestLine(r),
-          `req_${r.id}`
-        );
-      }
-    });
-
-    const alarmBanner = document.getElementById('alarmBanner');
-    const alarmCountLabel = document.getElementById('alarmCountLabel');
-
-    if (activeBannerReqs.length > 0) {
-      alarmBanner.style.display = 'block';
-      if (alarmCountLabel) {
-        alarmCountLabel.innerText = `عدد التنبيهات غير المستلمة • Pending Alerts: ${activeBannerReqs.length}`;
-      }
-      const latest = activeBannerReqs[0];
-      const latestTbl = normalizeTableId(latest.table);
-      const pVal = window.PhantomAPI.getTablePrice(latestTbl);
-      const pTxt = pVal > 0 ? ` • ${pVal} AED` : '';
-      const reqDesc = formatRequestLine(latest);
-      document.getElementById('alarmDetails').innerText = `طاولة #${latestTbl} • Table #${latestTbl}${pTxt} — ${reqDesc}`;
-      startDangerAlarm();
-    } else {
-      alarmBanner.style.display = 'none';
-      stopDangerAlarm();
-    }
-
-    const nextSig = myReqs.map(r => `${r.id}:${r.status}:${r.forwarded ? 1 : 0}:${r.delayAlertSentAt || 0}:${r.paymentNote || ''}`).join('|');
-    if (nextSig === lastRenderedRequestsSignature) return;
-    lastRenderedRequestsSignature = nextSig;
-
-    const list = document.getElementById('waiterRequestsList');
-    list.innerHTML = '';
-    if (myReqs.length === 0) {
-      list.innerHTML = '<div class="card" style="text-align:center; color:#71717a;">لا توجد طلبات أو أوردرات حالياً • No Orders or Requests Right Now</div>';
+    if (!list.length) {
+      container.innerHTML = '<div style="text-align:center; color:#71717a; font-size:13px; padding:14px;">لا توجد أوردرات مسجلة لهذه الليلة بعد.</div>';
       return;
     }
 
-    myReqs.forEach(r => {
-      const cleanTbl = normalizeTableId(r.table);
-      const tObj = (window.PhantomState.tables || {})[cleanTbl] || {};
-      const rMode = r.sessionMode || getTableSessionMode(tObj);
-      const isPending = isAlertTriggeringRequest(r);
-      const kind = normalizeEventKind(r);
-      const isActivated = kind === 'table_activated';
-      const pVal = window.PhantomAPI.getTablePrice(cleanTbl);
+    container.innerHTML = list.map(o => {
+      const serialStr = `#${String(o.serialNum || 1).padStart(3, '0')}`;
+      const printBadge = (Number(o.printedCount) || 0) > 0
+        ? `<span class="badge" style="background:#0c4a6e; color:#7dd3fc;">🖨️ طُبع على الشاشة (${o.printedCount}x)</span>`
+        : `<span class="badge" style="background:#27272f; color:#fbbf24;">⏳ مرسل للشاشة</span>`;
 
-      let modeBadge = '<span class="badge" style="background:#27272f; color:#e4e4e7;">مدفوع • PAID</span>';
-      if (rMode === 'free') {
-        modeBadge = '<span class="badge" style="background:#0c4a6e; color:#7dd3fc;">مجاني • FREE</span>';
-      } else if (rMode === 'drinks') {
-        modeBadge = '<span class="badge" style="background:#3b0764; color:#e9d5ff; border:1px solid #c084fc;">على المشاريب • By Order</span>';
-      }
+      const omegaBadge = o.enteredInOmega
+        ? `<span class="badge" style="background:#14532d; color:#86efac;">✅ مُدخل على Omega</span>`
+        : `<span class="badge" style="background:#451a03; color:#fde68a;">⚠️ بانتظار الكاشير</span>`;
 
-      const pBadge = (rMode === 'paid' && pVal > 0) ? `<span class="badge" style="background:#241f10; color:#d4af37; border:1px solid #d4af37;">${pVal} AED</span>` : '';
-      const noteText = String(r.paymentNote || tObj.paymentNote || '').trim();
-      const noteClass = rMode === 'drinks'
-        ? 'drinks-note-box'
-        : (rMode === 'free' ? 'free-note-box' : 'note-box');
-      const extraNoteHtml = noteText
-        ? `<div class="${noteClass}" style="margin-bottom:10px;">📝 ملاحظة • Note: ${escapeHtml(noteText)}</div>`
-        : '';
-
-      let actionBtns = `<button type="button" class="btn btn-dark" style="flex:1;" onclick="printBilingualOrder('${escapeHtml(r.id)}')">🖨️ طباعة • Print</button>`;
-
-      if (isPending) {
-        actionBtns += `<button type="button" class="btn btn-success" style="flex:1;" onclick="acknowledgeRequest('${r.id}')">✔ استلام • Done</button>`;
-      }
-
-      if (kind === 'greeting' && !syntheticActivationAlerts[r.id]) {
-        if (!r.forwarded) {
-          actionBtns += `<button type="button" class="btn btn-primary" style="flex:1;" onclick="forwardGreetingToScreen('${r.id}')">📺 إرسال للشاشة • Send to Screen</button>`;
-        } else {
-          actionBtns += `<span class="badge" style="background:#0284c7; color:#fff;">مُرسلة للشاشة • Sent</span>`;
-        }
-        actionBtns += `<button type="button" class="btn btn-warning" style="flex:1;" onclick="sendDelayAlertToScreen('${r.id}')">⚠️ تنبيه تأخر • Delay Alert</button>`;
-      }
-
-      const borderColor = isActivated && isPending ? '#ef4444' : (isActivated ? '#22c55e' : (isPending ? '#ef4444' : '#27272f'));
-      const cardBg = isPending ? '#1f1215' : '#141418';
-
-      list.innerHTML += `
-        <div class="card" style="border-color:${borderColor}; background:${cardBg};">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      return `
+        <div class="order-log-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <span style="font-size:18px; font-weight:900; color:#d4af37;">طاولة #${cleanTbl} • Table #${cleanTbl}</span>
-              ${modeBadge}
-              ${pBadge}
+              <strong class="gold" style="font-size:15px;">${serialStr} • طاولة #${escapeHtml(o.table)}</strong>
+              ${printBadge}
+              ${omegaBadge}
             </div>
-            <span style="font-size:12px; color:#a1a1aa;">${escapeHtml(r.timeStr || '')}</span>
+            <span style="font-size:11px; color:#a1a1aa;">${escapeHtml(o.timeStr || '')}</span>
           </div>
-          <div style="font-size:15px; font-weight:700; margin-bottom:6px;">${escapeHtml(formatRequestLine(r))}</div>
-          ${extraNoteHtml}
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">${actionBtns}</div>
-        </div>`;
-    });
-  };
-
-  window.onPhantomUpdate();
-  if (assignedWaiterId) {
-    requestScreenWakeLock();
-    requestNotificationPermission();
+          <div style="font-size:12px; color:#a1a1aa; margin-top:4px;">الويتر: ${escapeHtml(o.waiterName || '')}</div>
+          <div class="order-items-box">${escapeHtml(o.itemsText || '')}${o.notes ? `\n📝 ملاحظة: ${escapeHtml(o.notes)}` : ''}</div>
+        </div>
+      `;
+    }).join('');
   }
+
+  function renderWaiterPage() {
+    document.getElementById('testNightKey').innerText = getCurrentNightKey();
+    const wSel = document.getElementById('testWaiterSelect');
+    if (wSel) {
+      const waiterIds = new Set([
+        ...Object.keys(BILINGUAL_WAITER_NAMES),
+        ...Object.keys(window.PhantomState.waiters || {})
+      ]);
+      wSel.innerHTML = '';
+      [...waiterIds].forEach(wId => {
+        wSel.innerHTML += `<option value="${escapeHtml(wId)}">${escapeHtml(formatWaiterName(wId))}</option>`;
+      });
+      if (!wSel.querySelector(`option[value="${activeTestWaiterId}"]`) && wSel.options.length > 0) {
+        activeTestWaiterId = wSel.options[0].value;
+      }
+      wSel.value = activeTestWaiterId;
+    }
+    document.getElementById('testWaiterLabel').innerText = formatWaiterName(activeTestWaiterId);
+    seedDefaultMenuIfEmpty(false);
+    populateTableSelect();
+    renderMenuUI();
+    renderOrdersLog();
+  }
+
+  renderWaiterPage();
 </script>
 </body>
 </html>
+
