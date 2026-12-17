@@ -79,8 +79,18 @@
   .cart-row:last-child { border-bottom: none; }
   .qty-ctrl { display: inline-flex; align-items: center; gap: 6px; }
   .qty-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid #383846; background: #1c1c24; color: #fff; font-weight: 900; font-size: 15px; cursor: pointer; }
-  .order-log-card { background: #0d0d11; border: 1px solid #27272f; border-radius: 14px; padding: 12px; }
-  .order-items-box { background: #141418; border-right: 3px solid #d4af37; border-radius: 8px; padding: 9px 11px; margin: 8px 0; white-space: pre-wrap; font-size: 13px; line-height: 1.55; }
+
+  /* قفل السجل وتقرير الطاولات حسب السيكشن */
+  .log-lock-box { background: #0d0d11; border: 1px dashed #3f3f4e; border-radius: 14px; padding: 14px; text-align: center; }
+  .section-report-group { background: #0b0b0f; border: 1px solid #262630; border-radius: 14px; padding: 12px; }
+  .section-report-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid #22222c; padding-bottom: 8px; margin-bottom: 10px; }
+  .table-report-card { background: #121217; border: 1px solid #2b2b36; border-radius: 12px; padding: 11px; }
+  .table-report-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .order-entry-row { background: #0d0d11; border-right: 3px solid #d4af37; border-radius: 8px; padding: 8px 10px; margin-bottom: 7px; }
+  .order-entry-row:last-child { margin-bottom: 0; }
+  .order-entry-time { font-size: 11px; color: #38bdf8; font-weight: 800; }
+  .order-entry-items { white-space: pre-wrap; font-size: 12.5px; line-height: 1.5; color: #f4f4f5; margin-top: 4px; }
+
   .toast-banner { display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 13px; z-index: 999; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
 
   #printSlipContainer { display: none; }
@@ -195,14 +205,44 @@
     <div id="waiterTablesGrid" class="tables-grid"></div>
   </div>
 
-  <div class="card">
+  <!-- خيار السجل: ظاهر ولكن مقفل بكود الأدمن -->
+  <div class="card" id="nightReportCard">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-      <h3 style="margin:0; font-size:15px; color:#38bdf8;">
-        📒 سجل التاب للمراجعة • Waiter Tablet Review Log
-      </h3>
-      <input type="text" id="filterTableSearch" placeholder="بحث طاولة • Table #..." style="width:155px; padding:6px 10px; font-size:12px;" oninput="renderOrdersLog()">
+      <div>
+        <h3 style="margin:0; font-size:15px; color:#38bdf8;">
+          📒 تقرير وسجل السهرة • Nightly Table Report
+        </h3>
+        <div style="font-size:11px; color:#a1a1aa; margin-top:2px;">
+          مقفل بكود الأدمن • Protected by Admin Code
+        </div>
+      </div>
+      <button type="button" id="lockLogBtn" class="btn btn-dark btn-sm" style="display:none;" onclick="lockOrdersLog()">
+        🔒 قفل السجل • Lock
+      </button>
     </div>
-    <div id="ordersLogContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+
+    <div id="logLockGate" class="log-lock-box">
+      <div style="font-size:13px; font-weight:800; color:#fde68a; margin-bottom:6px;">
+        🔒 السجل مقفل • Log Locked
+      </div>
+      <div style="font-size:12px; color:#a1a1aa; margin-bottom:10px;">
+        أدخل كود الأدمن لعرض تقرير أوردرات السهرة مقسماً حسب السيكشن والطاولة • Enter admin code to view section & table report
+      </div>
+      <div style="display:flex; gap:8px; max-width:340px; margin:0 auto;">
+        <input type="password" id="adminLogCodeInput" placeholder="كود الأدمن • Admin Code..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); unlockOrdersLog(); }">
+        <button type="button" class="btn btn-primary btn-sm" style="white-space:nowrap;" onclick="unlockOrdersLog()">
+          🔓 فتح • Unlock
+        </button>
+      </div>
+    </div>
+
+    <div id="unlockedLogBody" style="display:none;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <input type="text" id="filterTableSearch" placeholder="بحث طاولة • Table #..." style="flex:1; min-width:140px; padding:7px 10px; font-size:12px;" oninput="renderOrdersLog()">
+        <select id="filterSectionSelect" style="flex:1; min-width:150px; padding:7px 10px; font-size:12px;" onchange="renderOrdersLog()"></select>
+      </div>
+      <div id="ordersLogContainer" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
   </div>
 </div>
 
@@ -243,11 +283,6 @@
         <button type="button" class="btn btn-dark btn-sm" onclick="clearOrderDraft(false)">تفريغ • Clear</button>
       </div>
       <div id="selectedCartList" style="font-size:12px; color:#a1a1aa;">لم يتم اختيار أي صنف بعد • No items selected yet.</div>
-
-      <div style="margin-top:8px;">
-        <input type="text" id="customManualItemInput" placeholder="صنف حر إضافي • Custom item..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); addManualCartItem(); }">
-        <button type="button" class="btn btn-dark btn-sm" style="width:100%; margin-top:6px;" onclick="addManualCartItem()">+ إضافة الصنف الحر • Add Custom Item</button>
-      </div>
     </div>
 
     <div style="margin:10px 0 12px;">
@@ -473,7 +508,8 @@
     sections: {},
     tables: {},
     menuItems: {},
-    posOrders: {}
+    posOrders: {},
+    settings: {}
   };
 
   try {
@@ -483,6 +519,7 @@
     if (cached.tables) window.PhantomState.tables = cached.tables;
     if (cached.menuItems) window.PhantomState.menuItems = cached.menuItems;
     if (cached.posOrders) window.PhantomState.posOrders = cached.posOrders;
+    if (cached.settings) window.PhantomState.settings = cached.settings;
   } catch (e) {}
 
   function saveState() {
@@ -544,6 +581,7 @@
     if (remote.waiters) window.PhantomState.waiters = remote.waiters;
     if (remote.sections) window.PhantomState.sections = remote.sections;
     if (remote.tables) window.PhantomState.tables = remote.tables;
+    if (remote.settings) window.PhantomState.settings = remote.settings;
     if (remote.menuItems && Object.keys(remote.menuItems).length > 0) {
       const { map, changed } = normalizeMenuMap(remote.menuItems);
       window.PhantomState.menuItems = map;
@@ -561,6 +599,54 @@
   let orderCart = {};
   let activeModalTable = '';
   let isSubmittingOrder = false;
+  let isLogUnlocked = false;
+
+  function getConfiguredAdminLogCode() {
+    const settings = window.PhantomState.settings || {};
+    const remoteCode = String(settings.logAccessCode || settings.waiterLogCode || settings.adminPin || '').trim();
+    return remoteCode || '2026';
+  }
+
+  function unlockOrdersLog() {
+    const inp = document.getElementById('adminLogCodeInput');
+    const entered = String(inp ? inp.value : '').trim();
+    const expected = getConfiguredAdminLogCode();
+    if (!entered) {
+      alert('أدخل كود الأدمن أولاً • Please enter the admin code');
+      if (inp) inp.focus();
+      return;
+    }
+    if (entered !== expected) {
+      alert('كود الأدمن غير صحيح • Invalid admin code');
+      if (inp) {
+        inp.value = '';
+        inp.focus();
+      }
+      return;
+    }
+    isLogUnlocked = true;
+    if (inp) inp.value = '';
+    updateLogLockUI();
+    populateSectionFilterSelect();
+    renderOrdersLog();
+    showToast('🔓 تم فتح تقرير السجل • Nightly Report Unlocked');
+  }
+
+  function lockOrdersLog() {
+    isLogUnlocked = false;
+    const inp = document.getElementById('adminLogCodeInput');
+    if (inp) inp.value = '';
+    updateLogLockUI();
+  }
+
+  function updateLogLockUI() {
+    const gate = document.getElementById('logLockGate');
+    const body = document.getElementById('unlockedLogBody');
+    const lockBtn = document.getElementById('lockLogBtn');
+    if (gate) gate.style.display = isLogUnlocked ? 'none' : 'block';
+    if (body) body.style.display = isLogUnlocked ? 'block' : 'none';
+    if (lockBtn) lockBtn.style.display = isLogUnlocked ? 'inline-flex' : 'none';
+  }
 
   function showToast(msg) {
     const el = document.getElementById('toastBanner');
@@ -575,6 +661,39 @@
     if (BILINGUAL_WAITER_NAMES[wId]) return BILINGUAL_WAITER_NAMES[wId];
     const w = (window.PhantomState.waiters || {})[wId];
     return formatBilingualText((w && w.name) || wId || '---');
+  }
+
+  function resolveSectionForTable(tableId, orderObj = null) {
+    const norm = normalizeTableId(tableId);
+    if (orderObj && orderObj.sectionName) {
+      return {
+        id: String(orderObj.sectionId || orderObj.sectionName),
+        name: formatBilingualText(orderObj.sectionName)
+      };
+    }
+    const sections = Object.values(window.PhantomState.sections || {}).filter(sec => sec && sec.active !== false);
+    for (const sec of sections) {
+      const secTables = (sec.tables || []).map(t => normalizeTableId(t));
+      if (secTables.includes(norm)) {
+        return {
+          id: String(sec.id || sec.name || 'SEC'),
+          name: formatBilingualText(sec.name || sec.id || 'سيكشن • Section')
+        };
+      }
+    }
+    const tObj = (window.PhantomState.tables || {})[norm];
+    if (tObj && (tObj.sectionName || tObj.sectionId)) {
+      const sKey = String(tObj.sectionId || tObj.sectionName);
+      const sRec = (window.PhantomState.sections || {})[sKey];
+      return {
+        id: sKey,
+        name: formatBilingualText((sRec && sRec.name) || tObj.sectionName || sKey)
+      };
+    }
+    return {
+      id: 'UNASSIGNED',
+      name: 'بدون سيكشن محدد • Unassigned Section'
+    };
   }
 
   function getWaiterSectionInfo(wId) {
@@ -716,24 +835,15 @@
     renderMenuGrid();
   }
 
-  function addManualCartItem() {
-    const inp = document.getElementById('customManualItemInput');
-    const txt = (inp.value || '').trim();
-    if (!txt) return;
-    const biName = formatBilingualText(txt);
-    const key = 'CUSTOM_' + encodeURIComponent(biName.toLowerCase());
-    addCartItem(key, biName, 0);
-    inp.value = '';
-  }
-
   function clearOrderDraft(keepNotes = false) {
     orderCart = {};
     if (!keepNotes) {
       const notesEl = document.getElementById('orderNotesInput');
       if (notesEl) notesEl.value = '';
+    } else {
+      const notesEl = document.getElementById('orderNotesInput');
+      if (notesEl) notesEl.value = '';
     }
-    const manualEl = document.getElementById('customManualItemInput');
-    if (manualEl) manualEl.value = '';
     renderCartUI();
     renderMenuGrid();
   }
@@ -895,6 +1005,7 @@
 
       const nightKey = getCurrentNightKey();
       const serialNum = getNextOrderSerialNumber(nightKey);
+      const secInfo = resolveSectionForTable(tableId);
       const id = 'ORD_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
 
       const orderObj = {
@@ -902,6 +1013,8 @@
         serialNum,
         nightKey,
         table: tableId,
+        sectionId: secInfo.id,
+        sectionName: secInfo.name,
         waiterId: activeTestWaiterId,
         waiterName: formatWaiterName(activeTestWaiterId),
         items: cartEntries,
@@ -930,51 +1043,155 @@
     }
   }
 
+  function populateSectionFilterSelect() {
+    const sel = document.getElementById('filterSectionSelect');
+    if (!sel) return;
+    const prev = sel.value || 'ALL';
+    const sectionMap = new Map();
+
+    Object.values(window.PhantomState.sections || {}).forEach(sec => {
+      if (!sec || sec.active === false) return;
+      const id = String(sec.id || sec.name || '');
+      if (id) sectionMap.set(id, formatBilingualText(sec.name || id));
+    });
+
+    const nightKey = getCurrentNightKey();
+    Object.values(window.PhantomState.posOrders || {}).forEach(o => {
+      if (!o || (o.nightKey && o.nightKey !== nightKey)) return;
+      const s = resolveSectionForTable(o.table, o);
+      if (!sectionMap.has(s.id)) sectionMap.set(s.id, s.name);
+    });
+
+    sel.innerHTML = '<option value="ALL">كل السيكشنات • All Sections</option>';
+    [...sectionMap.entries()].forEach(([id, label]) => {
+      sel.innerHTML += `<option value="${escapeHtml(id)}">${escapeHtml(label)}</option>`;
+    });
+    if (prev && sel.querySelector(`option[value="${prev}"]`)) {
+      sel.value = prev;
+    }
+  }
+
   function renderOrdersLog() {
+    if (!isLogUnlocked) {
+      updateLogLockUI();
+      return;
+    }
+    populateSectionFilterSelect();
+
     const container = document.getElementById('ordersLogContainer');
     if (!container) return;
     const searchTbl = normalizeTableId(document.getElementById('filterTableSearch')?.value || '');
+    const secFilter = String(document.getElementById('filterSectionSelect')?.value || 'ALL');
     const nightKey = getCurrentNightKey();
 
-    const list = Object.values(window.PhantomState.posOrders || {})
+    const nightOrders = Object.values(window.PhantomState.posOrders || {})
       .filter(o => {
         if (!o) return false;
         if (o.nightKey && o.nightKey !== nightKey) return false;
-        if (searchTbl && !normalizeTableId(o.table).includes(searchTbl)) return false;
+        const tbl = normalizeTableId(o.table);
+        if (searchTbl && !tbl.includes(searchTbl)) return false;
+        const sec = resolveSectionForTable(tbl, o);
+        if (secFilter !== 'ALL' && sec.id !== secFilter) return false;
         return true;
       })
-      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
-    if (!list.length) {
-      container.innerHTML = '<div style="text-align:center; color:#71717a; font-size:13px; padding:14px;">لا توجد أوردرات مسجلة لهذه الليلة بعد • No orders logged tonight yet.</div>';
+    if (!nightOrders.length) {
+      container.innerHTML = '<div style="text-align:center; color:#71717a; font-size:13px; padding:14px;">لا توجد أوردرات مطابقة في تقرير هذه الليلة • No orders match this filter tonight.</div>';
       return;
     }
 
-    container.innerHTML = list.map(o => {
-      const serialStr = `#${String(o.serialNum || 1).padStart(3, '0')}`;
-      const printBadge = (Number(o.printedCount) || 0) > 0
-        ? `<span class="badge" style="background:#0c4a6e; color:#7dd3fc;">🖨️ طُبع على الشاشة • Printed (${o.printedCount}x)</span>`
-        : `<span class="badge" style="background:#27272f; color:#fbbf24;">⏳ مرسل للشاشة • Sent to POS</span>`;
+    const sectionsGrouped = new Map();
+    nightOrders.forEach(o => {
+      const tbl = normalizeTableId(o.table) || '---';
+      const sec = resolveSectionForTable(tbl, o);
+      if (!sectionsGrouped.has(sec.id)) {
+        sectionsGrouped.set(sec.id, {
+          sectionId: sec.id,
+          sectionName: sec.name,
+          tablesMap: new Map(),
+          ordersCount: 0
+        });
+      }
+      const secGroup = sectionsGrouped.get(sec.id);
+      secGroup.ordersCount += 1;
 
-      const omegaBadge = o.enteredInOmega
-        ? `<span class="badge" style="background:#14532d; color:#86efac;">✅ مُدخل على Omega • Entered</span>`
-        : `<span class="badge" style="background:#451a03; color:#fde68a;">⚠️ بانتظار الكاشير • Pending Omega</span>`;
+      if (!secGroup.tablesMap.has(tbl)) {
+        secGroup.tablesMap.set(tbl, {
+          table: tbl,
+          orders: []
+        });
+      }
+      secGroup.tablesMap.get(tbl).orders.push(o);
+    });
+
+    const htmlSections = [...sectionsGrouped.values()].map(secGroup => {
+      const sortedTables = [...secGroup.tablesMap.values()].sort((a, b) => compareTableIds(a.table, b.table));
+      const tablesHtml = sortedTables.map(tGroup => {
+        const entriesHtml = tGroup.orders.map(o => {
+          const serialStr = `#${String(o.serialNum || 1).padStart(3, '0')}`;
+          const printBadge = (Number(o.printedCount) || 0) > 0
+            ? `<span class="badge" style="background:#0c4a6e; color:#7dd3fc;">🖨️ مطبوع • Printed (${o.printedCount}x)</span>`
+            : `<span class="badge" style="background:#27272f; color:#fbbf24;">⏳ مرسل • Sent</span>`;
+          const omegaBadge = o.enteredInOmega
+            ? `<span class="badge" style="background:#14532d; color:#86efac;">✅ Omega</span>`
+            : `<span class="badge" style="background:#451a03; color:#fde68a;">⚠️ بانتظار Omega • Pending</span>`;
+
+          return `
+            <div class="order-entry-row">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <strong class="gold" style="font-size:13px;">${serialStr}</strong>
+                  <span class="order-entry-time">🕒 ${escapeHtml(o.timeStr || '--:--')}</span>
+                  ${printBadge}
+                  ${omegaBadge}
+                </div>
+                <span style="font-size:11px; color:#a1a1aa;">${escapeHtml(formatBilingualText(o.waiterName || ''))}</span>
+              </div>
+              <div class="order-entry-items">${escapeHtml(o.itemsText || '')}${o.notes ? `\n📝 ملاحظة • Note: ${escapeHtml(o.notes)}` : ''}</div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="table-report-card">
+            <div class="table-report-top">
+              <strong style="font-size:15px; color:#f4f4f5;">🪑 طاولة • Table #${escapeHtml(tGroup.table)}</strong>
+              <span class="badge" style="background:#1f1f29; color:#fde68a; border:1px solid #353545;">
+                ${tGroup.orders.length} أوردر • Orders
+              </span>
+            </div>
+            ${entriesHtml}
+          </div>
+        `;
+      }).join('');
 
       return `
-        <div class="order-log-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <strong class="gold" style="font-size:15px;">${serialStr} • طاولة / Table #${escapeHtml(o.table)}</strong>
-              ${printBadge}
-              ${omegaBadge}
-            </div>
-            <span style="font-size:11px; color:#a1a1aa;">${escapeHtml(o.timeStr || '')}</span>
+        <div class="section-report-group">
+          <div class="section-report-header">
+            <strong style="font-size:14px; color:#38bdf8;">📍 ${escapeHtml(secGroup.sectionName)}</strong>
+            <span class="badge" style="background:#0c4a6e; color:#7dd3fc;">
+              ${sortedTables.length} طاولة • Tables • ${secGroup.ordersCount} أوردر • Orders
+            </span>
           </div>
-          <div style="font-size:12px; color:#a1a1aa; margin-top:4px;">الويتر • Waiter: ${escapeHtml(formatBilingualText(o.waiterName || ''))}</div>
-          <div class="order-items-box">${escapeHtml(o.itemsText || '')}${o.notes ? `\n📝 ملاحظة • Note: ${escapeHtml(o.notes)}` : ''}</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            ${tablesHtml}
+          </div>
         </div>
       `;
     }).join('');
+
+    const totalOrdersCount = nightOrders.length;
+    const uniqueTablesCount = new Set(nightOrders.map(o => normalizeTableId(o.table))).size;
+
+    container.innerHTML = `
+      <div class="cart-summary-bar" style="margin-bottom:4px;">
+        <span>الليلة • Night: <strong style="color:#fde68a;">${escapeHtml(nightKey)}</strong></span>
+        <span>إجمالي الطاولات • Tables: <strong class="gold">${uniqueTablesCount}</strong></span>
+        <span>إجمالي الأوردرات • Orders: <strong style="color:#4ade80;">${totalOrdersCount}</strong></span>
+      </div>
+      ${htmlSections}
+    `;
   }
 
   document.addEventListener('click', (e) => {
@@ -1017,6 +1234,7 @@
     }
     document.getElementById('testWaiterLabel').innerText = formatWaiterName(activeTestWaiterId);
     seedDefaultMenuIfEmpty();
+    updateLogLockUI();
     renderWaiterTablesGrid();
     renderOrdersLog();
   }
@@ -1025,3 +1243,4 @@
 </script>
 </body>
 </html>
+
