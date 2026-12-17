@@ -19,7 +19,6 @@
   input:focus, select:focus { border-color: #d4af37; }
   .badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
 
-  /* شبكة طاولات الويتر الرئيسية */
   .tables-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .table-tile {
     background: #0d0d11;
@@ -43,7 +42,6 @@
   .table-sub { font-size: 11px; color: #a1a1aa; font-weight: 700; }
   .table-order-count { font-size: 10px; background: #0c4a6e; color: #7dd3fc; padding: 2px 8px; border-radius: 999px; font-weight: 800; margin-top: 2px; }
 
-  /* نافذة طلب الطاولة المنبثقة */
   .order-modal-backdrop {
     display: none;
     position: fixed;
@@ -70,13 +68,13 @@
   .cat-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
   .cat-tab { background: #1a1a22; border: 1px solid #2e2e3a; color: #d4d4d8; padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
   .cat-tab.active { background: #d4af37; color: #09090b; border-color: #d4af37; }
-  .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 290px; overflow-y: auto; padding-left: 2px; }
-  .menu-item-btn { background: #0d0d11; border: 1px solid #2c2c38; border-radius: 12px; padding: 11px; text-align: right; color: #f4f4f5; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; position: relative; min-height: 66px; }
+  .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 300px; overflow-y: auto; padding-left: 2px; }
+  .menu-item-btn { background: #0d0d11; border: 1px solid #2c2c38; border-radius: 12px; padding: 11px; text-align: right; color: #f4f4f5; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; position: relative; min-height: 76px; }
   .menu-item-btn:active { border-color: #d4af37; transform: scale(0.98); }
   .menu-item-btn.in-cart { border-color: #d4af37; background: #1d190e; }
   .cart-qty-pill { position: absolute; top: 8px; left: 8px; background: #d4af37; color: #09090b; font-weight: 900; font-size: 11px; padding: 2px 7px; border-radius: 999px; }
   .cart-box { background: #0d0d11; border: 1px solid #2e2e38; border-radius: 12px; padding: 11px; margin-top: 10px; }
-  .cart-summary-bar { display: flex; justify-content: space-between; align-items: center; background: #17171d; border: 1px solid #2c2c38; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 12px; }
+  .cart-summary-bar { display: flex; justify-content: space-between; align-items: center; background: #17171d; border: 1px solid #2c2c38; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 12px; gap: 6px; flex-wrap: wrap; }
   .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #1f1f27; }
   .cart-row:last-child { border-bottom: none; }
   .qty-ctrl { display: inline-flex; align-items: center; gap: 6px; }
@@ -85,7 +83,6 @@
   .order-items-box { background: #141418; border-right: 3px solid #d4af37; border-radius: 8px; padding: 9px 11px; margin: 8px 0; white-space: pre-wrap; font-size: 13px; line-height: 1.55; }
   .toast-banner { display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 13px; z-index: 999; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
 
-  /* تنسيق الطباعة الحرارية 80mm بالعربي والإنجليش */
   #printSlipContainer { display: none; }
   @page {
     size: 80mm auto;
@@ -171,7 +168,6 @@
 <body>
 
 <div style="max-width:600px; margin:0 auto; padding:14px;">
-  <!-- ترويسة الويتر -->
   <div class="card" style="border-color:#d4af37;">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
       <div>
@@ -189,7 +185,6 @@
     </div>
   </div>
 
-  <!-- الصفحة الأساسية: طاولات الويتر فقط بدون فتح الخيارات -->
   <div class="card">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
       <h3 style="margin:0; font-size:15px; color:#d4af37;">🪑 اضغط على الطاولة لفتح خيارات الأوردر • Tap Table to Order</h3>
@@ -200,7 +195,6 @@
     <div id="waiterTablesGrid" class="tables-grid"></div>
   </div>
 
-  <!-- سجل التاب للمراجعة -->
   <div class="card">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
       <h3 style="margin:0; font-size:15px; color:#38bdf8;">
@@ -212,7 +206,6 @@
   </div>
 </div>
 
-<!-- نافذة الأوردر: تفتح فقط عند اختيار طاولة وتغلق تلقائياً بعد الإرسال -->
 <div id="tableOrderModal" class="order-modal-backdrop" role="dialog" aria-modal="true">
   <div class="order-modal-sheet">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid #27272f; padding-bottom:10px; margin-bottom:12px;">
@@ -242,7 +235,7 @@
     <div class="cart-box">
       <div class="cart-summary-bar">
         <span>إجمالي القطع • Total Qty: <strong id="cartTotalQty" class="gold">0</strong></span>
-        <span>المجموع التقديري • Est. Total: <strong id="cartTotalPrice" style="color:#4ade80;">0</strong></span>
+        <span>المجموع التقديري • Est. Total: <strong id="cartTotalPrice" style="color:#4ade80;">0 درهم • 0 AED</strong></span>
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -306,40 +299,71 @@
   };
 
   const DEFAULT_MENU_ITEMS = {
-    'G_VODKA_PINE': { id: 'G_VODKA_PINE', name: 'فودكا أناناس • Vodka Pineapple', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_VODKA_CRAN': { id: 'G_VODKA_CRAN', name: 'فودكا كرامبري • Vodka Cranberry', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_VODKA_APPL': { id: 'G_VODKA_APPL', name: 'فودكا تفاح • Vodka Apple', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_VODKA_RB': { id: 'G_VODKA_RB', name: 'فودكا ريد بول • Vodka Red Bull', category: 'كاسات • Glasses', price: 55, active: true },
-    'G_VODKA_BB': { id: 'G_VODKA_BB', name: 'فودكا بوم بوم • Vodka Boom Boom', category: 'كاسات • Glasses', price: 55, active: true },
-    'G_VODKA': { id: 'G_VODKA', name: 'فودكا • Vodka', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_VODKA_7UP': { id: 'G_VODKA_7UP', name: 'فودكا سفن أب • Vodka 7UP', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_WHISKY_PINE': { id: 'G_WHISKY_PINE', name: 'ويسكي أناناس • Whisky Pineapple', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_WHISKY_CRAN': { id: 'G_WHISKY_CRAN', name: 'ويسكي كرامبري • Whisky Cranberry', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_WHISKY_APPL': { id: 'G_WHISKY_APPL', name: 'ويسكي تفاح • Whisky Apple', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_WHISKY_RB': { id: 'G_WHISKY_RB', name: 'ويسكي ريد بول • Whisky Red Bull', category: 'كاسات • Glasses', price: 55, active: true },
-    'G_WHISKY_BB': { id: 'G_WHISKY_BB', name: 'ويسكي بوم بوم • Whisky Boom Boom', category: 'كاسات • Glasses', price: 55, active: true },
-    'G_WHISKY_C': { id: 'G_WHISKY_C', name: 'ويسكي سي • Whisky C', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_WHISKY': { id: 'G_WHISKY', name: 'ويسكي • Whisky', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_WHISKY_COLA': { id: 'G_WHISKY_COLA', name: 'ويسكي كولا • Whisky Cola', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_SEX_BEACH': { id: 'G_SEX_BEACH', name: 'سكس أون ذا بيتش • Sex on the Beach', category: 'كاسات • Glasses', price: 70, active: true },
-    'G_LONG_ISLAND': { id: 'G_LONG_ISLAND', name: 'لونغ آيلند • Long Island', category: 'كاسات • Glasses', price: 70, active: true },
-    'G_BOULEVARD': { id: 'G_BOULEVARD', name: 'بوليفارد • Boulevard', category: 'كاسات • Glasses', price: 70, active: true },
-    'G_7UP': { id: 'G_7UP', name: 'سفن أب • 7UP', category: 'كاسات • Glasses', price: 15, active: true },
-    'G_COLA': { id: 'G_COLA', name: 'كولا • Cola', category: 'كاسات • Glasses', price: 15, active: true },
+    'G_VODKA_PINE': { id: 'G_VODKA_PINE', name: 'فودكا أناناس • Vodka Pineapple', nameAr: 'فودكا أناناس', nameEn: 'Vodka Pineapple', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_VODKA_CRAN': { id: 'G_VODKA_CRAN', name: 'فودكا كرامبري • Vodka Cranberry', nameAr: 'فودكا كرامبري', nameEn: 'Vodka Cranberry', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_VODKA_APPL': { id: 'G_VODKA_APPL', name: 'فودكا تفاح • Vodka Apple', nameAr: 'فودكا تفاح', nameEn: 'Vodka Apple', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_VODKA_RB': { id: 'G_VODKA_RB', name: 'فودكا ريد بول • Vodka Red Bull', nameAr: 'فودكا ريد بول', nameEn: 'Vodka Red Bull', category: 'كاسات • Glasses', price: 55, active: true },
+    'G_VODKA_BB': { id: 'G_VODKA_BB', name: 'فودكا بوم بوم • Vodka Boom Boom', nameAr: 'فودكا بوم بوم', nameEn: 'Vodka Boom Boom', category: 'كاسات • Glasses', price: 55, active: true },
+    'G_VODKA': { id: 'G_VODKA', name: 'فودكا • Vodka', nameAr: 'فودكا', nameEn: 'Vodka', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_VODKA_7UP': { id: 'G_VODKA_7UP', name: 'فودكا سفن أب • Vodka 7UP', nameAr: 'فودكا سفن أب', nameEn: 'Vodka 7UP', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_WHISKY_PINE': { id: 'G_WHISKY_PINE', name: 'ويسكي أناناس • Whisky Pineapple', nameAr: 'ويسكي أناناس', nameEn: 'Whisky Pineapple', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_WHISKY_CRAN': { id: 'G_WHISKY_CRAN', name: 'ويسكي كرامبري • Whisky Cranberry', nameAr: 'ويسكي كرامبري', nameEn: 'Whisky Cranberry', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_WHISKY_APPL': { id: 'G_WHISKY_APPL', name: 'ويسكي تفاح • Whisky Apple', nameAr: 'ويسكي تفاح', nameEn: 'Whisky Apple', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_WHISKY_RB': { id: 'G_WHISKY_RB', name: 'ويسكي ريد بول • Whisky Red Bull', nameAr: 'ويسكي ريد بول', nameEn: 'Whisky Red Bull', category: 'كاسات • Glasses', price: 55, active: true },
+    'G_WHISKY_BB': { id: 'G_WHISKY_BB', name: 'ويسكي بوم بوم • Whisky Boom Boom', nameAr: 'ويسكي بوم بوم', nameEn: 'Whisky Boom Boom', category: 'كاسات • Glasses', price: 55, active: true },
+    'G_WHISKY_C': { id: 'G_WHISKY_C', name: 'ويسكي سي • Whisky C', nameAr: 'ويسكي سي', nameEn: 'Whisky C', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_WHISKY': { id: 'G_WHISKY', name: 'ويسكي • Whisky', nameAr: 'ويسكي', nameEn: 'Whisky', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_WHISKY_COLA': { id: 'G_WHISKY_COLA', name: 'ويسكي كولا • Whisky Cola', nameAr: 'ويسكي كولا', nameEn: 'Whisky Cola', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_SEX_BEACH': { id: 'G_SEX_BEACH', name: 'سكس أون ذا بيتش • Sex on the Beach', nameAr: 'سكس أون ذا بيتش', nameEn: 'Sex on the Beach', category: 'كاسات • Glasses', price: 70, active: true },
+    'G_LONG_ISLAND': { id: 'G_LONG_ISLAND', name: 'لونغ آيلند • Long Island', nameAr: 'لونغ آيلند', nameEn: 'Long Island', category: 'كاسات • Glasses', price: 70, active: true },
+    'G_BOULEVARD': { id: 'G_BOULEVARD', name: 'بوليفارد • Boulevard', nameAr: 'بوليفارد', nameEn: 'Boulevard', category: 'كاسات • Glasses', price: 70, active: true },
+    'G_7UP': { id: 'G_7UP', name: 'سفن أب • 7UP', nameAr: 'سفن أب', nameEn: '7UP', category: 'كاسات • Glasses', price: 15, active: true },
+    'G_COLA': { id: 'G_COLA', name: 'كولا • Cola', nameAr: 'كولا', nameEn: 'Cola', category: 'كاسات • Glasses', price: 15, active: true },
 
-    'S_SEX_BEACH': { id: 'S_SEX_BEACH', name: 'سكس أون ذا بيتش (شوت) • Sex on the Beach Shot', category: 'شوتات • Shots', price: 0, active: true },
-    'S_BLUE_KAMI': { id: 'S_BLUE_KAMI', name: 'بلو كاميكازي • Blue Kamikaze', category: 'شوتات • Shots', price: 0, active: true },
-    'S_B52': { id: 'S_B52', name: 'B52 • بي 52', category: 'شوتات • Shots', price: 0, active: true },
-    'S_DOUDOU': { id: 'S_DOUDOU', name: 'Dou Dou • دودو', category: 'شوتات • Shots', price: 0, active: true },
-    'S_SAMBUCA': { id: 'S_SAMBUCA', name: 'سامبوكا • Sambuca', category: 'شوتات • Shots', price: 0, active: true },
-    'S_TEQUILA': { id: 'S_TEQUILA', name: 'تيكيلا • Tequila', category: 'شوتات • Shots', price: 0, active: true },
+    'S_SEX_BEACH': { id: 'S_SEX_BEACH', name: 'سكس أون ذا بيتش (شوت) • Sex on the Beach Shot', nameAr: 'سكس أون ذا بيتش (شوت)', nameEn: 'Sex on the Beach Shot', category: 'شوتات • Shots', price: 0, active: true },
+    'S_BLUE_KAMI': { id: 'S_BLUE_KAMI', name: 'بلو كاميكازي • Blue Kamikaze', nameAr: 'بلو كاميكازي', nameEn: 'Blue Kamikaze', category: 'شوتات • Shots', price: 0, active: true },
+    'S_B52': { id: 'S_B52', name: 'B52 • بي 52', nameAr: 'بي 52', nameEn: 'B52', category: 'شوتات • Shots', price: 0, active: true },
+    'S_DOUDOU': { id: 'S_DOUDOU', name: 'Dou Dou • دودو', nameAr: 'دودو', nameEn: 'Dou Dou', category: 'شوتات • Shots', price: 0, active: true },
+    'S_SAMBUCA': { id: 'S_SAMBUCA', name: 'سامبوكا • Sambuca', nameAr: 'سامبوكا', nameEn: 'Sambuca', category: 'شوتات • Shots', price: 0, active: true },
+    'S_TEQUILA': { id: 'S_TEQUILA', name: 'تيكيلا • Tequila', nameAr: 'تيكيلا', nameEn: 'Tequila', category: 'شوتات • Shots', price: 0, active: true },
 
-    'B_ABSOLUT': { id: 'B_ABSOLUT', name: 'أبسولوت • Absolut', category: 'بوتل • Bottles', price: 800, active: true },
-    'B_GREY_GOOSE_75': { id: 'B_GREY_GOOSE_75', name: 'غري غوز (75) • Grey Goose 75cl', category: 'بوتل • Bottles', price: 1000, active: true },
-    'B_GREY_GOOSE_LG': { id: 'B_GREY_GOOSE_LG', name: 'غري غوز (كبير) • Grey Goose Large', category: 'بوتل • Bottles', price: 1200, active: true },
-    'B_BLACK_LABEL': { id: 'B_BLACK_LABEL', name: 'بلاك لايبل • Black Label', category: 'بوتل • Bottles', price: 1000, active: true },
-    'B_RED_LABEL': { id: 'B_RED_LABEL', name: 'ريد لايبل • Red Label', category: 'بوتل • Bottles', price: 800, active: true },
-    'B_JACK_DANIELS': { id: 'B_JACK_DANIELS', name: 'جاك دانييلز • Jack Daniel\'s', category: 'بوتل • Bottles', price: 800, active: true }
+    'B_ABSOLUT': { id: 'B_ABSOLUT', name: 'أبسولوت • Absolut', nameAr: 'أبسولوت', nameEn: 'Absolut', category: 'بوتل • Bottles', price: 800, active: true },
+    'B_GREY_GOOSE_75': { id: 'B_GREY_GOOSE_75', name: 'غري غوز (75) • Grey Goose 75cl', nameAr: 'غري غوز (75)', nameEn: 'Grey Goose 75cl', category: 'بوتل • Bottles', price: 1000, active: true },
+    'B_GREY_GOOSE_LG': { id: 'B_GREY_GOOSE_LG', name: 'غري غوز (كبير) • Grey Goose Large', nameAr: 'غري غوز (كبير)', nameEn: 'Grey Goose Large', category: 'بوتل • Bottles', price: 1200, active: true },
+    'B_BLACK_LABEL': { id: 'B_BLACK_LABEL', name: 'بلاك لايبل • Black Label', nameAr: 'بلاك لايبل', nameEn: 'Black Label', category: 'بوتل • Bottles', price: 1000, active: true },
+    'B_RED_LABEL': { id: 'B_RED_LABEL', name: 'ريد لايبل • Red Label', nameAr: 'ريد لايبل', nameEn: 'Red Label', category: 'بوتل • Bottles', price: 800, active: true },
+    'B_JACK_DANIELS': { id: 'B_JACK_DANIELS', name: 'جاك دانييلز • Jack Daniel\'s', nameAr: 'جاك دانييلز', nameEn: 'Jack Daniel\'s', category: 'بوتل • Bottles', price: 800, active: true }
+  };
+
+  const TERM_TRANSLATIONS = {
+    'فودكا': 'Vodka',
+    'أناناس': 'Pineapple',
+    'كرامبري': 'Cranberry',
+    'تفاح': 'Apple',
+    'ريد بول': 'Red Bull',
+    'بوم بوم': 'Boom Boom',
+    'سفن أب': '7UP',
+    'ويسكي': 'Whisky',
+    'كولا': 'Cola',
+    'سكس أون ذا بيتش': 'Sex on the Beach',
+    'لونغ آيلند': 'Long Island',
+    'بوليفارد': 'Boulevard',
+    'شوت': 'Shot',
+    'شوتات': 'Shots',
+    'بلو كاميكازي': 'Blue Kamikaze',
+    'دودو': 'Dou Dou',
+    'سامبوكا': 'Sambuca',
+    'تيكيلا': 'Tequila',
+    'أبسولوت': 'Absolut',
+    'غري غوز': 'Grey Goose',
+    'كبير': 'Large',
+    'بلاك لايبل': 'Black Label',
+    'ريد لايبل': 'Red Label',
+    'جاك دانييلز': 'Jack Daniel\'s',
+    'كاسات': 'Glasses',
+    'بوتل': 'Bottles',
+    'أخرى': 'Other',
+    'الكل': 'All'
   };
 
   function safeGet(k) {
@@ -358,6 +382,68 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
   }
+  function hasArabic(str) {
+    return /[\u0600-\u06FF]/.test(String(str || ''));
+  }
+  function hasLatin(str) {
+    return /[A-Za-z]/.test(String(str || ''));
+  }
+  function translatePhraseFallback(raw) {
+    let text = String(raw || '').trim();
+    if (!text) return '';
+    if (TERM_TRANSLATIONS[text]) return TERM_TRANSLATIONS[text];
+    if (hasArabic(text) && !hasLatin(text)) {
+      let translated = text;
+      Object.entries(TERM_TRANSLATIONS)
+        .sort((a, b) => b[0].length - a[0].length)
+        .forEach(([ar, en]) => {
+          translated = translated.replaceAll(ar, en);
+        });
+      translated = translated.replace(/\s+/g, ' ').trim();
+      return hasLatin(translated) ? translated : 'Item';
+    }
+    if (hasLatin(text) && !hasArabic(text)) {
+      let translated = text;
+      Object.entries(TERM_TRANSLATIONS)
+        .sort((a, b) => b[1].length - a[1].length)
+        .forEach(([ar, en]) => {
+          const re = new RegExp(`\\b${en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
+          translated = translated.replace(re, ar);
+        });
+      translated = translated.replace(/\s+/g, ' ').trim();
+      return hasArabic(translated) ? translated : 'صنف';
+    }
+    return '';
+  }
+
+  function formatBilingualText(raw, explicitAr = '', explicitEn = '') {
+    if (explicitAr && explicitEn) {
+      return `${String(explicitAr).trim()} • ${String(explicitEn).trim()}`;
+    }
+    const clean = String(raw || '').trim();
+    if (!clean) return '';
+    if (clean.includes('•')) {
+      const parts = clean.split('•').map(p => p.trim()).filter(Boolean);
+      if (parts.length >= 2) {
+        return `${parts[0]} • ${parts.slice(1).join(' • ')}`;
+      }
+    }
+    const fallback = translatePhraseFallback(clean);
+    if (!fallback) return clean;
+    if (hasArabic(clean) && !hasLatin(clean)) {
+      return `${clean} • ${fallback}`;
+    }
+    if (hasLatin(clean) && !hasArabic(clean)) {
+      return `${fallback} • ${clean}`;
+    }
+    return clean;
+  }
+
+  function formatBilingualPrice(amount) {
+    const val = Math.max(0, Number(amount) || 0);
+    return `${val} درهم • ${val} AED`;
+  }
+
   function compareTableIds(a, b) {
     const ka = normalizeTableId(a);
     const kb = normalizeTableId(b);
@@ -403,13 +489,53 @@
     safeSet(PHANTOM_ROOM, JSON.stringify(window.PhantomState));
   }
 
+  function normalizeMenuMap(rawMap) {
+    const src = rawMap && typeof rawMap === 'object' ? rawMap : {};
+    const out = {};
+    let changed = false;
+
+    Object.entries(DEFAULT_MENU_ITEMS).forEach(([defId, defItem]) => {
+      const existing = src[defId];
+      if (!existing) {
+        out[defId] = { ...defItem };
+        changed = true;
+      } else {
+        const biName = formatBilingualText(existing.name || defItem.name, existing.nameAr || defItem.nameAr, existing.nameEn || defItem.nameEn);
+        const biCat = formatBilingualText(existing.category || defItem.category);
+        if (existing.name !== biName || existing.category !== biCat) changed = true;
+        out[defId] = {
+          ...defItem,
+          ...existing,
+          id: defId,
+          name: biName,
+          category: biCat
+        };
+      }
+    });
+
+    Object.entries(src).forEach(([id, item]) => {
+      if (!item || DEFAULT_MENU_ITEMS[id]) return;
+      const biName = formatBilingualText(item.name, item.nameAr, item.nameEn);
+      const biCat = formatBilingualText(item.category || 'أخرى • Other');
+      if (item.name !== biName || item.category !== biCat) changed = true;
+      out[id] = {
+        ...item,
+        id,
+        name: biName,
+        category: biCat
+      };
+    });
+
+    return { map: out, changed };
+  }
+
   function seedDefaultMenuIfEmpty() {
-    const current = window.PhantomState.menuItems || {};
-    if (Object.keys(current).length === 0) {
-      window.PhantomState.menuItems = JSON.parse(JSON.stringify(DEFAULT_MENU_ITEMS));
-      fbRoomRef.child('menuItems').set(window.PhantomState.menuItems).catch(() => {});
-      saveState();
+    const { map, changed } = normalizeMenuMap(window.PhantomState.menuItems || {});
+    window.PhantomState.menuItems = map;
+    if (changed) {
+      fbRoomRef.child('menuItems').set(map).catch(() => {});
     }
+    saveState();
   }
 
   fbRoomRef.on('value', (snap) => {
@@ -419,7 +545,9 @@
     if (remote.sections) window.PhantomState.sections = remote.sections;
     if (remote.tables) window.PhantomState.tables = remote.tables;
     if (remote.menuItems && Object.keys(remote.menuItems).length > 0) {
-      window.PhantomState.menuItems = remote.menuItems;
+      const { map, changed } = normalizeMenuMap(remote.menuItems);
+      window.PhantomState.menuItems = map;
+      if (changed) fbRoomRef.child('menuItems').set(map).catch(() => {});
     } else {
       seedDefaultMenuIfEmpty();
     }
@@ -446,7 +574,7 @@
   function formatWaiterName(wId) {
     if (BILINGUAL_WAITER_NAMES[wId]) return BILINGUAL_WAITER_NAMES[wId];
     const w = (window.PhantomState.waiters || {})[wId];
-    return (w && w.name) || wId || '---';
+    return formatBilingualText((w && w.name) || wId || '---');
   }
 
   function getWaiterSectionInfo(wId) {
@@ -488,7 +616,7 @@
     if (!grid) return;
 
     const sec = getWaiterSectionInfo(activeTestWaiterId);
-    const secLabel = sec && sec.name ? sec.name : 'سيكشن الويتر • Section';
+    const secLabel = sec && sec.name ? formatBilingualText(sec.name) : 'سيكشن الويتر • Section';
     let tables = getTablesForWaiter(activeTestWaiterId);
 
     if (!tables.length) {
@@ -511,7 +639,7 @@
   function openTableOrderModal(tableId) {
     const norm = normalizeTableId(tableId);
     activeModalTable = norm;
-    clearOrderDraft(true);
+    clearOrderDraft(false);
     selectedCategory = 'ALL';
     const searchEl = document.getElementById('menuSearchInput');
     if (searchEl) searchEl.value = '';
@@ -541,7 +669,7 @@
     const modal = document.getElementById('tableOrderModal');
     if (modal) modal.classList.remove('open');
     activeModalTable = '';
-    clearOrderDraft(true);
+    clearOrderDraft(false);
   }
 
   function updateModalTableBadge() {
@@ -567,9 +695,11 @@
 
   function addCartItem(itemId, name, price = 0) {
     const key = String(itemId);
+    const biName = formatBilingualText(name);
     if (!orderCart[key]) {
-      orderCart[key] = { id: key, name, price: Number(price) || 0, qty: 1 };
+      orderCart[key] = { id: key, name: biName, price: Number(price) || 0, qty: 1 };
     } else {
+      orderCart[key].name = biName;
       orderCart[key].qty += 1;
     }
     renderCartUI();
@@ -590,17 +720,15 @@
     const inp = document.getElementById('customManualItemInput');
     const txt = (inp.value || '').trim();
     if (!txt) return;
-    const key = 'CUSTOM_' + encodeURIComponent(txt.toLowerCase());
-    addCartItem(key, txt, 0);
+    const biName = formatBilingualText(txt);
+    const key = 'CUSTOM_' + encodeURIComponent(biName.toLowerCase());
+    addCartItem(key, biName, 0);
     inp.value = '';
   }
 
   function clearOrderDraft(keepNotes = false) {
     orderCart = {};
     if (!keepNotes) {
-      const notesEl = document.getElementById('orderNotesInput');
-      if (notesEl) notesEl.value = '';
-    } else {
       const notesEl = document.getElementById('orderNotesInput');
       if (notesEl) notesEl.value = '';
     }
@@ -621,25 +749,29 @@
     const totalPrice = entries.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 0)), 0);
 
     if (qtyEl) qtyEl.innerText = String(totalQty);
-    if (priceEl) priceEl.innerText = String(totalPrice);
+    if (priceEl) priceEl.innerText = formatBilingualPrice(totalPrice);
 
     if (!entries.length) {
       box.innerHTML = '<span style="color:#71717a;">لم يتم اختيار أي صنف بعد • No items selected yet.</span>';
       return;
     }
-    box.innerHTML = entries.map(item => `
-      <div class="cart-row">
-        <div>
-          <strong style="color:#f4f4f5; font-size:13px;">${escapeHtml(item.name)}</strong>
-          ${item.price > 0 ? `<span style="font-size:11px; color:#d4af37;"> (${item.price * item.qty})</span>` : ''}
+    box.innerHTML = entries.map(item => {
+      const biName = formatBilingualText(item.name);
+      const lineTotal = (Number(item.price) || 0) * (Number(item.qty) || 0);
+      return `
+        <div class="cart-row">
+          <div>
+            <strong style="color:#f4f4f5; font-size:13px;">${escapeHtml(biName)}</strong>
+            ${lineTotal > 0 ? `<div style="font-size:11px; color:#d4af37;">${escapeHtml(formatBilingualPrice(lineTotal))}</div>` : ''}
+          </div>
+          <div class="qty-ctrl">
+            <button type="button" class="qty-btn" data-action="qty-dec" data-id="${escapeHtml(item.id)}">-</button>
+            <span style="font-weight:900; min-width:22px; text-align:center; color:#d4af37;">${item.qty}</span>
+            <button type="button" class="qty-btn" data-action="qty-inc" data-id="${escapeHtml(item.id)}">+</button>
+          </div>
         </div>
-        <div class="qty-ctrl">
-          <button type="button" class="qty-btn" data-action="qty-dec" data-id="${escapeHtml(item.id)}">-</button>
-          <span style="font-weight:900; min-width:22px; text-align:center; color:#d4af37;">${item.qty}</span>
-          <button type="button" class="qty-btn" data-action="qty-inc" data-id="${escapeHtml(item.id)}">+</button>
-        </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
   function renderMenuGrid() {
@@ -648,8 +780,10 @@
     const search = (document.getElementById('menuSearchInput')?.value || '').trim().toLowerCase();
     const items = Object.values(window.PhantomState.menuItems || {}).filter(it => {
       if (!it || it.active === false) return false;
-      if (selectedCategory !== 'ALL' && it.category !== selectedCategory) return false;
-      if (search && !String(it.name || '').toLowerCase().includes(search)) return false;
+      const biCat = formatBilingualText(it.category || 'أخرى • Other');
+      if (selectedCategory !== 'ALL' && biCat !== selectedCategory) return false;
+      const biName = formatBilingualText(it.name, it.nameAr, it.nameEn).toLowerCase();
+      if (search && !biName.includes(search)) return false;
       return true;
     });
 
@@ -660,11 +794,13 @@
 
     grid.innerHTML = items.map(it => {
       const inCartQty = orderCart[it.id] ? orderCart[it.id].qty : 0;
+      const biName = formatBilingualText(it.name, it.nameAr, it.nameEn);
+      const priceStr = Number(it.price) > 0 ? formatBilingualPrice(it.price) : '0 درهم • 0 AED';
       return `
         <button type="button" class="menu-item-btn ${inCartQty > 0 ? 'in-cart' : ''}" data-action="add-menu-item" data-id="${escapeHtml(it.id)}">
           ${inCartQty > 0 ? `<span class="cart-qty-pill">${inCartQty}x</span>` : ''}
-          <div style="font-size:13px; font-weight:800; line-height:1.35;">${escapeHtml(it.name)}</div>
-          <div style="font-size:11px; color:#a1a1aa;">${Number(it.price) > 0 ? `${it.price}` : escapeHtml(String(it.category || '').trim())}</div>
+          <div style="font-size:13px; font-weight:800; line-height:1.35;">${escapeHtml(biName)}</div>
+          <div style="font-size:11px; color:#d4af37; font-weight:700;">${escapeHtml(priceStr)}</div>
         </button>
       `;
     }).join('');
@@ -673,7 +809,7 @@
   function renderMenuUI() {
     const tabsBox = document.getElementById('menuCategoryTabs');
     const items = Object.values(window.PhantomState.menuItems || {}).filter(it => it && it.active !== false);
-    const cats = ['ALL', ...new Set(items.map(it => it.category).filter(Boolean))];
+    const cats = ['ALL', ...new Set(items.map(it => formatBilingualText(it.category || 'أخرى • Other')).filter(Boolean))];
     if (!cats.includes(selectedCategory)) selectedCategory = 'ALL';
 
     if (tabsBox) {
@@ -707,7 +843,7 @@
         <div class="slip-title">PHANTOM CLUB</div>
         <div class="slip-meta">
           <div>أوردر • Order: <strong>${serialStr}</strong> &nbsp;|&nbsp; طاولة • Table: <strong style="font-size:15px;">#${escapeHtml(orderObj.table)}</strong></div>
-          <div>الويتر • Waiter: <strong>${escapeHtml(orderObj.waiterName || '')}</strong></div>
+          <div>الويتر • Waiter: <strong>${escapeHtml(formatBilingualText(orderObj.waiterName || ''))}</strong></div>
           <div>الوقت • Time: ${escapeHtml(orderObj.timeStr || '')}</div>
         </div>
         <div class="slip-body">${escapeHtml(orderObj.itemsText || '')}</div>
@@ -725,7 +861,10 @@
     if (isSubmittingOrder) return;
     const customTbl = normalizeTableId(document.getElementById('orderCustomTableInput').value);
     const tableId = activeModalTable || customTbl;
-    const cartEntries = Object.values(orderCart);
+    const cartEntries = Object.values(orderCart).map(it => ({
+      ...it,
+      name: formatBilingualText(it.name)
+    }));
     const notes = (document.getElementById('orderNotesInput').value || '').trim();
 
     if (!tableId) {
@@ -748,7 +887,10 @@
       }
 
       const itemsText = cartEntries
-        .map(it => `${it.qty}x ${it.name}${it.price > 0 ? ` (${it.price * it.qty})` : ''}`)
+        .map(it => {
+          const lineTotal = (Number(it.price) || 0) * (Number(it.qty) || 0);
+          return `${it.qty}x ${it.name}${lineTotal > 0 ? ` (${formatBilingualPrice(lineTotal)})` : ''}`;
+        })
         .join('\n');
 
       const nightKey = getCurrentNightKey();
@@ -828,7 +970,7 @@
             </div>
             <span style="font-size:11px; color:#a1a1aa;">${escapeHtml(o.timeStr || '')}</span>
           </div>
-          <div style="font-size:12px; color:#a1a1aa; margin-top:4px;">الويتر • Waiter: ${escapeHtml(o.waiterName || '')}</div>
+          <div style="font-size:12px; color:#a1a1aa; margin-top:4px;">الويتر • Waiter: ${escapeHtml(formatBilingualText(o.waiterName || ''))}</div>
           <div class="order-items-box">${escapeHtml(o.itemsText || '')}${o.notes ? `\n📝 ملاحظة • Note: ${escapeHtml(o.notes)}` : ''}</div>
         </div>
       `;
