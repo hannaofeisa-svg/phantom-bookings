@@ -74,7 +74,7 @@
     </div>
 
     <div class="hint-box" style="margin-top:10px;">
-      <strong>فصل النسختين:</strong> يتم إرسال <strong>نسخة البارتندر</strong> أولاً ثم <strong>نسخة الكاشير</strong> كأمر طباعة مستقل بعد فترة قصيرة ليخرج كل وصل كورقة منفصلة.
+      <strong>فصل النسختين والسرعة:</strong> يتم إرسال <strong>نسخة البارتندر</strong> ثم <strong>نسخة الكاشير</strong> بفاصل سريع لتقليل التأخير، مع إبقاء المستمع نشطاً ومحاولة دفع الطابور كل ثانية.
     </div>
   </div>
 
@@ -180,25 +180,33 @@
 
   function enqueueOrderSeparateCopies(orderObj, force = false) {
     if (!orderObj || !orderObj.id) return;
-    const barJobKey = `${orderObj.id}:BAR`;
-    const cashierJobKey = `${orderObj.id}:CASHIER`;
+    const barKey = `${orderObj.id}:BAR`;
+    const cashierKey = `${orderObj.id}:CASHIER`;
 
-    if (force || !queuedJobs.has(barJobKey)) {
-      queuedJobs.add(barJobKey);
+    if (force || !queuedJobs.has(barKey)) {
+      queuedJobs.add(barKey);
       printQueue.push({
         orderObj,
         copyType: 'BAR',
         html: buildSingleCopyHtml(orderObj, 'النسخة 1: للبارتندر • BAR COPY', 'تجهيز الطلب وتسليمه للويتر • Prepare & Serve to Waiter')
       });
     }
-    if (force || !queuedJobs.has(cashierJobKey)) {
-      queuedJobs.add(cashierJobKey);
+    if (force || !queuedJobs.has(cashierKey)) {
+      queuedJobs.add(cashierKey);
       printQueue.push({
         orderObj,
         copyType: 'CASHIER',
         html: buildSingleCopyHtml(orderObj, 'النسخة 2: للكاشير • CASHIER / OMEGA', '[  ] تم الإدخال على طاولة Omega POS • Entered on Omega')
       });
     }
+
+    if (!force && (Number(orderObj.printedCount) || 0) === 0) {
+      fbRoomRef.child('posOrders').child(String(orderObj.id)).update({
+        printedCount: 1,
+        lastPrintedAt: Date.now()
+      }).catch(() => {});
+    }
+
     setQueueStatusLabel(`قيد الطباعة (${printQueue.length}) • Printing`, '#fde68a');
     processPrintQueue();
   }
@@ -218,9 +226,8 @@
   }
 
   function processPrintQueue() {
-    if (isPrintingNow) return;
-    if (!printQueue.length) {
-      setQueueStatusLabel('جاهز • Ready', '#4ade80');
+    if (isPrintingNow || !printQueue.length) {
+      if (!printQueue.length) setQueueStatusLabel('جاهز • Ready', '#4ade80');
       return;
     }
 
@@ -230,29 +237,21 @@
     if (slipBox) slipBox.innerHTML = job.html;
 
     const serialStr = `#${String(job.orderObj.serialNum || 1).padStart(3, '0')}`;
-    setQueueStatusLabel(`يطبع ${serialStr} (${job.copyType}) • Printing...`, '#fde68a');
+    setQueueStatusLabel(`يطبع ${serialStr} (${job.copyType})...`, '#fde68a');
 
-    if (job.copyType === 'CASHIER') {
-      const nextCount = (Number(job.orderObj.printedCount) || 0) + 1;
-      fbRoomRef.child('posOrders').child(String(job.orderObj.id)).update({
-        printedCount: nextCount,
-        lastPrintedAt: Date.now()
-      }).catch(() => {});
-    }
+    try {
+      window.print();
+    } catch (e) {}
 
+    const gapMs = job.copyType === 'BAR' ? 250 : 150;
     setTimeout(() => {
-      try {
-        window.print();
-      } catch (e) {}
-      setTimeout(() => {
-        isPrintingNow = false;
-        if (printQueue.length > 0) {
-          processPrintQueue();
-        } else {
-          setQueueStatusLabel('جاهز • Ready', '#4ade80');
-        }
-      }, 1800);
-    }, 120);
+      isPrintingNow = false;
+      if (printQueue.length > 0) {
+        processPrintQueue();
+      } else {
+        setQueueStatusLabel('جاهز • Ready', '#4ade80');
+      }
+    }, gapMs);
   }
 
   function reprintOrderManual(orderId) {
@@ -335,7 +334,7 @@
     if (autoPrintEnabled && !isPrintingNow && printQueue.length > 0) {
       processPrintQueue();
     }
-  }, 4000);
+  }, 1000);
 
   requestKeepAwake();
   fbRoomRef.child('posOrders').on('value', (snap) => {
