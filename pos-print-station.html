@@ -74,7 +74,7 @@
     </div>
 
     <div class="hint-box" style="margin-top:10px;">
-      <strong>فصل النسختين والسرعة:</strong> يتم إرسال <strong>نسخة البارتندر</strong> ثم <strong>نسخة الكاشير</strong> بفاصل سريع لتقليل التأخير، مع إبقاء المستمع نشطاً ومحاولة دفع الطابور كل ثانية.
+      <strong>وضع السرعة:</strong> يطبع نسخة البارتندر ثم الكاشير بفاصل سريع (<code>450ms</code>) دون انتظار طويل، ويلتقط أي أوردر غير مطبوع حتى لو صغّرت النافذة.
     </div>
   </div>
 
@@ -96,10 +96,11 @@
     firebase.initializeApp(FIREBASE_CONFIG);
   }
   const fbDb = firebase.database();
-  const fbRoomRef = fbDb.ref('phantom_club_state');
+  const fbOrdersRef = fbDb.ref('phantom_club_state/posOrders');
 
   let autoPrintEnabled = true;
   let posOrdersMap = {};
+  const autoPrintedOrderIds = new Set();
   const queuedJobs = new Set();
   const printQueue = [];
   let isPrintingNow = false;
@@ -151,7 +152,7 @@
       btn.innerText = autoPrintEnabled ? '⚡ Auto-Print: ON' : '⏸️ Auto-Print: OFF';
     }
     if (autoPrintEnabled) {
-      enqueueUnprintedLiveOrders();
+      enqueueUnprintedOrders();
       processPrintQueue();
     }
   }
@@ -178,56 +179,69 @@
     `;
   }
 
-  function enqueueOrderSeparateCopies(orderObj, force = false) {
+  function enqueueOrderCopies(orderObj, force = false) {
     if (!orderObj || !orderObj.id) return;
-    const barKey = `${orderObj.id}:BAR`;
-    const cashierKey = `${orderObj.id}:CASHIER`;
-
-    if (force || !queuedJobs.has(barKey)) {
-      queuedJobs.add(barKey);
-      printQueue.push({
-        orderObj,
+    const jobs = [
+      {
+        key: `${orderObj.id}:BAR`,
         copyType: 'BAR',
-        html: buildSingleCopyHtml(orderObj, 'النسخة 1: للبارتندر • BAR COPY', 'تجهيز الطلب وتسليمه للويتر • Prepare & Serve to Waiter')
-      });
-    }
-    if (force || !queuedJobs.has(cashierKey)) {
-      queuedJobs.add(cashierKey);
-      printQueue.push({
         orderObj,
+        force,
+        html: buildSingleCopyHtml(orderObj, 'النسخة 1: للبارتندر • BAR COPY', 'تجهيز الطلب وتسليمه للويتر • Prepare & Serve to Waiter')
+      },
+      {
+        key: `${orderObj.id}:CASHIER`,
         copyType: 'CASHIER',
+        orderObj,
+        force,
         html: buildSingleCopyHtml(orderObj, 'النسخة 2: للكاشير • CASHIER / OMEGA', '[  ] تم الإدخال على طاولة Omega POS • Entered on Omega')
-      });
-    }
+      }
+    ];
 
-    if (!force && (Number(orderObj.printedCount) || 0) === 0) {
-      fbRoomRef.child('posOrders').child(String(orderObj.id)).update({
+    let added = false;
+    jobs.forEach(j => {
+      if (force || !queuedJobs.has(j.key)) {
+        queuedJobs.add(j.key);
+        printQueue.push(j);
+        added = true;
+      }
+    });
+
+    if (added && !force && (Number(orderObj.printedCount) || 0) === 0) {
+      fbOrdersRef.child(String(orderObj.id)).update({
         printedCount: 1,
         lastPrintedAt: Date.now()
       }).catch(() => {});
     }
 
-    setQueueStatusLabel(`قيد الطباعة (${printQueue.length}) • Printing`, '#fde68a');
-    processPrintQueue();
+    if (added) {
+      setQueueStatusLabel(`قيد الطباعة (${printQueue.length}) • Printing`, '#fde68a');
+      processPrintQueue();
+    }
   }
 
-  function enqueueUnprintedLiveOrders() {
+  function enqueueUnprintedOrders() {
     if (!autoPrintEnabled) return;
     const nightKey = getCurrentNightKey();
-    const pendingOrders = Object.values(posOrdersMap || {})
-      .filter(o => {
-        if (!o || !o.id) return false;
-        if (o.nightKey && o.nightKey !== nightKey) return false;
-        return (Number(o.printedCount) || 0) === 0;
-      })
-      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    Object.values(posOrdersMap || {})
+      .filter(o => o && o.id && (!o.nightKey || o.nightKey === nightKey))
+      .filter(o => (Number(o.printedCount) || 0) === 0 && !autoPrintedOrderIds.has(o.id))
+      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+      .forEach(o => {
+        autoPrintedOrderIds.add(o.id);
+        enqueueOrderCopies(o, false);
+      });
+  }
 
-    pendingOrders.forEach(o => enqueueOrderSeparateCopies(o, false));
+  function triggerPrintNow() {
+    try {
+      window.print();
+    } catch (e) {}
   }
 
   function processPrintQueue() {
-    if (isPrintingNow || !printQueue.length) {
-      if (!printQueue.length) setQueueStatusLabel('جاهز • Ready', '#4ade80');
+    if (!autoPrintEnabled || isPrintingNow || !printQueue.length) {
+      if (!printQueue.length && !isPrintingNow) setQueueStatusLabel('جاهز • Ready', '#4ade80');
       return;
     }
 
@@ -239,11 +253,9 @@
     const serialStr = `#${String(job.orderObj.serialNum || 1).padStart(3, '0')}`;
     setQueueStatusLabel(`يطبع ${serialStr} (${job.copyType})...`, '#fde68a');
 
-    try {
-      window.print();
-    } catch (e) {}
+    triggerPrintNow();
 
-    const gapMs = job.copyType === 'BAR' ? 250 : 150;
+    const nextDelay = job.copyType === 'BAR' ? 450 : 250;
     setTimeout(() => {
       isPrintingNow = false;
       if (printQueue.length > 0) {
@@ -251,25 +263,25 @@
       } else {
         setQueueStatusLabel('جاهز • Ready', '#4ade80');
       }
-    }, gapMs);
+    }, nextDelay);
   }
 
   function reprintOrderManual(orderId) {
     const orderObj = posOrdersMap[orderId];
     if (!orderObj) return;
-    enqueueOrderSeparateCopies(orderObj, true);
+    enqueueOrderCopies(orderObj, true);
   }
 
   function toggleOmegaEntered(orderId, currentVal) {
     if (!orderId) return;
-    fbRoomRef.child('posOrders').child(String(orderId)).update({
+    fbOrdersRef.child(String(orderId)).update({
       enteredInOmega: !Boolean(currentVal)
     }).catch(() => {});
   }
 
   function flushPrintQueue() {
     fbDb.goOnline();
-    enqueueUnprintedLiveOrders();
+    enqueueUnprintedOrders();
     processPrintQueue();
     renderPosOrders();
   }
@@ -293,7 +305,7 @@
       const serialStr = `#${String(o.serialNum || 1).padStart(3, '0')}`;
       const printedTimes = Number(o.printedCount) || 0;
       const printBadge = printedTimes > 0
-        ? `<span class="badge" style="background:#0c4a6e; color:#7dd3fc;">🖨️ طُبع تلقائياً • Printed (${printedTimes}x)</span>`
+        ? `<span class="badge" style="background:#0c4a6e; color:#7dd3fc;">🖨️ طُبع • Printed (${printedTimes}x)</span>`
         : `<span class="badge" style="background:#451a03; color:#fde68a;">⚡ بانتظار الطباعة • Queued</span>`;
 
       const omegaBadge = o.enteredInOmega
@@ -323,26 +335,35 @@
     }).join('');
   }
 
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
-      requestKeepAwake();
-      flushPrintQueue();
-    }
-  });
+  function handleOrderSnap(snap) {
+    const o = snap.val();
+    if (!o) return;
+    const id = String(o.id || snap.key || '');
+    if (!id) return;
+    o.id = id;
+    posOrdersMap[id] = o;
+    renderPosOrders();
+    enqueueUnprintedOrders();
+  }
+
+  fbOrdersRef.on('child_added', handleOrderSnap);
+  fbOrdersRef.on('child_changed', handleOrderSnap);
 
   setInterval(() => {
-    if (autoPrintEnabled && !isPrintingNow && printQueue.length > 0) {
+    if (autoPrintEnabled) {
+      enqueueUnprintedOrders();
       processPrintQueue();
     }
-  }, 1000);
+  }, 1200);
 
-  requestKeepAwake();
-  fbRoomRef.child('posOrders').on('value', (snap) => {
-    posOrdersMap = snap.val() || {};
-    renderPosOrders();
-    enqueueUnprintedLiveOrders();
+  document.addEventListener('visibilitychange', () => {
+    requestKeepAwake();
+    fbDb.goOnline();
+    enqueueUnprintedOrders();
     processPrintQueue();
   });
+
+  requestKeepAwake();
 </script>
 </body>
 </html>
