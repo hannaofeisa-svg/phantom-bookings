@@ -11,9 +11,9 @@
   .gold { color: #d4af37; }
   .card { background: #141418; border: 1px solid #27272f; border-radius: 16px; padding: 15px; margin-bottom: 14px; }
   .btn { border: none; border-radius: 12px; padding: 9px 13px; font-weight: 700; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-  .btn-primary { background: linear-gradient(135deg, #d4af37, #b38b22); color: #09090b; }
   .btn-dark { background: #22222a; color: #e4e4e7; border: 1px solid #32323e; }
   .btn-ok { background: #15803d; color: #fff; }
+  .btn-primary { background: linear-gradient(135deg, #d4af37, #b38b22); color: #09090b; }
   .badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
   .order-card { background: #0d0d11; border: 1px solid #2b2b36; border-radius: 14px; padding: 13px; }
   .order-items { white-space: pre-wrap; background: #141418; border-right: 3px solid #d4af37; border-radius: 8px; padding: 9px 11px; margin: 8px 0; font-size: 13px; line-height: 1.55; }
@@ -41,13 +41,10 @@
     }
     .thermal-slip {
       width: 100%;
-      padding: 3mm 2mm;
+      padding: 3mm 2mm 10mm 2mm;
       color: #000;
       background: #fff;
-      page-break-after: always;
-      break-after: page;
     }
-    .thermal-slip:last-child { page-break-after: auto; break-after: auto; }
     .slip-copy-tag { text-align: center; font-size: 13px; font-weight: 900; border: 2px solid #000; padding: 3px 4px; margin-bottom: 5px; }
     .slip-title { text-align: center; font-size: 15px; font-weight: 900; margin: 2px 0; }
     .slip-meta { font-size: 12px; font-weight: 700; border-top: 1px dashed #000; border-bottom: 1px dashed #000; padding: 4px 0; margin: 5px 0; line-height: 1.5; }
@@ -71,17 +68,13 @@
         </div>
       </div>
       <div class="actions-row">
-        <button type="button" id="autoPrintToggleBtn" class="btn btn-ok" onclick="toggleAutoPrint()">
-          ⚡ Auto-Print: ON
-        </button>
-        <button type="button" class="btn btn-dark" onclick="flushPrintQueue()">
-          🔄 مزامنة وطباعة • Sync
-        </button>
+        <button type="button" id="autoPrintToggleBtn" class="btn btn-ok" onclick="toggleAutoPrint()">⚡ Auto-Print: ON</button>
+        <button type="button" class="btn btn-dark" onclick="flushPrintQueue()">🔄 مزامنة وطباعة • Sync</button>
       </div>
     </div>
 
     <div class="hint-box" style="margin-top:10px;">
-      <strong>ملاحظة تشغيل الطابعة بدون توقف • Zero-Click Tip:</strong> لضمان إرسال أمر الطباعة مباشرة للطابعة الحرارية دون الوقوف على نافذة المعاينة، شغّل متصفح جهاز الشاشة بالمعامل <code>--kiosk-printing</code> واجعل طابعة الـ 80mm هي الطابعة الافتراضية في النظام.
+      <strong>فصل النسختين:</strong> يتم إرسال <strong>نسخة البارتندر</strong> أولاً ثم <strong>نسخة الكاشير</strong> كأمر طباعة مستقل بعد فترة قصيرة ليخرج كل وصل كورقة منفصلة.
     </div>
   </div>
 
@@ -102,14 +95,15 @@
   if (!firebase.apps.length) {
     firebase.initializeApp(FIREBASE_CONFIG);
   }
-  const fbRoomRef = firebase.database().ref('phantom_club_state');
+  const fbDb = firebase.database();
+  const fbRoomRef = fbDb.ref('phantom_club_state');
 
-  const SCREEN_STARTED_AT = Date.now();
   let autoPrintEnabled = true;
   let posOrdersMap = {};
-  const queuedOrderIds = new Set();
+  const queuedJobs = new Set();
   const printQueue = [];
   let isPrintingNow = false;
+  let wakeLockSentinel = null;
 
   function escapeHtml(str) {
     return String(str || '')
@@ -141,6 +135,14 @@
     }
   }
 
+  async function requestKeepAwake() {
+    try {
+      if ('wakeLock' in navigator && !wakeLockSentinel) {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+      }
+    } catch (e) {}
+  }
+
   function toggleAutoPrint() {
     autoPrintEnabled = !autoPrintEnabled;
     const btn = document.getElementById('autoPrintToggleBtn');
@@ -154,15 +156,13 @@
     }
   }
 
-  function buildThermalSlipHtml(orderObj) {
-    const slipBox = document.getElementById('printSlipContainer');
-    if (!slipBox || !orderObj) return;
+  function buildSingleCopyHtml(orderObj, copyTitle, footerText) {
     const serialStr = `#${String(orderObj.serialNum || 1).padStart(3, '0')}`;
     const noteBlock = orderObj.notes
       ? `<div style="margin-top:5px; border-top:1px dashed #000; padding-top:4px; font-size:12px;">ملاحظة • Note: ${escapeHtml(orderObj.notes)}</div>`
       : '';
 
-    const buildCopy = (copyTitle, footerText) => `
+    return `
       <div class="thermal-slip">
         <div class="slip-copy-tag">${copyTitle}</div>
         <div class="slip-title">PHANTOM CLUB</div>
@@ -176,17 +176,29 @@
         <div class="slip-omega-box">${footerText}</div>
       </div>
     `;
-
-    slipBox.innerHTML =
-      buildCopy('النسخة 1: للبارتندر • BAR COPY', 'تجهيز الطلب وتسليمه للويتر • Prepare & Serve to Waiter') +
-      buildCopy('النسخة 2: للكاشير • CASHIER / OMEGA', '[  ] تم الإدخال على طاولة Omega POS • Entered on Omega');
   }
 
-  function enqueueOrderForInstantPrint(orderObj) {
+  function enqueueOrderSeparateCopies(orderObj, force = false) {
     if (!orderObj || !orderObj.id) return;
-    if (queuedOrderIds.has(orderObj.id)) return;
-    queuedOrderIds.add(orderObj.id);
-    printQueue.push(orderObj);
+    const barJobKey = `${orderObj.id}:BAR`;
+    const cashierJobKey = `${orderObj.id}:CASHIER`;
+
+    if (force || !queuedJobs.has(barJobKey)) {
+      queuedJobs.add(barJobKey);
+      printQueue.push({
+        orderObj,
+        copyType: 'BAR',
+        html: buildSingleCopyHtml(orderObj, 'النسخة 1: للبارتندر • BAR COPY', 'تجهيز الطلب وتسليمه للويتر • Prepare & Serve to Waiter')
+      });
+    }
+    if (force || !queuedJobs.has(cashierJobKey)) {
+      queuedJobs.add(cashierJobKey);
+      printQueue.push({
+        orderObj,
+        copyType: 'CASHIER',
+        html: buildSingleCopyHtml(orderObj, 'النسخة 2: للكاشير • CASHIER / OMEGA', '[  ] تم الإدخال على طاولة Omega POS • Entered on Omega')
+      });
+    }
     setQueueStatusLabel(`قيد الطباعة (${printQueue.length}) • Printing`, '#fde68a');
     processPrintQueue();
   }
@@ -194,17 +206,15 @@
   function enqueueUnprintedLiveOrders() {
     if (!autoPrintEnabled) return;
     const nightKey = getCurrentNightKey();
-    const freshOrders = Object.values(posOrdersMap || {})
+    const pendingOrders = Object.values(posOrdersMap || {})
       .filter(o => {
         if (!o || !o.id) return false;
         if (o.nightKey && o.nightKey !== nightKey) return false;
-        const alreadyPrinted = (Number(o.printedCount) || 0) > 0;
-        const createdAfterScreenOpen = (Number(o.createdAt) || 0) >= (SCREEN_STARTED_AT - 10000);
-        return !alreadyPrinted && createdAfterScreenOpen;
+        return (Number(o.printedCount) || 0) === 0;
       })
       .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
-    freshOrders.forEach(o => enqueueOrderForInstantPrint(o));
+    pendingOrders.forEach(o => enqueueOrderSeparateCopies(o, false));
   }
 
   function processPrintQueue() {
@@ -215,17 +225,22 @@
     }
 
     isPrintingNow = true;
-    const currentOrder = printQueue.shift();
-    setQueueStatusLabel(`يطبع #${String(currentOrder.serialNum || 1).padStart(3, '0')} • Printing...`, '#fde68a');
-    buildThermalSlipHtml(currentOrder);
+    const job = printQueue.shift();
+    const slipBox = document.getElementById('printSlipContainer');
+    if (slipBox) slipBox.innerHTML = job.html;
 
-    const nextCount = (Number(currentOrder.printedCount) || 0) + 1;
-    fbRoomRef.child('posOrders').child(String(currentOrder.id)).update({
-      printedCount: nextCount,
-      lastPrintedAt: Date.now()
-    }).catch(() => {});
+    const serialStr = `#${String(job.orderObj.serialNum || 1).padStart(3, '0')}`;
+    setQueueStatusLabel(`يطبع ${serialStr} (${job.copyType}) • Printing...`, '#fde68a');
 
-    const triggerImmediatePrint = () => {
+    if (job.copyType === 'CASHIER') {
+      const nextCount = (Number(job.orderObj.printedCount) || 0) + 1;
+      fbRoomRef.child('posOrders').child(String(job.orderObj.id)).update({
+        printedCount: nextCount,
+        lastPrintedAt: Date.now()
+      }).catch(() => {});
+    }
+
+    setTimeout(() => {
       try {
         window.print();
       } catch (e) {}
@@ -236,26 +251,14 @@
         } else {
           setQueueStatusLabel('جاهز • Ready', '#4ade80');
         }
-      }, 900);
-    };
-
-    if (typeof window.requestAnimationFrame === 'function') {
-      requestAnimationFrame(() => setTimeout(triggerImmediatePrint, 60));
-    } else {
-      setTimeout(triggerImmediatePrint, 120);
-    }
+      }, 1800);
+    }, 120);
   }
 
   function reprintOrderManual(orderId) {
     const orderObj = posOrdersMap[orderId];
     if (!orderObj) return;
-    buildThermalSlipHtml(orderObj);
-    const nextCount = (Number(orderObj.printedCount) || 0) + 1;
-    fbRoomRef.child('posOrders').child(String(orderObj.id)).update({
-      printedCount: nextCount,
-      lastPrintedAt: Date.now()
-    }).catch(() => {});
-    setTimeout(() => window.print(), 80);
+    enqueueOrderSeparateCopies(orderObj, true);
   }
 
   function toggleOmegaEntered(orderId, currentVal) {
@@ -266,6 +269,7 @@
   }
 
   function flushPrintQueue() {
+    fbDb.goOnline();
     enqueueUnprintedLiveOrders();
     processPrintQueue();
     renderPosOrders();
@@ -320,6 +324,20 @@
     }).join('');
   }
 
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      requestKeepAwake();
+      flushPrintQueue();
+    }
+  });
+
+  setInterval(() => {
+    if (autoPrintEnabled && !isPrintingNow && printQueue.length > 0) {
+      processPrintQueue();
+    }
+  }, 4000);
+
+  requestKeepAwake();
   fbRoomRef.child('posOrders').on('value', (snap) => {
     posOrdersMap = snap.val() || {};
     renderPosOrders();
@@ -329,4 +347,3 @@
 </script>
 </body>
 </html>
-
