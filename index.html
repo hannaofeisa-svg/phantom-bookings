@@ -53,6 +53,10 @@
       scrollbar-width: none;
     }
     @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
       body * {
         visibility: hidden !important;
       }
@@ -60,16 +64,35 @@
         visibility: visible !important;
       }
       #printableSheetArea {
-        position: fixed !important;
+        position: absolute !important;
         left: 0 !important;
         top: 0 !important;
         width: 100% !important;
+        max-width: none !important;
         background: #ffffff !important;
         color: #000000 !important;
-        padding: 10mm !important;
+        padding: 0 !important;
         margin: 0 !important;
         box-shadow: none !important;
         z-index: 99999 !important;
+      }
+      #printableSheetArea table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        transform: none !important;
+        zoom: 1 !important;
+      }
+      #printableSheetArea thead {
+        display: table-header-group !important;
+      }
+      #printableSheetArea tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      #printableSheetArea th,
+      #printableSheetArea td {
+        font-size: 11px !important;
+        padding: 5px 4px !important;
       }
     }
   </style>
@@ -688,7 +711,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 shrink-0">
         <div>
           <h3 class="text-sm sm:text-lg font-black text-amber-400">تصدير كشف الحجوزات الرسمي (RESERVATION LIST OF PHANTOM)</h3>
-          <p class="text-[11px] text-zinc-400 font-semibold">اختر طريقة الحفظ المناسبة لهاتفك (ملف PDF مباشر أو صورة عالية الدقة للمعرض)</p>
+          <p class="text-[11px] text-zinc-400 font-semibold">يتم التقسيم تلقائياً على صفحتين (أو أكثر) بخط واضح عند زيادة الحجوزات عن 35 حجزاً</p>
         </div>
         <button type="button" onclick="closePdfExportModal()" class="w-9 h-9 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-black flex items-center justify-center">
           ✕
@@ -733,7 +756,7 @@
         </button>
       </div>
 
-      <!-- Visual Preview of the Exact 35-Row Printed Sheet -->
+      <!-- Visual Preview of the Exact Printed Sheet -->
       <div class="flex-1 overflow-auto bg-zinc-900/90 p-2 sm:p-4 rounded-2xl border border-white/10">
         <div id="printableSheetArea" dir="ltr" class="mx-auto bg-white text-black p-4 sm:p-6 shadow-xl" style="width: 100%; max-width: 780px; font-family: Arial, 'Cairo', sans-serif;">
           <table class="w-full border-collapse border border-black text-[11px]">
@@ -759,7 +782,7 @@
               </tr>
             </thead>
             <tbody id="pdfPreviewTableBody">
-              <!-- 35 rows rendered dynamically -->
+              <!-- Rows rendered dynamically -->
             </tbody>
           </table>
         </div>
@@ -785,6 +808,7 @@
 
     const DAYS_OF_WEEK = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
     const NO_TABLE_ID = 'NO_TABLE';
+    const ROWS_PER_PDF_PAGE = 35;
 
     const DEFAULT_PROMOTERS = [
       { id: 'p_hanna', name: 'حنا', pin: '1111', role: 'admin' },
@@ -2622,7 +2646,7 @@
       document.getElementById('previewSheetDateSpan').textContent = dateText;
 
       const rows = getOrderedRowsForExport();
-      const totalRows = Math.max(35, rows.length);
+      const totalRows = Math.max(ROWS_PER_PDF_PAGE, rows.length);
       const tbody = document.getElementById('pdfPreviewTableBody');
       tbody.innerHTML = '';
 
@@ -2642,17 +2666,13 @@
       }
     }
 
-    function buildSheetCanvas() {
-      const dateText = document.getElementById('pdfSheetDateInput').value.trim();
-      const rows = getOrderedRowsForExport();
-      const totalRows = Math.max(35, rows.length);
-
+    function buildSheetPageCanvas(pageRows, startIndex, dateText, pageNum, totalPages) {
       const W = 1488;
+      const H = 2105;
       const rowH = 48;
       const marginX = 74;
       const startY = 85;
       const tableW = W - marginX * 2;
-      const H = Math.max(2105, startY + (totalRows + 4) * rowH + 100);
 
       const canvas = document.createElement('canvas');
       canvas.width = W;
@@ -2691,6 +2711,11 @@
       ctx.font = 'bold 22px Arial, Cairo, sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(`DATE :-   ${dateText}`, marginX + 16, y + rowH / 2);
+      if (totalPages > 1) {
+        ctx.textAlign = 'right';
+        ctx.font = 'bold 20px Arial, Cairo, sans-serif';
+        ctx.fillText(`PAGE ${pageNum} / ${totalPages}`, marginX + tableW - 16, y + rowH / 2);
+      }
 
       y += rowH;
       ctx.fillStyle = '#f3f4f6';
@@ -2705,11 +2730,13 @@
         x += c.w;
       });
 
-      for (let i = 0; i < totalRows; i++) {
+      const rowsToDraw = pageNum === totalPages ? Math.max(pageRows.length, ROWS_PER_PDF_PAGE) : ROWS_PER_PDF_PAGE;
+      for (let i = 0; i < rowsToDraw; i++) {
         y += rowH;
-        const item = rows[i] || { name: '', pax: '', paxCame: '', table: '', price: '', note: '' };
+        const item = pageRows[i] || { name: '', pax: '', paxCame: '', table: '', price: '', note: '' };
+        const hasData = Boolean(item.name || item.pax || item.table || item.price || item.note);
         const vals = [
-          String(i + 1),
+          hasData || pageNum === 1 || i < pageRows.length ? String(startIndex + i + 1) : String(startIndex + i + 1),
           item.name,
           item.pax,
           item.paxCame,
@@ -2741,14 +2768,28 @@
       return canvas;
     }
 
+    function buildAllSheetPageCanvases() {
+      const dateText = document.getElementById('pdfSheetDateInput').value.trim();
+      const rows = getOrderedRowsForExport();
+      const totalPages = Math.max(1, Math.ceil(rows.length / ROWS_PER_PDF_PAGE));
+      const canvases = [];
+
+      for (let p = 0; p < totalPages; p++) {
+        const startIdx = p * ROWS_PER_PDF_PAGE;
+        const pageRows = rows.slice(startIdx, startIdx + ROWS_PER_PDF_PAGE);
+        canvases.push(buildSheetPageCanvas(pageRows, startIdx, dateText, p + 1, totalPages));
+      }
+
+      return canvases;
+    }
+
     function downloadDirectVectorPdf() {
       if (!isAdminPromoter(loggedInPromoter)) return;
       const btn = document.getElementById('downloadDirectPdfBtn');
       const originalLabel = btn ? btn.textContent : '';
       try {
         if (btn) btn.textContent = 'جاري تجهيز الـ PDF... ⏳';
-        const canvas = buildSheetCanvas();
-        const imgData = canvas.toDataURL('image/jpeg', 0.95);
+        const canvases = buildAllSheetPageCanvases();
         const fileName = `Phantom_Reservations_${currentDay}_${new Date().toISOString().slice(0, 10)}.pdf`;
 
         if (window.jspdf && window.jspdf.jsPDF) {
@@ -2760,7 +2801,12 @@
           });
           const pageW = pdf.internal.pageSize.getWidth();
           const pageH = pdf.internal.pageSize.getHeight();
-          pdf.addImage(imgData, 'JPEG', 0, 0, pageW, pageH);
+
+          canvases.forEach((canvas, idx) => {
+            if (idx > 0) pdf.addPage('a4', 'portrait');
+            const imgData = canvas.toDataURL('image/jpeg', 0.95);
+            pdf.addImage(imgData, 'JPEG', 0, 0, pageW, pageH);
+          });
 
           pdf.save(fileName);
 
@@ -2774,7 +2820,7 @@
           link.click();
           document.body.removeChild(link);
 
-          showToast('تم إنشاء وتنزيل ملف الـ PDF بنجاح 📥', 3000);
+          showToast(`تم إنشاء وتنزيل ملف الـ PDF (${canvases.length} ${canvases.length === 1 ? 'صفحة' : 'صفحات'}) بنجاح 📥`, 3000);
         } else {
           downloadHighResPngSheet();
         }
@@ -2790,18 +2836,23 @@
     function downloadHighResPngSheet() {
       if (!isAdminPromoter(loggedInPromoter)) return;
       try {
-        const canvas = buildSheetCanvas();
-        const dataUrl = canvas.toDataURL('image/png');
-        const fileName = `Phantom_Reservations_${currentDay}_${new Date().toISOString().slice(0, 10)}.png`;
+        const canvases = buildAllSheetPageCanvases();
+        const datePart = new Date().toISOString().slice(0, 10);
 
-        const link = document.createElement('a');
-        link.href = dataUrl;
-        link.download = fileName;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        canvases.forEach((canvas, idx) => {
+          const dataUrl = canvas.toDataURL('image/png');
+          const suffix = canvases.length > 1 ? `_Page${idx + 1}` : '';
+          const fileName = `Phantom_Reservations_${currentDay}_${datePart}${suffix}.png`;
 
-        showToast('تم حفظ ورقة الحجوزات كصورة عالية الدقة في جهازك 🖼️', 3000);
+          const link = document.createElement('a');
+          link.href = dataUrl;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        });
+
+        showToast(`تم حفظ ${canvases.length} ${canvases.length === 1 ? 'صورة' : 'صور'} عالية الدقة في جهازك 🖼️`, 3000);
       } catch (err) {
         console.error('PNG export error:', err);
         showToast('تعذر التنزيل المباشر، استخدم زر الطباعة 🖨️', 3000);
