@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#000000">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: #09090b; color: #f4f4f5; min-height: 100vh; }
+    .gold { color: #d4af37; }
+    .card { background: #141418; border: 1px solid #27272f; border-radius: 16px; padding: 16px; }
+    .btn { border: none; border-radius: 12px; padding: 10px 14px; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, #d4af37, #b38b22); color: #09090b; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-info { background: #0284c7; color: #fff; }
+    .btn-purple { background: #7e22ce; color: #fff; }
+    .btn-dark { background: #22222a; color: #e4e4e7; border: 1px solid #32323e; }
+    input, select, textarea {
+      width: 100%; background: #0d0d11; border: 1px solid #2e2e38;
+      color: #fff; padding: 10px 12px; border-radius: 12px; font-size: 14px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #d4af37; }
+
+    .snap-studio-box { background: #0d0d11; border: 1px solid #2a2a35; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .snap-controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+    .snap-control-item { background: #141418; border: 1px solid #27272f; border-radius: 10px; padding: 8px 10px; }
+    .snap-control-label { display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; margin-bottom: 4px; font-weight: 700; }
+    .snap-control-item input[type="range"] { padding: 0; height: 18px; accent-color: #d4af37; cursor: pointer; }
+    .snap-bg-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .snap-pill { padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid #32323e; background: #18181f; color: #e4e4e7; cursor: pointer; }
+    .snap-pill.active { background: #d4af37; color: #09090b; border-color: #d4af37; }
+
+    .meta-strip {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; background: #0d0d11; border: 1px solid #2e2e38; border-radius: 12px; padding: 8px 12px; font-size: 12px;
+    }
+    .meta-pill { background: #1a1a22; border: 1px solid #32323e; border-radius: 999px; padding: 3px 10px; font-weight: 700; color: #f4f4f5; }
+    .meta-pill.table-pill { border-color: #d4af37; color: #d4af37; background: #241f10; }
+    .meta-pill.free-pill { border-color: #38bdf8; color: #7dd3fc; background: #0c2230; }
+    .meta-pill.paid-pill { border-color: #a1a1aa; color: #e4e4e7; background: #18181b; }
+    .meta-pill.admin-pill { border-color: #c084fc; color: #e9d5ff; background: #231336; }
+    .meta-pill.door-pill { border-color: #38bdf8; color: #bae6fd; background: #0c2230; }
+    .meta-pill.screen-pill { border-color: #f59e0b; color: #fde68a; background: #291d07; }
+    .meta-pill.waiter-pill { border-color: #4ade80; color: #bbf7d0; background: #0f2417; }
+    .meta-pill.edited-pill { border-color: #fbbf24; color: #fde047; background: #2b1d06; }
+
+    .screenshot-frame { width: 100%; max-width: 260px; border-radius: 12px; cursor: grab; display: block; margin: 0 auto; user-select: none; }
+    .screenshot-frame:active { cursor: grabbing; }
+
+    @keyframes visualPulseBorder {
+      0%   { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.85); border-color: #fde047; }
+      50%  { box-shadow: 0 0 24px 4px rgba(212, 175, 55, 0.55); border-color: #d4af37; }
+      100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); border-color: #d4af37; }
+    }
+    .visual-new-alert { animation: visualPulseBorder 1.1s ease-in-out 3; border-color: #fde047 !important; }
+    .new-badge-visual { background: #d4af37; color: #09090b; font-weight: 900; font-size: 11px; padding: 2px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; }
+
+    .edit-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); z-index: 9999; align-items: center; justify-content: center; padding: 16px; }
+    .edit-modal-backdrop.open { display: flex; }
+    .edit-modal-card { background: #141418; border: 1px solid #d4af37; border-radius: 16px; padding: 18px; width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto; }
+    .edit-live-preview { display: inline; white-space: pre-wrap; word-break: break-word; padding: 4px 10px; border-radius: 8px; }
+
+    .chat-messages-box { background: #0b0b0f; border: 1px solid #27272f; border-radius: 12px; padding: 12px; max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .chat-msg { max-width: 92%; padding: 8px 12px; border-radius: 12px; font-size: 13px; line-height: 1.5; }
+    .chat-msg.from-screen { align-self: stretch; background: #231336; border: 1px solid #9333ea; color: #f3e8ff; }
+    .chat-msg-meta { font-size: 10px; opacity: 0.8; margin-top: 3px; }
+    .quick-replies-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .quick-reply-chip { background: #1c1c24; border: 1px solid #383846; color: #fde047; border-radius: 999px; padding: 6px 11px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .quick-reply-chip.not-allowed-chip { background: #2a1215; border-color: #ef4444; color: #fca5a5; }
+    .sync-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .sync-online { background: #14532d; color: #86efac; border: 1px solid #22c55e; }
+    .sync-offline { background: #450a0a; color: #fca5a5; border: 1px solid #ef4444; }
+  </style>
+  <title>Phantom Club | شاشة التحيات (Sandbox)</title>
+</head>
+<body>
+<div style="max-width:1040px; margin:0 auto; padding:16px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #27272f; padding-bottom:12px; margin-bottom:16px;">
+    <div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <h2 class="gold" style="margin:0;">PHANTOM CLUB — شاشة التحيات (Sandbox)</h2>
+        <span id="firebaseSyncBadge" class="sync-pill sync-offline">⏳ جاري الربط السحابي...</span>
+      </div>
+      <div style="font-size:13px; color:#a1a1aa;">تصل التحية كصورة بخلفية سوداء داكنة مع تنسيق النص وخلفية الكلام والأسطر والتباعد</div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <button id="enablePcAlertsBtn" class="btn btn-info" onclick="enablePcNotificationsAndSound()">🔊 تفعيل تنبيه الكمبيوتر</button>
+      <span id="pcAlertsStatusBadge" style="font-size:12px; color:#a1a1aa;">اضغط لتفعيل الإشعارات والصوت</span>
+      <div id="visualNewBanner" style="display:none; align-items:center; gap:8px; background:#241f10; border:1px solid #d4af37; color:#fde047; padding:6px 12px; border-radius:12px; font-size:12px; font-weight:800;">
+        <span id="visualNewBannerText">✨ تحية جديدة وصلت</span>
+        <button class="btn btn-dark" style="padding:4px 9px; font-size:11px;" onclick="acknowledgeVisualAlert()">تمت الرؤية</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="delayAlertsBox" style="display:none; flex-direction:column; gap:8px; margin-bottom:16px;"></div>
+
+  <div class="card" style="margin-bottom:16px; border-color:#d4af37;">
+    <div style="font-size:14px; font-weight:800; color:#d4af37; margin-bottom:10px;">✨ إرسال تحية مباشرة إلى الشاشة</div>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap:10px; align-items:end;">
+      <div>
+        <label style="font-size:12px; color:#a1a1aa; display:block; margin-bottom:4px;">رقم الطاولة أو التسمية</label>
+        <input type="text" id="screenGreetingTable" list="screenTablesDatalist" placeholder="مثال: 12 أو VIP1">
+        <datalist id="screenTablesDatalist"></datalist>
+      </div>
+      <div style="grid-column: span 2;">
+        <label style="font-size:12px; color:#a1a1aa; display:block; margin-bottom:4px;">نص التحية (يدعم تعدد الأسطر)</label>
+        <textarea id="screenGreetingText" rows="2" placeholder="اكتب نص التحية هنا..." onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendDirectScreenGreeting(); }"></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="sendDirectScreenGreeting()">✨ إرسال تحية</button>
+    </div>
+
+    <div class="snap-studio-box">
+      <div class="snap-bg-pills">
+        <button type="button" class="snap-pill active" id="scrBgPillWhite" onclick="setScreenGreetingBgMode('white')">⬜ خلفية نص بيضاء</button>
+        <button type="button" class="snap-pill" id="scrBgPillClear" onclick="setScreenGreetingBgMode('transparent')">🚫 بدون خلفية نص</button>
+        <button type="button" class="snap-pill" onclick="insertScreenGreetingNewLine()">↵ سطر جديد</button>
+      </div>
+
+      <div class="snap-controls-grid">
+        <div class="snap-control-item">
+          <div class="snap-control-label"><span>شكل الخط</span></div>
+          <select id="scrGreetingFontStyle" style="padding:6px 8px; font-size:12px;">
+            <option value="cairo_bold">كايرو عريض • Cairo Bold</option>
+            <option value="tajawal_clean">تجوال أنيق • Tajawal</option>
+            <option value="amiri_classic">أميري كلاسيكي • Classic</option>
+            <option value="modern_wide">عصري مائل • Modern</option>
+          </select>
+        </div>
+
+        <div class="snap-control-item">
+          <div class="snap-control-label"><span>لون الكتابة</span></div>
+          <select id="scrGreetingTextColor" style="padding:6px 8px; font-size:12px;">
+            <option value="#09090b">أسود • Black</option>
+            <option value="#ffffff">أبيض • White</option>
+            <option value="#d4af37">ذهبي • Gold</option>
+            <option value="#16a34a">أخضر • Green</option>
+            <option value="#dc2626">أحمر • Red</option>
+            <option value="#0284c7">أزرق • Blue</option>
+            <option value="#06b6d4">سماوي • Cyan</option>
+            <option value="#f97316">برتقالي • Orange</option>
+            <option value="#a855f7">بنفسجي • Purple</option>
+            <option value="#ec4899">وردي • Pink</option>
+          </select>
+        </div>
+
+        <div class="snap-control-item">
+          <div class="snap-control-label"><span>بين الحروف</span><span id="scrLetterSpacingVal">0px</span></div>
+          <input type="range" id="scrGreetingLetterSpacing" min="0" max="8" step="0.5" value="0" oninput="document.getElementById('scrLetterSpacingVal').innerText = this.value + 'px'">
+        </div>
+
+        <div class="snap-control-item">
+          <div class="snap-control-label"><span>بين الكلمات</span><span id="scrWordSpacingVal">4px</span></div>
+          <input type="range" id="scrGreetingWordSpacing" min="0" max="20" step="1" value="4" oninput="document.getElementById('scrWordSpacingVal').innerText = this.value + 'px'">
+        </div>
+
+        <div class="snap-control-item">
+          <div class="snap-control-label"><span>الفراغ بين الأسطر</span><span id="scrLineHeightVal">1.55</span></div>
+          <input type="range" id="scrGreetingLineHeight" min="1.15" max="2.4" step="0.05" value="1.55" oninput="document.getElementById('scrLineHeightVal').innerText = this.value">
+        </div>
+      </div>
+    </div>
+
+    <div id="screenGreetingFeedback" style="font-size:12px; color:#4ade80; margin-top:8px; min-height:18px;"></div>
+  </div>
+
+  <div id="liveStage" class="card" style="text-align:center; padding:24px 16px; border:2px solid #d4af37; background:#0b0b0e; margin-bottom:20px;">
+    <div style="font-size:14px; color:#d4af37; letter-spacing:1px; margin-bottom:10px;">✨ المعاينة المباشرة لصورة التحية (اسحب الصورة لنقلها لأي صفحة) ✨</div>
+    <div id="stageMetaHolder" style="max-width:460px; margin:0 auto 12px;"></div>
+    <div id="stageImageHolder" style="min-height:120px; display:flex; align-items:center; justify-content:center;">
+      <div style="color:#a1a1aa; font-size:16px;">بانتظار وصول تحية...</div>
+    </div>
+    <div id="stageActions" style="display:none; margin-top:16px; justify-content:center; gap:10px; flex-wrap:wrap;">
+      <button id="stageChatBtn" class="btn btn-purple" onclick="openScreenWaiterChat(currentDisplayedId)">📢 إرسال تنبيه للويتر</button>
+      <button id="stageEditBtn" class="btn btn-success" onclick="openGreetingTextEditor(currentDisplayedId)">✏️ تعديل الكتابة</button>
+      <button class="btn btn-info" onclick="copyCurrentStageImage()">📋 نسخ الصورة للحافظة</button>
+      <a id="stageDownloadBtn" class="btn btn-primary" download="phantom_greeting.png">⬇️ حفظ الصورة (PNG)</a>
+      <button class="btn btn-dark" onclick="clearStage()">إخفاء من المعاينة</button>
+    </div>
+  </div>
+
+  <h3 style="margin:0 0 12px; font-size:16px; color:#d4af37;">📸 صور التحيات الواردة (اسحب أي صورة لنقلها لصفحة ثانية)</h3>
+  <div id="greetingsQueue" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:14px;"></div>
+</div>
+
+<div id="greetingEditModal" class="edit-modal-backdrop" onclick="if(event.target===this) closeGreetingTextEditor()">
+  <div class="edit-modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+      <h3 class="gold" style="margin:0; font-size:16px;">✏️ تعديل الكتابة على صورة التحية</h3>
+      <button type="button" class="btn btn-dark" style="padding:5px 10px;" onclick="closeGreetingTextEditor()">✕</button>
+    </div>
+    <input type="hidden" id="editGreetingId">
+    <div style="margin-bottom:10px;">
+      <label style="font-size:12px; color:#a1a1aa; display:block; margin-bottom:4px;">النص المكتوب على الصورة</label>
+      <textarea id="editGreetingText" rows="3" oninput="updateGreetingEditorPreview()"></textarea>
+    </div>
+    <div class="snap-bg-pills" style="margin-bottom:10px;">
+      <button type="button" class="snap-pill" id="editBgPillWhite" onclick="setEditGreetingBgMode('white')">⬜ خلفية نص بيضاء</button>
+      <button type="button" class="snap-pill" id="editBgPillClear" onclick="setEditGreetingBgMode('transparent')">🚫 بدون خلفية نص</button>
+      <button type="button" class="snap-pill" onclick="insertEditGreetingNewLine()">↵ سطر جديد</button>
+    </div>
+    <div class="snap-controls-grid" style="margin-bottom:12px;">
+      <div class="snap-control-item">
+        <div class="snap-control-label"><span>شكل الخط</span></div>
+        <select id="editGreetingFontStyle" style="padding:6px 8px; font-size:12px;" onchange="updateGreetingEditorPreview()">
+          <option value="cairo_bold">كايرو عريض • Cairo Bold</option>
+          <option value="tajawal_clean">تجوال أنيق • Tajawal</option>
+          <option value="amiri_classic">أميري كلاسيكي • Classic</option>
+          <option value="modern_wide">عصري مائل • Modern</option>
+        </select>
+      </div>
+      <div class="snap-control-item">
+        <div class="snap-control-label"><span>لون الكتابة</span></div>
+        <select id="editGreetingTextColor" style="padding:6px 8px; font-size:12px;" onchange="updateGreetingEditorPreview()">
+          <option value="#09090b">أسود • Black</option>
+          <option value="#ffffff">أبيض • White</option>
+          <option value="#d4af37">ذهبي • Gold</option>
+          <option value="#16a34a">أخضر • Green</option>
+          <option value="#dc2626">أحمر • Red</option>
+          <option value="#0284c7">أزرق • Blue</option>
+          <option value="#06b6d4">سماوي • Cyan</option>
+          <option value="#f97316">برتقالي • Orange</option>
+          <option value="#a855f7">بنفسجي • Purple</option>
+          <option value="#ec4899">وردي • Pink</option>
+        </select>
+      </div>
+      <div class="snap-control-item">
+        <div class="snap-control-label"><span>بين الحروف</span><span id="editLetterSpacingVal">0px</span></div>
+        <input type="range" id="editGreetingLetterSpacing" min="0" max="8" step="0.5" value="0" oninput="updateGreetingEditorPreview()">
+      </div>
+      <div class="snap-control-item">
+        <div class="snap-control-label"><span>بين الكلمات</span><span id="editWordSpacingVal">4px</span></div>
+        <input type="range" id="editGreetingWordSpacing" min="0" max="20" step="1" value="4" oninput="updateGreetingEditorPreview()">
+      </div>
+      <div class="snap-control-item">
+        <div class="snap-control-label"><span>الفراغ بين الأسطر</span><span id="editLineHeightVal">1.55</span></div>
+        <input type="range" id="editGreetingLineHeight" min="1.15" max="2.4" step="0.05" value="1.55" oninput="updateGreetingEditorPreview()">
+      </div>
+    </div>
+    <div style="background:#000000; border:1px dashed #3f3f4e; border-radius:12px; padding:16px 12px; min-height:84px; display:flex; align-items:center; justify-content:center; text-align:center; margin-bottom:14px;">
+      <span id="editGreetingPreviewText" class="edit-live-preview">معاينة التعديل</span>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button type="button" class="btn btn-dark" onclick="closeGreetingTextEditor()">إلغاء</button>
+      <button type="button" class="btn btn-primary" onclick="saveGreetingTextEdit()">💾 حفظ وتحديث الصورة</button>
+    </div>
+  </div>
+</div>
+
+<div id="screenWaiterChatModal" class="edit-modal-backdrop" onclick="if(event.target===this) closeScreenWaiterChat()">
+  <div class="edit-modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+      <div>
+        <h3 class="gold" style="margin:0; font-size:16px;" id="chatModalTitle">📢 إرسال تنبيه إلى الويتر</h3>
+        <div style="font-size:12px; color:#a1a1aa;" id="chatModalSubtitle"></div>
+      </div>
+      <button type="button" class="btn btn-dark" style="padding:5px 10px;" onclick="closeScreenWaiterChat()">✕</button>
+    </div>
+    <input type="hidden" id="activeChatGreetingId">
+    <div class="quick-replies-row">
+      <button type="button" class="quick-reply-chip" onclick="sendQuickScreenChat('انتظر شوي • Wait a moment')">⏱️ انتظر شوي • Wait a moment</button>
+      <button type="button" class="quick-reply-chip" onclick="sendQuickScreenChat('رح تتأخر شوي • Will be delayed')">⏳ رح تتأخر شوي • Will be delayed</button>
+      <button type="button" class="quick-reply-chip" onclick="sendQuickScreenChat('في عطل بالشاشة • Screen issue')">⚠️ في عطل بالشاشة • Screen issue</button>
+      <button type="button" class="quick-reply-chip" onclick="sendQuickScreenChat('في عرض شغال، انتظر • Show playing, wait')">🎬 في عرض شغال، انتظر • Show playing, wait</button>
+      <button type="button" class="quick-reply-chip not-allowed-chip" onclick="sendQuickScreenChat('غير مسموح • Not allowed')">🚫 غير مسموح • Not allowed</button>
+    </div>
+    <div id="screenWaiterChatMessages" class="chat-messages-box"></div>
+    <div style="display:flex; gap:8px;">
+      <input type="text" id="screenChatInput" placeholder="اكتب رسالة للويتر (عربي / English)..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); sendScreenChatMessage(); }">
+      <button type="button" class="btn btn-primary" onclick="sendScreenChatMessage()">إرسال</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+  // عزل كامل على مشروع phantom-bookings وغرفة door-sandbox
+  const PHANTOM_ROOM = 'phantom_bookings_door_sandbox_v1';
+  const FIREBASE_CONFIG = {
+    databaseURL: 'https://phantom-bookings-default-rtdb.firebaseio.com'
+  };
+
+  if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+  const fbDb = firebase.database();
+  const fbRoomRef = fbDb.ref('phantom_club_state');
+  const bc = new BroadcastChannel(PHANTOM_ROOM);
+
+  function normalizeTableId(raw) { return String(raw == null ? '' : raw).trim().toUpperCase(); }
+  function compareTableIds(a, b) {
+    const ka = normalizeTableId(a), kb = normalizeTableId(b);
+    const na = Number(ka), nb = Number(kb);
+    if (!isNaN(na) && String(na) === ka && !isNaN(nb) && String(nb) === kb) return na - nb;
+    return ka.localeCompare(kb, 'en', { numeric: true });
+  }
+
+  const BILINGUAL_WAITER_NAMES = {
+    'W1': 'Amira • أميرة', 'W2': 'Hussen • حسين', 'W3': 'Haydar Mahmoud • حيدر محمود',
+    'W4': 'Vina • فينا', 'W5': 'Nada • ندى', 'W6': 'Samara • سمارة',
+    'W7': 'Adel • عادل', 'W8': 'Makdeis • مقديس', 'W9': 'Haidar • حيدر',
+    'W10': 'Rita • ريتا', 'W11': 'Somar • سومر', 'W12': 'Karim • كريم',
+    'FW1': 'Abeba • أبيبا (Free)', 'FW2': 'Zinat • زينات (Free)', 'FW3': 'Abel • أبل (Free)',
+    'FW4': 'Mahi • ماهي (Free)', 'FW5': 'Salam • سلام (Free)'
+  };
+
+  window.PhantomState = {
+    settings: { adminPin: '0000', waiterPin: '9999' },
+    waiters: {}, sections: {}, tables: {}, requests: {},
+    greetings: {}, screenAlerts: {}, screenWaiterChats: {}
+  };
+
+  try {
+    const cached = JSON.parse(localStorage.getItem(PHANTOM_ROOM) || '{}');
+    if (cached.settings) Object.assign(window.PhantomState.settings, cached.settings);
+    if (cached.waiters) window.PhantomState.waiters = cached.waiters;
+    if (cached.sections) window.PhantomState.sections = cached.sections;
+    if (cached.tables) window.PhantomState.tables = cached.tables;
+    if (cached.requests) window.PhantomState.requests = cached.requests;
+    if (cached.greetings) window.PhantomState.greetings = cached.greetings;
+    if (cached.screenAlerts) window.PhantomState.screenAlerts = cached.screenAlerts;
+    if (cached.screenWaiterChats) window.PhantomState.screenWaiterChats = cached.screenWaiterChats;
+  } catch(e) {}
+
+  function saveLocal(broadcast = true) {
+    localStorage.setItem(PHANTOM_ROOM, JSON.stringify(window.PhantomState));
+    if (broadcast) bc.postMessage({ type: 'SYNC', state: window.PhantomState });
+  }
+  function fbSetItem(col, key, val) { fbRoomRef.child(col).child(String(key)).set(val).catch(() => {}); }
+  function fbPatchItem(col, key, patch) { fbRoomRef.child(col).child(String(key)).update(patch).catch(() => {}); }
+
+  function getUAETimeString() {
+    const now = new Date();
+    const uae = new Date(now.getTime() + (now.getTimezoneOffset() * 60000) + 3600000 * 4);
+    return uae.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+  }
+
+  fbDb.ref('.info/connected').on('value', (snap) => {
+    const badge = document.getElementById('firebaseSyncBadge');
+    if (!badge) return;
+    badge.className = snap.val() === true ? 'sync-pill sync-online' : 'sync-pill sync-offline';
+    badge.innerText = snap.val() === true ? '🟢 متصل ومزامن (Sandbox)' : '🔴 غير متصل';
+  });
+
+  bc.onmessage = (ev) => {
+    if (ev.data && (ev.data.type === 'SYNC' || ev.data.type === 'HARD_RESET')) {
+      if (ev.data.state) window.PhantomState = ev.data.state;
+      if (typeof window.onPhantomUpdate === 'function') window.onPhantomUpdate();
+    }
+  };
+
+  fbRoomRef.on('value', (snap) => {
+    const remote = snap.val();
+    if (!remote || typeof remote !== 'object') return;
+    if (remote.settings) Object.assign(window.PhantomState.settings, remote.settings);
+    if (remote.waiters) window.PhantomState.waiters = remote.waiters;
+    if (remote.sections) window.PhantomState.sections = remote.sections;
+    window.PhantomState.tables = remote.tables || {};
+    window.PhantomState.requests = remote.requests || {};
+    window.PhantomState.greetings = remote.greetings || {};
+    window.PhantomState.screenAlerts = remote.screenAlerts || {};
+    window.PhantomState.screenWaiterChats = remote.screenWaiterChats || {};
+    saveLocal(false);
+    if (typeof window.onPhantomUpdate === 'function') window.onPhantomUpdate();
+  });
+
+  window.PhantomAPI = {
+    addGreeting(gr) {
+      window.PhantomState.greetings[gr.id] = gr;
+      fbSetItem('greetings', gr.id, gr); saveLocal(true);
+      if (typeof window.onPhantomUpdate === 'function') window.onPhantomUpdate();
+    },
+    updateGreeting(id, patch) {
+      if (window.PhantomState.greetings[id]) {
+        Object.assign(window.PhantomState.greetings[id], patch);
+        fbPatchItem('greetings', id, patch); saveLocal(true);
+        if (typeof window.onPhantomUpdate === 'function') window.onPhantomUpdate();
+      }
+    },
+    dismissScreenAlert(id) {
+      if (window.PhantomState.screenAlerts && window.PhantomState.screenAlerts[id]) {
+        window.PhantomState.screenAlerts[id].status = 'dismissed';
+        fbPatchItem('screenAlerts', id, { status: 'dismissed' }); saveLocal(true);
+        if (typeof window.onPhantomUpdate === 'function') window.onPhantomUpdate();
+      }
+    }
+  };
+
+  let currentDisplayedId = null, seenGreetingIds = null, seenGreetingEditVersions = {}, seenUpdateNoticeIds = null;
+  let dismissedEditNoticeIds = new Set(), visualAlertIds = new Set();
+  const screenshotCache = {};
+  let currentScreenBgMode = 'white', currentEditBgMode = 'white';
+
+  const FONT_PRESETS = {
+    cairo_bold: { family: 'Cairo, sans-serif', weight: '900', italic: false },
+    tajawal_clean: { family: 'Tajawal, sans-serif', weight: '700', italic: false },
+    amiri_classic: { family: 'Amiri, serif', weight: '700', italic: false },
+    modern_wide: { family: 'Cairo, sans-serif', weight: '800', italic: true }
+  };
+
+  function isGreetingUpdateNotice(item) { return Boolean(item && (item.isUpdateNotice === true || item.type === 'greeting_updated')); }
+  function hasArabicCharacters(str) { return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(String(str || '')); }
+  function hasRegionalFlagEmoji(str) { return /[\u{1F1E6}-\u{1F1FF}]{2}/u.test(String(str || '')); }
+  function escapeHtml(str) { return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function getChatThreadKeyForGreeting(g) { return g ? (g.id || ('TBL_' + normalizeTableId(g.table))) : ''; }
+
+  function openScreenWaiterChat(greetingId) {
+    const id = greetingId || currentDisplayedId;
+    const g = id ? (window.PhantomState.greetings || {})[id] : null;
+    if (!g) return;
+    const meta = resolveGreetingMeta(g);
+    document.getElementById('activeChatGreetingId').value = id;
+    document.getElementById('chatModalTitle').innerText = `📢 إرسال تنبيه إلى الويتر • ${meta.tableLabel}`;
+    document.getElementById('chatModalSubtitle').innerText = `${meta.senderText}`;
+    renderScreenWaiterChatMessages(getChatThreadKeyForGreeting(g));
+    document.getElementById('screenWaiterChatModal').classList.add('open');
+  }
+  function closeScreenWaiterChat() { document.getElementById('screenWaiterChatModal')?.classList.remove('open'); }
+  function renderScreenWaiterChatMessages(threadKey) {
+    const box = document.getElementById('screenWaiterChatMessages');
+    const thread = (window.PhantomState.screenWaiterChats || {})[threadKey];
+    const msgs = thread && thread.messages ? Object.values(thread.messages).filter(m => m && m.sender === 'screen').sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)) : [];
+    box.innerHTML = msgs.length ? msgs.map(m => `<div class="chat-msg from-screen"><div>${escapeHtml(m.text)}</div><div class="chat-msg-meta">📺 ${escapeHtml(m.timeStr||'')}</div></div>`).join('') : '<div style="text-align:center; color:#71717a; font-size:12px;">اختر تنبيهاً أو اكتب رسالة.</div>';
+  }
+  function sendScreenChatMessage(customText = null) {
+    const id = document.getElementById('activeChatGreetingId')?.value || currentDisplayedId;
+    const g = id ? (window.PhantomState.greetings || {})[id] : null;
+    if (!g) return;
+    const inputEl = document.getElementById('screenChatInput');
+    const text = String(customText != null ? customText : (inputEl ? inputEl.value : '')).trim();
+    if (!text) return;
+    const threadKey = getChatThreadKeyForGreeting(g);
+    const msgId = 'MSG_SCR_' + Date.now();
+    const msgObj = { id: msgId, greetingId: g.id, table: normalizeTableId(g.table), waiterId: g.waiterId || '', sender: 'screen', text, createdAt: Date.now(), timeStr: getUAETimeString() };
+    if (!window.PhantomState.screenWaiterChats[threadKey]) window.PhantomState.screenWaiterChats[threadKey] = { key: threadKey, messages: {} };
+    window.PhantomState.screenWaiterChats[threadKey].messages[msgId] = msgObj;
+    fbSetItem(`screenWaiterChats/${threadKey}/messages`, msgId, msgObj);
+    if (customText == null && inputEl) inputEl.value = '';
+    saveLocal(true); renderScreenWaiterChatMessages(threadKey);
+  }
+  function sendQuickScreenChat(phrase) { sendScreenChatMessage(phrase); }
+
+  function setScreenGreetingBgMode(mode) { currentScreenBgMode = mode === 'transparent' ? 'transparent' : 'white'; document.getElementById('scrBgPillWhite')?.classList.toggle('active', currentScreenBgMode === 'white'); document.getElementById('scrBgPillClear')?.classList.toggle('active', currentScreenBgMode === 'transparent'); }
+  function insertScreenGreetingNewLine() { const el = document.getElementById('screenGreetingText'); el.value += '\n'; el.focus(); }
+  function getScreenGreetingStyleConfig() {
+    const fontStyle = document.getElementById('scrGreetingFontStyle')?.value || 'cairo_bold';
+    const fp = FONT_PRESETS[fontStyle] || FONT_PRESETS.cairo_bold;
+    return { textBg: currentScreenBgMode, bgColor: currentScreenBgMode === 'transparent' ? 'transparent' : '#ffffff', textColor: document.getElementById('scrGreetingTextColor')?.value || '#09090b', fontStyle, fontFamily: fp.family, fontWeight: fp.weight, fontItalic: fp.italic ? 'italic' : 'normal', letterSpacing: Number(document.getElementById('scrGreetingLetterSpacing')?.value ?? 0), wordSpacing: Number(document.getElementById('scrGreetingWordSpacing')?.value ?? 4), lineHeight: Number(document.getElementById('scrGreetingLineHeight')?.value ?? 1.55) };
+  }
+
+  function setEditGreetingBgMode(mode) { currentEditBgMode = mode === 'transparent' ? 'transparent' : 'white'; updateGreetingEditorPreview(); }
+  function insertEditGreetingNewLine() { const el = document.getElementById('editGreetingText'); el.value += '\n'; updateGreetingEditorPreview(); }
+  function getEditGreetingStyleConfig() {
+    const fontStyle = document.getElementById('editGreetingFontStyle')?.value || 'cairo_bold';
+    const fp = FONT_PRESETS[fontStyle] || FONT_PRESETS.cairo_bold;
+    return { textBg: currentEditBgMode, bgColor: currentEditBgMode === 'transparent' ? 'transparent' : '#ffffff', textColor: document.getElementById('editGreetingTextColor')?.value || '#09090b', fontStyle, fontFamily: fp.family, fontWeight: fp.weight, fontItalic: fp.italic ? 'italic' : 'normal', letterSpacing: Number(document.getElementById('editGreetingLetterSpacing')?.value ?? 0), wordSpacing: Number(document.getElementById('editGreetingWordSpacing')?.value ?? 4), lineHeight: Number(document.getElementById('editGreetingLineHeight')?.value ?? 1.55) };
+  }
+  function updateGreetingEditorPreview() {
+    const rawText = (document.getElementById('editGreetingText')?.value || '').trim();
+    const cfg = getEditGreetingStyleConfig();
+    const prevEl = document.getElementById('editGreetingPreviewText');
+    if (prevEl) { prevEl.textContent = rawText || 'معاينة التعديل'; prevEl.style.fontFamily = cfg.fontFamily; prevEl.style.color = cfg.textColor; prevEl.style.backgroundColor = cfg.bgColor; }
+  }
+  function openGreetingTextEditor(id) {
+    const g = (window.PhantomState.greetings || {})[id]; if (!g) return;
+    document.getElementById('editGreetingId').value = id;
+    document.getElementById('editGreetingText').value = g.text || '';
+    currentEditBgMode = (g.style?.textBg === 'transparent') ? 'transparent' : 'white';
+    updateGreetingEditorPreview(); document.getElementById('greetingEditModal').classList.add('open');
+  }
+  function closeGreetingTextEditor() { document.getElementById('greetingEditModal')?.classList.remove('open'); }
+  function saveGreetingTextEdit() {
+    const id = document.getElementById('editGreetingId')?.value;
+    const text = (document.getElementById('editGreetingText')?.value || '').trim();
+    if (!id || !text) return;
+    window.PhantomAPI.updateGreeting(id, { text, style: getEditGreetingStyleConfig(), edited: true, editedAt: Date.now(), editedAtStr: getUAETimeString() });
+    closeGreetingTextEditor();
+  }
+
+  let pcAlertSoundReady = false;
+  function updatePcAlertStatusUI() {
+    const badge = document.getElementById('pcAlertsStatusBadge');
+    if (!badge || !('Notification' in window)) return;
+    badge.innerText = Notification.permission === 'granted' ? '✅ إشعارات الكمبيوتر والصوت مفعّلة' : 'اضغط لتفعيل الإشعارات والصوت';
+  }
+  function playPcNotificationChime() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [659.25, 880, 1046.5].forEach((freq, i) => {
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.2, ctx.currentTime + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.25);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.14); osc.stop(ctx.currentTime + i * 0.14 + 0.26);
+      });
+      pcAlertSoundReady = true;
+    } catch(e) {}
+  }
+  async function enablePcNotificationsAndSound() {
+    playPcNotificationChime();
+    if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission().catch(()=>{});
+    updatePcAlertStatusUI();
+  }
+  function triggerNewGreetingAlerts(items, label) {
+    items.forEach(g => visualAlertIds.add(g.id));
+    const banner = document.getElementById('visualNewBanner');
+    if (banner) { document.getElementById('visualNewBannerText').innerText = label; banner.style.display = 'inline-flex'; }
+    playPcNotificationChime();
+  }
+  function acknowledgeVisualAlert() { visualAlertIds.clear(); document.getElementById('visualNewBanner').style.display = 'none'; window.onPhantomUpdate(); }
+  function dismissGreetingEditNotice(id) { dismissedEditNoticeIds.add(id); window.onPhantomUpdate(); }
+
+  function populateScreenTablesDatalist() {
+    const dl = document.getElementById('screenTablesDatalist');
+    const set = new Set(Object.keys(window.PhantomState.tables || {}).map(normalizeTableId).filter(Boolean));
+    dl.innerHTML = [...set].sort(compareTableIds).map(k => `<option value="${escapeHtml(k)}">`).join('');
+  }
+  function sendDirectScreenGreeting() {
+    const rawTable = normalizeTableId(document.getElementById('screenGreetingTable').value) || 'SCREEN';
+    const text = (document.getElementById('screenGreetingText').value || '').trim();
+    if (!text) return;
+    const grId = 'GR_SCR_' + Date.now();
+    window.PhantomAPI.addGreeting({ id: grId, table: rawTable, text, style: getScreenGreetingStyleConfig(), waiterId: 'SCREEN', senderRole: 'screen', senderLabel: 'صفحة الشاشة • Screen', status: 'approved', createdAt: Date.now(), timeStr: getUAETimeString() });
+    currentDisplayedId = grId; document.getElementById('screenGreetingText').value = '';
+  }
+
+  function resolveGreetingMeta(g) {
+    const rawTable = normalizeTableId(g.table);
+    const wId = String(g.waiterId || '').trim();
+    const senderText = g.senderRole === 'admin' ? 'الإدارة • Admin' : (g.senderRole === 'door' ? 'الباب • Door' : (g.senderRole === 'screen' ? 'الشاشة • Screen' : (BILINGUAL_WAITER_NAMES[wId] || wId || 'غير محدد')));
+    return { tableLabel: rawTable ? `طاولة #${rawTable}` : 'غير محدد', senderText, timeStr: g.timeStr || '' };
+  }
+  function buildMetaStripElement(g) {
+    const meta = resolveGreetingMeta(g);
+    const strip = document.createElement('div'); strip.className = 'meta-strip';
+    strip.innerHTML = `<div style="display:flex; gap:6px; flex-wrap:wrap;"><span class="meta-pill table-pill">🪑 ${escapeHtml(meta.tableLabel)}</span><span class="meta-pill door-pill">${escapeHtml(meta.senderText)}</span>${g.edited?'<span class="meta-pill edited-pill">✏️ معدّلة</span>':''}</div><span style="color:#a1a1aa; font-size:11px;">${escapeHtml(meta.timeStr)}</span>`;
+    return strip;
+  }
+
+  function buildPhoneScreenshotDataUrl(g) {
+    const cleanText = String(g.text || '').trim();
+    const st = g.style || {};
+    const cacheKey = `${g.id}_${g.editedAt||''}_${cleanText}_${st.textBg||'white'}_${st.textColor||''}`;
+    if (screenshotCache[cacheKey]) return screenshotCache[cacheKey];
+    const canvas = document.createElement('canvas'); canvas.width = 720; canvas.height = 1280;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, 720, 1280);
+    ctx.font = `900 50px Cairo, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const lines = cleanText.split('\n');
+    let y = 640 - ((lines.length - 1) * 72) / 2;
+    lines.forEach(line => {
+      if (st.textBg !== 'transparent') {
+        const w = ctx.measureText(line).width + 40;
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(360 - w/2, y - 34, w, 68);
+      }
+      ctx.fillStyle = st.textColor || (st.textBg === 'transparent' ? '#ffffff' : '#09090b');
+      ctx.fillText(line, 360, y); y += 72;
+    });
+    const url = canvas.toDataURL('image/png'); screenshotCache[cacheKey] = url; return url;
+  }
+
+  function copyImageDataUrlToClipboard(url) { fetch(url).then(r=>r.blob()).then(b=>navigator.clipboard.write([new ClipboardItem({'image/png':b})])).catch(()=>{}); }
+  function copyCurrentStageImage() { const img = document.querySelector('#stageImageHolder img'); if (img?.src) copyImageDataUrlToClipboard(img.src); }
+  function renderStageWithGreeting(g) {
+    const url = buildPhoneScreenshotDataUrl(g);
+    document.getElementById('stageMetaHolder').innerHTML = '';
+    document.getElementById('stageMetaHolder').appendChild(buildMetaStripElement(g));
+    document.getElementById('stageImageHolder').innerHTML = `<img src="${url}" class="screenshot-frame" style="max-width:300px;">`;
+    const dl = document.getElementById('stageDownloadBtn'); dl.href = url; dl.download = `phantom_greeting_${g.id}.png`;
+    document.getElementById('stageActions').style.display = 'flex';
+  }
+  function displayOnScreen(id) { const g = window.PhantomState.greetings[id]; if (!g) return; currentDisplayedId = id; visualAlertIds.delete(id); renderStageWithGreeting(g); }
+  function clearStage() { currentDisplayedId = null; document.getElementById('stageImageHolder').innerHTML = '<div style="color:#a1a1aa;">بانتظار وصول تحية...</div>'; document.getElementById('stageActions').style.display = 'none'; }
+
+  window.onPhantomUpdate = function() {
+    updatePcAlertStatusUI(); populateScreenTablesDatalist();
+    const raw = Object.values(window.PhantomState.greetings || {}).filter(Boolean);
+    const list = raw.filter(x => !isGreetingUpdateNotice(x)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    const ids = new Set(list.map(x=>x.id));
+    if (seenGreetingIds !== null) {
+      const newly = list.filter(x => !seenGreetingIds.has(x.id));
+      if (newly.length) triggerNewGreetingAlerts(newly, '✨ تحية جديدة وصلت');
+    }
+    seenGreetingIds = ids;
+
+    const q = document.getElementById('greetingsQueue'); q.innerHTML = '';
+    if (!list.length) { clearStage(); q.innerHTML = '<div class="card" style="text-align:center; color:#71717a;">لا توجد تحيات</div>'; return; }
+    if (!currentDisplayedId || !list.some(x=>x.id===currentDisplayedId)) currentDisplayedId = list[0].id;
+    renderStageWithGreeting(list.find(x=>x.id===currentDisplayedId) || list[0]);
+
+    list.forEach(g => {
+      const url = buildPhoneScreenshotDataUrl(g);
+      const card = document.createElement('div'); card.className = 'card'; card.style.display = 'flex'; card.style.flexDirection = 'column'; card.style.gap = '10px';
+      card.appendChild(buildMetaStripElement(g));
+      card.innerHTML += `<img src="${url}" class="screenshot-frame"><div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="btn btn-primary" style="flex:1;" onclick="displayOnScreen('${g.id}')">تكبير</button><button class="btn btn-purple" style="flex:1;" onclick="openScreenWaiterChat('${g.id}')">📢 تنبيه</button><button class="btn btn-success" style="flex:1;" onclick="openGreetingTextEditor('${g.id}')">✏️ تعديل</button><button class="btn btn-info" style="flex:1;" onclick="copyImageDataUrlToClipboard('${url}')">📋 نسخ</button></div>`;
+      q.appendChild(card);
+    });
+  };
+  window.onPhantomUpdate();
+</script>
+</body>
+</html>
+
