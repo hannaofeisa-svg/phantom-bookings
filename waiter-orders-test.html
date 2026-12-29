@@ -1,501 +1,349 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#09090b">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
-<style>
-  * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; background: #09090b; color: #f4f4f5; min-height: 100vh; }
-  .gold { color: #d4af37; }
-  .card { background: #141418; border: 1px solid #27272f; border-radius: 16px; padding: 15px; margin-bottom: 14px; }
-  .btn { border: none; border-radius: 12px; padding: 11px 14px; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-  .btn:active { transform: scale(0.97); }
-  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
-  .btn-primary { background: linear-gradient(135deg, #d4af37, #b38b22); color: #09090b; }
-  .btn-dark { background: #22222a; color: #e4e4e7; border: 1px solid #32323e; }
-  input, select { width: 100%; background: #0d0d11; border: 1px solid #2e2e38; color: #fff; padding: 10px 12px; border-radius: 12px; font-size: 14px; outline: none; }
-  input:focus, select:focus { border-color: #d4af37; }
-  .badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
+  <link rel="manifest" href="./manifest-waiter.json">
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#09090b">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: #09090b; color: #f4f4f5; min-height: 100vh; }
+    .gold { color: #d4af37; }
+    .card { background: #141418; border: 1px solid #27272f; border-radius: 16px; padding: 16px; }
+    .btn { border: none; border-radius: 12px; padding: 11px 16px; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn:active { transform: scale(0.97); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+    .btn-primary { background: linear-gradient(135deg, #d4af37, #b38b22); color: #09090b; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-update { background: #0284c7; color: #fff; }
+    .btn-warning { background: #d97706; color: #fff; }
+    .btn-info { background: #0284c7; color: #fff; }
+    .btn-dark { background: #22222a; color: #e4e4e7; border: 1px solid #32323e; }
+    input, select, textarea { width: 100%; background: #0d0d11; border: 1px solid #2e2e38; color: #fff; padding: 11px 12px; border-radius: 12px; font-size: 15px; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: #d4af37; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block; }
+    .note-box { background: #181820; border-right: 3px solid #d4af37; border-radius: 8px; padding: 7px 10px; font-size: 12px; color: #fde68a; margin-top: 6px; line-height: 1.5; }
+    .drinks-note-box { background: #1d1329; border-right: 3px solid #c084fc; border-radius: 8px; padding: 7px 10px; font-size: 12px; color: #e9d5ff; margin-top: 6px; line-height: 1.5; }
+    .free-note-box { background: #0d2230; border-right: 3px solid #38bdf8; border-radius: 8px; padding: 7px 10px; font-size: 12px; color: #bae6fd; margin-top: 6px; line-height: 1.5; }
+    @keyframes flashDanger { 0%, 100% { background-color: #09090b; } 50% { background-color: #5c1313; } }
+    .danger-alarm-bg { animation: flashDanger 0.9s infinite; }
 
-  .tables-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .table-tile {
-    background: #0d0d11;
-    border: 1px solid #2f2f3b;
-    border-radius: 14px;
-    padding: 14px 10px;
-    text-align: center;
-    color: #f4f4f5;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    min-height: 78px;
-    transition: 0.15s;
-  }
-  .table-tile:active { transform: scale(0.97); border-color: #d4af37; background: #1d190e; }
-  .table-tile.has-orders { border-color: #0284c7; background: #0b1924; }
-  .table-num { font-size: 18px; font-weight: 900; color: #d4af37; line-height: 1.1; }
-  .table-sub { font-size: 11px; color: #a1a1aa; font-weight: 700; }
-  .table-order-count { font-size: 10px; background: #0c4a6e; color: #7dd3fc; padding: 2px 8px; border-radius: 999px; font-weight: 800; margin-top: 2px; }
+    .table-outer-card { background: #0d0d11; padding: 10px 12px; border-radius: 12px; border: 1px solid #27272f; cursor: pointer; transition: 0.15s; }
+    .table-outer-card:active { transform: scale(0.98); border-color: #d4af37; }
+    .table-outer-card.has-orders { border-color: #0284c7; background: #0b1924; }
+    .table-total-pill { background: #241f10; color: #fde68a; border: 1px solid #d4af37; border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 800; }
 
-  .order-modal-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.82);
-    z-index: 950;
-    padding: 12px;
-    overflow-y: auto;
-    align-items: flex-start;
-    justify-content: center;
-  }
-  .order-modal-backdrop.open { display: flex; }
-  .order-modal-sheet {
-    width: 100%;
-    max-width: 600px;
-    background: #141418;
-    border: 1px solid #d4af37;
-    border-radius: 18px;
-    padding: 15px;
-    margin: auto;
-  }
+    .snap-studio-box { background: #0d0d11; border: 1px solid #2a2a35; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .snap-style-options.is-collapsed { display: none; }
+    .snap-style-options.is-expanded { display: flex; flex-direction: column; gap: 8px; }
+    .snap-preview-stage { min-height: 110px; background: radial-gradient(circle at top, #1d1d24, #09090b); border: 1px dashed #3f3f4e; border-radius: 12px; padding: 16px 12px; display: flex; align-items: center; justify-content: center; text-align: center; overflow-x: auto; }
+    .snap-styled-text { display: inline; white-space: pre-wrap; word-break: break-word; padding: 4px 10px; border-radius: 8px; }
+    .snap-controls-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .snap-control-item { background: #141418; border: 1px solid #27272f; border-radius: 10px; padding: 8px 10px; }
+    .snap-control-label { display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; margin-bottom: 4px; font-weight: 700; }
+    .snap-control-item input[type="range"] { padding: 0; height: 18px; accent-color: #d4af37; cursor: pointer; }
+    .snap-bg-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .snap-pill { padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid #32323e; background: #18181f; color: #e4e4e7; cursor: pointer; }
+    .snap-pill.active { background: #d4af37; color: #09090b; border-color: #d4af37; }
 
-  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .cat-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
-  .cat-tab { background: #1a1a22; border: 1px solid #2e2e3a; color: #d4d4d8; padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
-  .cat-tab.active { background: #d4af37; color: #09090b; border-color: #d4af37; }
-  .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 300px; overflow-y: auto; padding-left: 2px; }
-  .menu-item-btn { background: #0d0d11; border: 1px solid #2c2c38; border-radius: 12px; padding: 11px; text-align: right; color: #f4f4f5; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; position: relative; min-height: 76px; }
-  .menu-item-btn:active { border-color: #d4af37; transform: scale(0.98); }
-  .menu-item-btn.in-cart { border-color: #d4af37; background: #1d190e; }
-  .cart-qty-pill { position: absolute; top: 8px; left: 8px; background: #d4af37; color: #09090b; font-weight: 900; font-size: 11px; padding: 2px 7px; border-radius: 999px; }
-  .cart-box { background: #0d0d11; border: 1px solid #2e2e38; border-radius: 12px; padding: 11px; margin-top: 10px; }
-  .cart-summary-bar { display: flex; justify-content: space-between; align-items: center; background: #17171d; border: 1px solid #2c2c38; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 12px; gap: 6px; flex-wrap: wrap; }
-  .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #1f1f27; }
-  .cart-row:last-child { border-bottom: none; }
-  .qty-ctrl { display: inline-flex; align-items: center; gap: 6px; }
-  .qty-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid #383846; background: #1c1c24; color: #fff; font-weight: 900; font-size: 15px; cursor: pointer; }
+    .sent-greetings-box { margin-top: 12px; border-top: 1px solid #27272f; padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .sent-greeting-card { background: #0d0d11; border: 1px solid #27272f; border-radius: 11px; padding: 9px 11px; display: flex; flex-direction: column; gap: 7px; }
+    .sent-greeting-card.has-screen-reply { border-color: #a855f7; background: #140d1d; }
+    .sent-greeting-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sent-greeting-meta { font-size: 11px; color: #a1a1aa; }
+    .sent-greeting-text { font-size: 13px; font-weight: 700; color: #f4f4f5; white-space: pre-wrap; margin-top: 2px; }
+    .screen-reply-under-greeting { background: #231336; border-right: 3px solid #c084fc; border-radius: 8px; padding: 7px 10px; font-size: 12px; color: #f3e8ff; line-height: 1.5; }
+    .screen-reply-time { font-size: 10px; color: #d8b4fe; margin-top: 2px; }
 
-  /* قفل السجل وتقرير الطاولات حسب السيكشن */
-  .log-lock-box { background: #0d0d11; border: 1px dashed #3f3f4e; border-radius: 14px; padding: 14px; text-align: center; }
-  .section-report-group { background: #0b0b0f; border: 1px solid #262630; border-radius: 14px; padding: 12px; }
-  .section-report-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid #22222c; padding-bottom: 8px; margin-bottom: 10px; }
-  .table-report-card { background: #121217; border: 1px solid #2b2b36; border-radius: 12px; padding: 11px; }
-  .table-report-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-  .order-entry-row { background: #0d0d11; border-right: 3px solid #d4af37; border-radius: 8px; padding: 8px 10px; margin-bottom: 7px; }
-  .order-entry-row:last-child { margin-bottom: 0; }
-  .order-entry-time { font-size: 11px; color: #38bdf8; font-weight: 800; }
-  .order-entry-items { white-space: pre-wrap; font-size: 12.5px; line-height: 1.5; color: #f4f4f5; margin-top: 4px; }
+    .order-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.84); z-index: 950; padding: 12px; overflow-y: auto; align-items: flex-start; justify-content: center; }
+    .order-modal-backdrop.open { display: flex; }
+    .order-modal-sheet { width: 100%; max-width: 600px; background: #141418; border: 1px solid #d4af37; border-radius: 18px; padding: 15px; margin: auto; }
+    .cat-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .cat-tab { background: #1a1a22; border: 1px solid #2e2e3a; color: #d4d4d8; padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .cat-tab.active { background: #d4af37; color: #09090b; border-color: #d4af37; }
+    .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 290px; overflow-y: auto; }
+    .menu-item-btn { background: #0d0d11; border: 1px solid #2c2c38; border-radius: 12px; padding: 11px; text-align: right; color: #f4f4f5; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; position: relative; min-height: 74px; }
+    .menu-item-btn.in-cart { border-color: #d4af37; background: #1d190e; }
+    .cart-qty-pill { position: absolute; top: 8px; left: 8px; background: #d4af37; color: #09090b; font-weight: 900; font-size: 11px; padding: 2px 7px; border-radius: 999px; }
+    .cart-box { background: #0d0d11; border: 1px solid #2e2e38; border-radius: 12px; padding: 11px; margin-top: 10px; }
+    .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #1f1f27; }
+    .cart-row:last-child { border-bottom: none; }
+    .qty-ctrl { display: inline-flex; align-items: center; gap: 6px; }
+    .qty-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid #383846; background: #1c1c24; color: #fff; font-weight: 900; font-size: 15px; cursor: pointer; }
 
-  .toast-banner { display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 13px; z-index: 999; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
+    /* المجموع مخفي عمداً من داخل شاشة الطلب */
+    .hide-inside-total { display: none !important; }
 
-  #printSlipContainer { display: none; }
-  @page {
-    size: 80mm auto;
-    margin: 0mm;
-  }
-  @media print {
-    html, body {
-      margin: 0 !important;
-      padding: 0 !important;
-      background: #fff !important;
-      color: #000 !important;
-      width: 76mm !important;
-    }
-    body * { visibility: hidden; }
-    #printSlipContainer, #printSlipContainer * { visibility: visible; }
-    #printSlipContainer {
-      display: block !important;
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 76mm;
-      padding: 0;
-      margin: 0;
-      color: #000;
-      background: #fff;
-      font-family: Tahoma, Arial, sans-serif;
-      direction: rtl;
-    }
-    .thermal-slip {
-      width: 100%;
-      padding: 3mm 2mm;
-      color: #000;
-      background: #fff;
-      page-break-after: always;
-      break-after: page;
-    }
-    .thermal-slip:last-child {
-      page-break-after: auto;
-      break-after: auto;
-    }
-    .slip-copy-tag {
-      text-align: center;
-      font-size: 13px;
-      font-weight: 900;
-      border: 2px solid #000;
-      padding: 3px 4px;
-      margin-bottom: 5px;
-    }
-    .slip-title {
-      text-align: center;
-      font-size: 15px;
-      font-weight: 900;
-      margin: 2px 0;
-    }
-    .slip-meta {
-      font-size: 12px;
-      font-weight: 700;
-      border-top: 1px dashed #000;
-      border-bottom: 1px dashed #000;
-      padding: 4px 0;
-      margin: 5px 0;
-      line-height: 1.5;
-    }
-    .slip-body {
-      font-size: 14px;
-      font-weight: 900;
-      white-space: pre-wrap;
-      line-height: 1.5;
-      margin: 6px 0;
-    }
-    .slip-omega-box {
-      border: 1px solid #000;
-      padding: 4px 6px;
-      font-size: 11px;
-      font-weight: 700;
-      margin-top: 6px;
-      line-height: 1.45;
-    }
-  }
-</style>
-<title>Phantom Club | طاولات الويتر • Waiter Tables (iPad)</title>
+    .log-lock-box { background: #0d0d11; border: 1px dashed #3f3f4e; border-radius: 14px; padding: 14px; text-align: center; }
+    .section-report-group { background: #0b0b0f; border: 1px solid #262630; border-radius: 14px; padding: 12px; }
+    .section-report-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid #22222c; padding-bottom: 8px; margin-bottom: 10px; }
+    .table-report-card { background: #121217; border: 1px solid #2b2b36; border-radius: 12px; padding: 11px; }
+    .order-entry-row { background: #0d0d11; border-right: 3px solid #d4af37; border-radius: 8px; padding: 8px 10px; margin-bottom: 7px; }
+    .toast-banner { display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 13px; z-index: 999; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
+  </style>
+  <title>Phantom Club | جهاز الويتر — Waiter Kiosk (Merged Test)</title>
 </head>
-<body>
+<body id="waiterBody">
 
-<div style="max-width:600px; margin:0 auto; padding:14px;">
-  <div class="card" style="border-color:#d4af37;">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-      <div>
-        <div class="badge" style="background:#0c4a6e; color:#7dd3fc; border:1px solid #0284c7; margin-bottom:4px;">
-          📱 جهاز الويتر (الآيباد) • Waiter iPad
-        </div>
-        <h2 class="gold" style="margin:0; font-size:17px;">طاولات السيكشن • Section Tables</h2>
-        <div style="font-size:12px; color:#a1a1aa; margin-top:2px;">
-          الويتر • Waiter: <strong id="testWaiterLabel" style="color:#38bdf8;">---</strong> • الليلة • Night: <strong id="testNightKey" style="color:#fde68a;">---</strong>
-        </div>
-      </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-        <select id="testWaiterSelect" style="width:auto; padding:6px 10px; font-size:12px;" onchange="switchTestWaiter()"></select>
-      </div>
+<div id="setupScreen" style="max-width:440px; margin:60px auto; padding:16px;">
+  <div class="card" style="text-align:center;">
+    <h2 class="gold" style="margin:0 0 6px;">تخصيص جهاز الويتر • Waiter Setup</h2>
+    <p style="color:#a1a1aa; font-size:13px; margin-bottom:16px;">
+      اختر الويتر المسؤول عن هذا الجهاز لعرض سكشنه وطاولاته واستقبال الطلبات
+    </p>
+    <select id="deviceWaiterSelect" style="margin-bottom:14px;"></select>
+    <button type="button" class="btn btn-primary" style="width:100%;" onclick="lockDeviceToWaiter()">تفعيل وقفل الجهاز • Activate &amp; Lock</button>
+  </div>
+</div>
+
+<div id="kioskScreen" style="display:none; max-width:580px; margin:0 auto; padding:14px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#141418; padding:12px 16px; border-radius:14px; border:1px solid #27272f; margin-bottom:12px; flex-wrap:wrap;">
+    <div>
+      <div style="font-size:12px; color:#a1a1aa;">PHANTOM CLUB — جهاز الخدمة • Service Device</div>
+      <div style="font-size:18px; font-weight:900; color:#d4af37;" id="currentWaiterTitle"></div>
+      <div style="font-size:12px; color:#38bdf8;" id="currentSectionSubtitle"></div>
+      <div style="font-size:11px; color:#a1a1aa; margin-top:2px;" id="wakeLockStatus">💡 وضع الشاشة: جارٍ التحقق...</div>
+      <div style="font-size:11px; color:#fbbf24; margin-top:2px;" id="audioReadyStatus">🔇 الصوت: اضغط "فحص الصوت" لتفعيل صوت Safari</div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-info" style="padding:8px 10px; font-size:12px;" onclick="testAlarmSoundNow()">🔊 فحص الصوت / Test</button>
+      <button type="button" class="btn btn-dark" style="padding:8px 10px; font-size:12px;" onclick="enableAudioAndAlerts(false)">🔔 التنبيهات / Alerts</button>
+      <button type="button" class="btn btn-dark" style="padding:8px 10px; font-size:12px;" onclick="changeWaiterPrompt()">تبديل / Switch</button>
     </div>
   </div>
 
-  <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-      <h3 style="margin:0; font-size:15px; color:#d4af37;">🪑 اضغط على الطاولة لفتح خيارات الأوردر • Tap Table to Order</h3>
-      <button type="button" class="btn btn-dark btn-sm" onclick="openTableOrderModal('')">
-        ➕ طاولة أخرى • Other Table
+  <!-- الطاولات من الخارج: يظهر مجموع الأوردرات على كل طاولة هنا فقط -->
+  <div class="card" style="margin-bottom:14px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+      <div style="font-size:14px; font-weight:700; color:#d4af37;">
+        طاولاتك اليوم ومجموع الأوردرات • Today's Tables &amp; Totals
+      </div>
+      <button type="button" class="btn btn-dark btn-sm" onclick="openTableOrderModal('')">➕ طاولة أخرى</button>
+    </div>
+    <div id="myTablesList" style="display:flex; flex-direction:column; gap:6px; max-height:260px; overflow-y:auto;"></div>
+  </div>
+
+  <!-- التحيات -->
+  <div id="waiterGreetingCard" class="card" style="margin-bottom:14px; border-color:#3b3216;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+      <div style="font-size:14px; font-weight:700; color:#d4af37;">✨ إرسال وتعديل تحية للشاشة • Greeting to Screen</div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button type="button" id="toggleWaiterGreetingSizeBtn" class="btn btn-dark btn-sm" onclick="toggleWaiterGreetingSize()">🔍 تكبير</button>
+        <button type="button" id="cancelWaiterGreetingEditBtn" class="btn btn-dark btn-sm" style="display:none;" onclick="cancelWaiterGreetingEdit()">إلغاء التعديل</button>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <select id="directGreetingTableSelect"></select>
+      <div class="snap-studio-box">
+        <textarea id="directGreetingInput" rows="3" placeholder="اكتب نص التحية هنا..." maxlength="240" oninput="renderGreetingLivePreview()"></textarea>
+        <div id="waiterGreetingStyleOptions" class="snap-style-options is-collapsed">
+          <div class="snap-bg-pills">
+            <button type="button" class="snap-pill active" id="bgPillClear" onclick="setGreetingBgMode('transparent')">🚫 بدون خلفية نص</button>
+            <button type="button" class="snap-pill" id="bgPillWhite" onclick="setGreetingBgMode('white')">⬜ خلفية نص بيضاء</button>
+            <button type="button" class="snap-pill" onclick="insertGreetingNewLine()">↵ سطر جديد</button>
+          </div>
+          <div class="snap-controls-grid">
+            <div class="snap-control-item">
+              <div class="snap-control-label"><span>شكل الخط</span></div>
+              <select id="greetingFontStyle" style="padding:6px 8px; font-size:12px;" onchange="renderGreetingLivePreview()">
+                <option value="cairo_bold">كايرو عريض • Cairo Bold</option>
+                <option value="tajawal_clean">تجوال أنيق • Tajawal</option>
+                <option value="amiri_classic">أميري كلاسيكي • Classic</option>
+                <option value="modern_wide">عصري عريض • Modern Wide</option>
+              </select>
+            </div>
+            <div class="snap-control-item">
+              <div class="snap-control-label"><span>لون الكتابة</span></div>
+              <select id="greetingTextColor" style="padding:6px 8px; font-size:12px;" onchange="renderGreetingLivePreview()">
+                <option value="#ffffff" selected>أبيض • White</option>
+                <option value="#09090b">أسود • Black</option>
+                <option value="#d4af37">ذهبي • Gold</option>
+                <option value="#16a34a">أخضر • Green</option>
+                <option value="#dc2626">أحمر • Red</option>
+                <option value="#0284c7">أزرق • Blue</option>
+              </select>
+            </div>
+            <div class="snap-control-item">
+              <div class="snap-control-label"><span>بين الحروف</span><span id="letterSpacingVal">1px</span></div>
+              <input type="range" id="greetingLetterSpacing" min="0" max="8" step="0.5" value="1" oninput="renderGreetingLivePreview()">
+            </div>
+            <div class="snap-control-item">
+              <div class="snap-control-label"><span>بين الكلمات</span><span id="wordSpacingVal">4px</span></div>
+              <input type="range" id="greetingWordSpacing" min="0" max="20" step="1" value="4" oninput="renderGreetingLivePreview()">
+            </div>
+            <div class="snap-control-item" style="grid-column:1 / -1;">
+              <div class="snap-control-label"><span>الفراغ بين الأسطر</span><span id="lineHeightVal">1.55</span></div>
+              <input type="range" id="greetingLineHeight" min="1.15" max="2.4" step="0.05" value="1.55" oninput="renderGreetingLivePreview()">
+            </div>
+          </div>
+        </div>
+        <div class="snap-preview-stage" id="greetingPreviewStage">
+          <span id="greetingPreviewText" class="snap-styled-text">معاينة التحية على الشاشة</span>
+        </div>
+      </div>
+      <button type="button" id="submitWaiterGreetingBtn" class="btn btn-primary" style="width:100%;" onclick="sendDirectGreetingToScreen()">
+        📺 إرسال التحية للشاشة الآن • Send Greeting to Screen
       </button>
+      <div id="waiterSentGreetingsList" class="sent-greetings-box"></div>
     </div>
-    <div id="waiterTablesGrid" class="tables-grid"></div>
   </div>
 
-  <!-- خيار السجل: ظاهر ولكن مقفل بكود الأدمن -->
+  <!-- الإنذار -->
+  <div id="alarmBanner" style="display:none; background:#b91c1c; color:#fff; padding:16px; border-radius:16px; text-align:center; margin-bottom:16px; box-shadow:0 0 24px rgba(220,38,38,0.65);">
+    <div style="font-size:20px; font-weight:900; margin-bottom:4px;">🚨 تنبيه طلب عاجل! • URGENT ALERT! 🚨</div>
+    <div id="alarmCountLabel" style="font-size:12px; font-weight:800; color:#fde047; margin-bottom:6px;"></div>
+    <div id="alarmDetails" style="font-size:16px; font-weight:700; margin-bottom:12px;"></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="btn" style="background:#fff; color:#dc2626; font-size:15px; font-weight:900; flex:2; padding:12px;" onclick="acknowledgeAllPending()">✔ تم الاستلام • Acknowledge All</button>
+      <button type="button" class="btn btn-dark" style="font-size:13px; flex:1; padding:12px;" onclick="snoozeAlarmBannerLocally()">⏭️ إخفاء مؤقت</button>
+    </div>
+  </div>
+
+  <h3 style="margin:0 0 10px; font-size:16px; color:#e4e4e7;">الطلبات والتنبيهات والتحيات الواردة</h3>
+  <div id="waiterRequestsList" style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;"></div>
+
+  <!-- تقرير وسجل السهرة المقفل -->
   <div class="card" id="nightReportCard">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
       <div>
-        <h3 style="margin:0; font-size:15px; color:#38bdf8;">
-          📒 تقرير وسجل السهرة • Nightly Table Report
-        </h3>
-        <div style="font-size:11px; color:#a1a1aa; margin-top:2px;">
-          مقفل بكود الأدمن • Protected by Admin Code
-        </div>
+        <h3 style="margin:0; font-size:15px; color:#38bdf8;">📒 تقرير وسجل السهرة • Nightly Table Report</h3>
+        <div style="font-size:11px; color:#a1a1aa; margin-top:2px;">مقفل بكود الأدمن • Protected by Admin Code</div>
       </div>
-      <button type="button" id="lockLogBtn" class="btn btn-dark btn-sm" style="display:none;" onclick="lockOrdersLog()">
-        🔒 قفل السجل • Lock
-      </button>
+      <button type="button" id="lockLogBtn" class="btn btn-dark btn-sm" style="display:none;" onclick="lockOrdersLog()">🔒 قفل السجل</button>
     </div>
-
     <div id="logLockGate" class="log-lock-box">
-      <div style="font-size:13px; font-weight:800; color:#fde68a; margin-bottom:6px;">
-        🔒 السجل مقفل • Log Locked
-      </div>
-      <div style="font-size:12px; color:#a1a1aa; margin-bottom:10px;">
-        أدخل كود الأدمن لعرض تقرير أوردرات السهرة مقسماً حسب السيكشن والطاولة • Enter admin code to view section & table report
-      </div>
+      <div style="font-size:13px; font-weight:800; color:#fde68a; margin-bottom:6px;">🔒 السجل مقفل • Log Locked</div>
       <div style="display:flex; gap:8px; max-width:340px; margin:0 auto;">
-        <input type="password" id="adminLogCodeInput" placeholder="كود الأدمن • Admin Code..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); unlockOrdersLog(); }">
-        <button type="button" class="btn btn-primary btn-sm" style="white-space:nowrap;" onclick="unlockOrdersLog()">
-          🔓 فتح • Unlock
-        </button>
+        <input type="password" id="adminLogCodeInput" placeholder="كود الأدمن..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); unlockOrdersLog(); }">
+        <button type="button" class="btn btn-primary btn-sm" onclick="unlockOrdersLog()">🔓 فتح</button>
       </div>
     </div>
-
     <div id="unlockedLogBody" style="display:none;">
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-        <input type="text" id="filterTableSearch" placeholder="بحث طاولة • Table #..." style="flex:1; min-width:140px; padding:7px 10px; font-size:12px;" oninput="renderOrdersLog()">
-        <select id="filterSectionSelect" style="flex:1; min-width:150px; padding:7px 10px; font-size:12px;" onchange="renderOrdersLog()"></select>
+        <input type="text" id="filterTableSearch" placeholder="بحث طاولة..." style="flex:1; min-width:130px; padding:7px 10px; font-size:12px;" oninput="renderOrdersLog()">
+        <select id="filterSectionSelect" style="flex:1; min-width:140px; padding:7px 10px; font-size:12px;" onchange="renderOrdersLog()"></select>
       </div>
       <div id="ordersLogContainer" style="display:flex; flex-direction:column; gap:12px;"></div>
     </div>
   </div>
 </div>
 
+<!-- نافذة طلبات الطاولة الداخلية: المجموع مخفي من الداخل -->
 <div id="tableOrderModal" class="order-modal-backdrop" role="dialog" aria-modal="true">
   <div class="order-modal-sheet">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid #27272f; padding-bottom:10px; margin-bottom:12px;">
       <div>
         <div style="font-size:11px; color:#a1a1aa; font-weight:700;">تكوين أوردر • NEW ORDER</div>
-        <h3 style="margin:2px 0 0; font-size:17px; color:#d4af37;">
-          طاولة • Table <span id="modalTableBadge">#---</span>
-        </h3>
+        <h3 style="margin:2px 0 0; font-size:17px; color:#d4af37;">طاولة • Table <span id="modalTableBadge">#---</span></h3>
       </div>
-      <button type="button" class="btn btn-dark btn-sm" onclick="closeTableOrderModal()">✕ رجوع • Back</button>
+      <button type="button" class="btn btn-dark btn-sm" onclick="closeTableOrderModal()">✕ رجوع</button>
     </div>
 
     <div id="modalCustomTableBox" style="display:none; margin-bottom:10px;">
-      <label style="font-size:12px; color:#cbd5e1; font-weight:700; display:block; margin-bottom:4px;">رقم الطاولة • Table Number</label>
-      <input type="text" id="orderCustomTableInput" placeholder="مثال: 14 أو VIP2 • e.g. 14, VIP2" style="text-transform:uppercase;" oninput="updateModalTableBadge()">
+      <label style="font-size:12px; color:#cbd5e1; font-weight:700; display:block; margin-bottom:4px;">رقم الطاولة</label>
+      <input type="text" id="orderCustomTableInput" placeholder="مثال: 14 أو VIP2" oninput="updateModalTableBadge()">
     </div>
 
     <div style="margin-bottom:8px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px;">
-        <span style="font-size:12px; color:#cbd5e1; font-weight:700;">اختر الأصناف • Select Items:</span>
-        <input type="text" id="menuSearchInput" placeholder="بحث صنف • Search..." style="width:150px; padding:5px 10px; font-size:12px;" oninput="renderMenuGrid()">
+        <span style="font-size:12px; color:#cbd5e1; font-weight:700;">اختر الأصناف:</span>
+        <input type="text" id="menuSearchInput" placeholder="بحث صنف..." style="width:150px; padding:5px 10px; font-size:12px;" oninput="renderMenuGrid()">
       </div>
       <div id="menuCategoryTabs" class="cat-tabs"></div>
       <div id="menuItemsGrid" class="menu-grid"></div>
     </div>
 
     <div class="cart-box">
-      <div class="cart-summary-bar">
-        <span>إجمالي القطع • Total Qty: <strong id="cartTotalQty" class="gold">0</strong></span>
-        <span>المجموع التقديري • Est. Total: <strong id="cartTotalPrice" style="color:#4ade80;">0 درهم • 0 AED</strong></span>
-      </div>
-
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <span style="font-size:13px; font-weight:800; color:#d4af37;">🛒 السلة • Order Cart:</span>
-        <button type="button" class="btn btn-dark btn-sm" onclick="clearOrderDraft(false)">تفريغ • Clear</button>
+        <span style="font-size:13px; font-weight:800; color:#d4af37;">🛒 السلة • Cart (<strong id="cartTotalQty">0</strong>)</span>
+        <button type="button" class="btn btn-dark btn-sm" onclick="clearOrderDraft()">تفريغ</button>
       </div>
-      <div id="selectedCartList" style="font-size:12px; color:#a1a1aa;">لم يتم اختيار أي صنف بعد • No items selected yet.</div>
+      <!-- المجموع مخفي من الداخل عمداً -->
+      <div id="cartTotalPrice" class="hide-inside-total">0</div>
+      <div id="selectedCartList" style="font-size:12px; color:#a1a1aa;">لم يتم اختيار أي صنف بعد.</div>
     </div>
 
     <div style="margin:10px 0 12px;">
-      <label style="font-size:12px; color:#cbd5e1; font-weight:700; display:block; margin-bottom:4px;">ملاحظات للبار أو الكاشير (اختياري) • Notes for Bar / Cashier</label>
-      <input type="text" id="orderNotesInput" placeholder="مثال: بدون ثلج • e.g. No ice, urgent, Omega note...">
+      <label style="font-size:12px; color:#cbd5e1; font-weight:700; display:block; margin-bottom:4px;">ملاحظات للبار أو الكاشير (اختياري)</label>
+      <input type="text" id="orderNotesInput" placeholder="مثال: بدون ثلج...">
     </div>
 
     <button type="button" id="submitOrderBtn" class="btn btn-primary" style="width:100%; padding:14px; font-size:15px;" onclick="submitNewOrder()">
-      🚀 إرسال الأوردر والعودة للطاولات • Send & Return to Tables
+      🚀 إرسال الأوردر والعودة للطاولات
     </button>
   </div>
 </div>
 
 <div id="toastBanner" class="toast-banner"></div>
-<div id="printSlipContainer"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
   const PHANTOM_ROOM = 'phantom_club_abudhabi_live_v3_roster12_2026';
-  const FIREBASE_CONFIG = {
-    databaseURL: 'https://phantom-e79ca-default-rtdb.firebaseio.com'
-  };
-
-  if (!firebase.apps.length) {
-    firebase.initializeApp(FIREBASE_CONFIG);
-  }
+  const FIREBASE_CONFIG = { databaseURL: 'https://phantom-e79ca-default-rtdb.firebaseio.com' };
+  if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
   const fbDb = firebase.database();
   const fbRoomRef = fbDb.ref('phantom_club_state');
 
+  // الجروبات الـ 3 فقط (بدون خيار الكل)
+  const ALLOWED_CATEGORIES = [
+    'كاسات • Glasses',
+    'بوتل • Bottles',
+    'شوتات • Shots'
+  ];
+
   const BILINGUAL_WAITER_NAMES = {
-    'W1': 'Amira • أميرة',
-    'W2': 'Hussen • حسين',
-    'W3': 'Haydar Mahmoud • حيدر محمود',
-    'W4': 'Vina • فينا',
-    'W5': 'Nada • ندى',
-    'W6': 'Samara • سمارة',
-    'W7': 'Adel • عادل',
-    'W8': 'Makdeis • مقديس',
-    'W9': 'Haidar • حيدر',
-    'W10': 'Rita • ريتا',
-    'W11': 'Somar • سومر',
-    'W12': 'Karim • كريم',
-    'FW1': 'Abeba • أبيبا (Free)',
-    'FW2': 'Zinat • زينات (Free)',
-    'FW3': 'Abel • أبل (Free)',
-    'FW4': 'Mahi • ماهي (Free)',
-    'FW5': 'Salam • سلام (Free)'
+    'W1': 'Amira • أميرة', 'W2': 'Hussen • حسين', 'W3': 'Haydar Mahmoud • حيدر محمود',
+    'W4': 'Vina • فينا', 'W5': 'Nada • ندى', 'W6': 'Samara • سمارة',
+    'W7': 'Adel • عادل', 'W8': 'Makdeis • مقديس', 'W9': 'Haidar • حيدر',
+    'W10': 'Rita • ريتا', 'W11': 'Somar • سومر', 'W12': 'Karim • كريم',
+    'FW1': 'Abeba • أبيبا (Free)', 'FW2': 'Zinat • زينات (Free)', 'FW3': 'Abel • أبل (Free)',
+    'FW4': 'Mahi • ماهي (Free)', 'FW5': 'Salam • سلام (Free)'
   };
 
   const DEFAULT_MENU_ITEMS = {
-    'G_VODKA_PINE': { id: 'G_VODKA_PINE', name: 'فودكا أناناس • Vodka Pineapple', nameAr: 'فودكا أناناس', nameEn: 'Vodka Pineapple', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_VODKA_CRAN': { id: 'G_VODKA_CRAN', name: 'فودكا كرامبري • Vodka Cranberry', nameAr: 'فودكا كرامبري', nameEn: 'Vodka Cranberry', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_VODKA_APPL': { id: 'G_VODKA_APPL', name: 'فودكا تفاح • Vodka Apple', nameAr: 'فودكا تفاح', nameEn: 'Vodka Apple', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_VODKA_RB': { id: 'G_VODKA_RB', name: 'فودكا ريد بول • Vodka Red Bull', nameAr: 'فودكا ريد بول', nameEn: 'Vodka Red Bull', category: 'كاسات • Glasses', price: 55, active: true },
-    'G_VODKA_BB': { id: 'G_VODKA_BB', name: 'فودكا بوم بوم • Vodka Boom Boom', nameAr: 'فودكا بوم بوم', nameEn: 'Vodka Boom Boom', category: 'كاسات • Glasses', price: 55, active: true },
-    'G_VODKA': { id: 'G_VODKA', name: 'فودكا • Vodka', nameAr: 'فودكا', nameEn: 'Vodka', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_VODKA_7UP': { id: 'G_VODKA_7UP', name: 'فودكا سفن أب • Vodka 7UP', nameAr: 'فودكا سفن أب', nameEn: 'Vodka 7UP', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_WHISKY_PINE': { id: 'G_WHISKY_PINE', name: 'ويسكي أناناس • Whisky Pineapple', nameAr: 'ويسكي أناناس', nameEn: 'Whisky Pineapple', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_WHISKY_CRAN': { id: 'G_WHISKY_CRAN', name: 'ويسكي كرامبري • Whisky Cranberry', nameAr: 'ويسكي كرامبري', nameEn: 'Whisky Cranberry', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_WHISKY_APPL': { id: 'G_WHISKY_APPL', name: 'ويسكي تفاح • Whisky Apple', nameAr: 'ويسكي تفاح', nameEn: 'Whisky Apple', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_WHISKY_RB': { id: 'G_WHISKY_RB', name: 'ويسكي ريد بول • Whisky Red Bull', nameAr: 'ويسكي ريد بول', nameEn: 'Whisky Red Bull', category: 'كاسات • Glasses', price: 55, active: true },
-    'G_WHISKY_BB': { id: 'G_WHISKY_BB', name: 'ويسكي بوم بوم • Whisky Boom Boom', nameAr: 'ويسكي بوم بوم', nameEn: 'Whisky Boom Boom', category: 'كاسات • Glasses', price: 55, active: true },
-    'G_WHISKY_C': { id: 'G_WHISKY_C', name: 'ويسكي سي • Whisky C', nameAr: 'ويسكي سي', nameEn: 'Whisky C', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_WHISKY': { id: 'G_WHISKY', name: 'ويسكي • Whisky', nameAr: 'ويسكي', nameEn: 'Whisky', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_WHISKY_COLA': { id: 'G_WHISKY_COLA', name: 'ويسكي كولا • Whisky Cola', nameAr: 'ويسكي كولا', nameEn: 'Whisky Cola', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_SEX_BEACH': { id: 'G_SEX_BEACH', name: 'سكس أون ذا بيتش • Sex on the Beach', nameAr: 'سكس أون ذا بيتش', nameEn: 'Sex on the Beach', category: 'كاسات • Glasses', price: 70, active: true },
-    'G_LONG_ISLAND': { id: 'G_LONG_ISLAND', name: 'لونغ آيلند • Long Island', nameAr: 'لونغ آيلند', nameEn: 'Long Island', category: 'كاسات • Glasses', price: 70, active: true },
-    'G_BOULEVARD': { id: 'G_BOULEVARD', name: 'بوليفارد • Boulevard', nameAr: 'بوليفارد', nameEn: 'Boulevard', category: 'كاسات • Glasses', price: 70, active: true },
-    'G_7UP': { id: 'G_7UP', name: 'سفن أب • 7UP', nameAr: 'سفن أب', nameEn: '7UP', category: 'كاسات • Glasses', price: 15, active: true },
-    'G_COLA': { id: 'G_COLA', name: 'كولا • Cola', nameAr: 'كولا', nameEn: 'Cola', category: 'كاسات • Glasses', price: 15, active: true },
-
-    'S_SEX_BEACH': { id: 'S_SEX_BEACH', name: 'سكس أون ذا بيتش (شوت) • Sex on the Beach Shot', nameAr: 'سكس أون ذا بيتش (شوت)', nameEn: 'Sex on the Beach Shot', category: 'شوتات • Shots', price: 0, active: true },
-    'S_BLUE_KAMI': { id: 'S_BLUE_KAMI', name: 'بلو كاميكازي • Blue Kamikaze', nameAr: 'بلو كاميكازي', nameEn: 'Blue Kamikaze', category: 'شوتات • Shots', price: 0, active: true },
-    'S_B52': { id: 'S_B52', name: 'B52 • بي 52', nameAr: 'بي 52', nameEn: 'B52', category: 'شوتات • Shots', price: 0, active: true },
-    'S_DOUDOU': { id: 'S_DOUDOU', name: 'Dou Dou • دودو', nameAr: 'دودو', nameEn: 'Dou Dou', category: 'شوتات • Shots', price: 0, active: true },
-    'S_SAMBUCA': { id: 'S_SAMBUCA', name: 'سامبوكا • Sambuca', nameAr: 'سامبوكا', nameEn: 'Sambuca', category: 'شوتات • Shots', price: 0, active: true },
-    'S_TEQUILA': { id: 'S_TEQUILA', name: 'تيكيلا • Tequila', nameAr: 'تيكيلا', nameEn: 'Tequila', category: 'شوتات • Shots', price: 0, active: true },
-
-    'B_ABSOLUT': { id: 'B_ABSOLUT', name: 'أبسولوت • Absolut', nameAr: 'أبسولوت', nameEn: 'Absolut', category: 'بوتل • Bottles', price: 800, active: true },
-    'B_GREY_GOOSE_75': { id: 'B_GREY_GOOSE_75', name: 'غري غوز (75) • Grey Goose 75cl', nameAr: 'غري غوز (75)', nameEn: 'Grey Goose 75cl', category: 'بوتل • Bottles', price: 1000, active: true },
-    'B_GREY_GOOSE_LG': { id: 'B_GREY_GOOSE_LG', name: 'غري غوز (كبير) • Grey Goose Large', nameAr: 'غري غوز (كبير)', nameEn: 'Grey Goose Large', category: 'بوتل • Bottles', price: 1200, active: true },
-    'B_BLACK_LABEL': { id: 'B_BLACK_LABEL', name: 'بلاك لايبل • Black Label', nameAr: 'بلاك لايبل', nameEn: 'Black Label', category: 'بوتل • Bottles', price: 1000, active: true },
-    'B_RED_LABEL': { id: 'B_RED_LABEL', name: 'ريد لايبل • Red Label', nameAr: 'ريد لايبل', nameEn: 'Red Label', category: 'بوتل • Bottles', price: 800, active: true },
-    'B_JACK_DANIELS': { id: 'B_JACK_DANIELS', name: 'جاك دانييلز • Jack Daniel\'s', nameAr: 'جاك دانييلز', nameEn: 'Jack Daniel\'s', category: 'بوتل • Bottles', price: 800, active: true }
+    'G_VODKA_PINE': { id: 'G_VODKA_PINE', name: 'فودكا أناناس • Vodka Pineapple', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_VODKA_CRAN': { id: 'G_VODKA_CRAN', name: 'فودكا كرامبري • Vodka Cranberry', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_VODKA_RB': { id: 'G_VODKA_RB', name: 'فودكا ريد بول • Vodka Red Bull', category: 'كاسات • Glasses', price: 55, active: true },
+    'G_WHISKY_COLA': { id: 'G_WHISKY_COLA', name: 'ويسكي كولا • Whisky Cola', category: 'كاسات • Glasses', price: 50, active: true },
+    'G_7UP': { id: 'G_7UP', name: 'سفن أب • 7UP', category: 'كاسات • Glasses', price: 15, active: true },
+    'B_ABSOLUT': { id: 'B_ABSOLUT', name: 'أبسولوت • Absolut', category: 'بوتل • Bottles', price: 800, active: true },
+    'B_GREY_GOOSE_75': { id: 'B_GREY_GOOSE_75', name: 'غري غوز • Grey Goose', category: 'بوتل • Bottles', price: 1000, active: true },
+    'B_BLACK_LABEL': { id: 'B_BLACK_LABEL', name: 'بلاك لايبل • Black Label', category: 'بوتل • Bottles', price: 1000, active: true },
+    'S_TEQUILA': { id: 'S_TEQUILA', name: 'تيكيلا • Tequila', category: 'شوتات • Shots', price: 0, active: true },
+    'S_SAMBUCA': { id: 'S_SAMBUCA', name: 'سامبوكا • Sambuca', category: 'شوتات • Shots', price: 0, active: true },
+    'S_B52': { id: 'S_B52', name: 'B52 • بي 52', category: 'شوتات • Shots', price: 0, active: true }
   };
 
-  const TERM_TRANSLATIONS = {
-    'فودكا': 'Vodka',
-    'أناناس': 'Pineapple',
-    'كرامبري': 'Cranberry',
-    'تفاح': 'Apple',
-    'ريد بول': 'Red Bull',
-    'بوم بوم': 'Boom Boom',
-    'سفن أب': '7UP',
-    'ويسكي': 'Whisky',
-    'كولا': 'Cola',
-    'سكس أون ذا بيتش': 'Sex on the Beach',
-    'لونغ آيلند': 'Long Island',
-    'بوليفارد': 'Boulevard',
-    'شوت': 'Shot',
-    'شوتات': 'Shots',
-    'بلو كاميكازي': 'Blue Kamikaze',
-    'دودو': 'Dou Dou',
-    'سامبوكا': 'Sambuca',
-    'تيكيلا': 'Tequila',
-    'أبسولوت': 'Absolut',
-    'غري غوز': 'Grey Goose',
-    'كبير': 'Large',
-    'بلاك لايبل': 'Black Label',
-    'ريد لايبل': 'Red Label',
-    'جاك دانييلز': 'Jack Daniel\'s',
-    'كاسات': 'Glasses',
-    'بوتل': 'Bottles',
-    'أخرى': 'Other',
-    'الكل': 'All'
-  };
-
-  function safeGet(k) {
-    try { return localStorage.getItem(k); } catch (e) { return null; }
-  }
-  function safeSet(k, v) {
-    try { localStorage.setItem(k, v); } catch (e) {}
-  }
-  function normalizeTableId(raw) {
-    return String(raw == null ? '' : raw).trim().toUpperCase();
-  }
+  function safeStorageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function safeStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function safeStorageRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function normalizeTableId(raw) { return String(raw == null ? '' : raw).trim().toUpperCase(); }
   function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
-  function hasArabic(str) {
-    return /[\u0600-\u06FF]/.test(String(str || ''));
-  }
-  function hasLatin(str) {
-    return /[A-Za-z]/.test(String(str || ''));
-  }
-  function translatePhraseFallback(raw) {
-    let text = String(raw || '').trim();
-    if (!text) return '';
-    if (TERM_TRANSLATIONS[text]) return TERM_TRANSLATIONS[text];
-    if (hasArabic(text) && !hasLatin(text)) {
-      let translated = text;
-      Object.entries(TERM_TRANSLATIONS)
-        .sort((a, b) => b[0].length - a[0].length)
-        .forEach(([ar, en]) => {
-          translated = translated.replaceAll(ar, en);
-        });
-      translated = translated.replace(/\s+/g, ' ').trim();
-      return hasLatin(translated) ? translated : 'Item';
-    }
-    if (hasLatin(text) && !hasArabic(text)) {
-      let translated = text;
-      Object.entries(TERM_TRANSLATIONS)
-        .sort((a, b) => b[1].length - a[1].length)
-        .forEach(([ar, en]) => {
-          const re = new RegExp(`\\b${en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
-          translated = translated.replace(re, ar);
-        });
-      translated = translated.replace(/\s+/g, ' ').trim();
-      return hasArabic(translated) ? translated : 'صنف';
-    }
-    return '';
-  }
-
-  function formatBilingualText(raw, explicitAr = '', explicitEn = '') {
-    if (explicitAr && explicitEn) {
-      return `${String(explicitAr).trim()} • ${String(explicitEn).trim()}`;
-    }
-    const clean = String(raw || '').trim();
-    if (!clean) return '';
-    if (clean.includes('•')) {
-      const parts = clean.split('•').map(p => p.trim()).filter(Boolean);
-      if (parts.length >= 2) {
-        return `${parts[0]} • ${parts.slice(1).join(' • ')}`;
-      }
-    }
-    const fallback = translatePhraseFallback(clean);
-    if (!fallback) return clean;
-    if (hasArabic(clean) && !hasLatin(clean)) {
-      return `${clean} • ${fallback}`;
-    }
-    if (hasLatin(clean) && !hasArabic(clean)) {
-      return `${fallback} • ${clean}`;
-    }
-    return clean;
-  }
-
-  function formatBilingualPrice(amount) {
-    const val = Math.max(0, Number(amount) || 0);
-    return `${val} درهم • ${val} AED`;
-  }
-
   function compareTableIds(a, b) {
-    const ka = normalizeTableId(a);
-    const kb = normalizeTableId(b);
-    const na = Number(ka);
-    const nb = Number(kb);
+    const ka = normalizeTableId(a), kb = normalizeTableId(b);
+    const na = Number(ka), nb = Number(kb);
     if (!isNaN(na) && String(na) === ka && !isNaN(nb) && String(nb) === kb) return na - nb;
     return ka.localeCompare(kb, 'en', { numeric: true });
   }
   function getUAEDateObj() {
-    const now = new Date();
-    const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+    const now = new Date(), utc = now.getTime() + (now.getTimezoneOffset() * 60000);
     return new Date(utc + (3600000 * 4));
   }
   function getCurrentNightKey() {
-    const uae = getUAEDateObj();
-    const mins = uae.getHours() * 60 + uae.getMinutes();
-    const shift = new Date(uae.getTime());
+    const uae = getUAEDateObj(), mins = uae.getHours() * 60 + uae.getMinutes(), shift = new Date(uae.getTime());
     if (mins < 210) shift.setDate(shift.getDate() - 1);
     return `${shift.getFullYear()}-${String(shift.getMonth() + 1).padStart(2, '0')}-${String(shift.getDate()).padStart(2, '0')}`;
   }
@@ -504,148 +352,63 @@
   }
 
   window.PhantomState = {
-    waiters: {},
-    sections: {},
-    tables: {},
-    menuItems: {},
-    posOrders: {},
-    settings: {}
+    settings: { adminPin: '0000', waiterPin: '9999' },
+    waiters: {}, sections: {}, tables: {}, menuItems: { ...DEFAULT_MENU_ITEMS },
+    posOrders: {}, requests: {}, greetings: {}, screenAlerts: {}, screenWaiterChats: {}
   };
 
-  try {
-    const cached = JSON.parse(safeGet(PHANTOM_ROOM) || '{}');
-    if (cached.waiters) window.PhantomState.waiters = cached.waiters;
-    if (cached.sections) window.PhantomState.sections = cached.sections;
-    if (cached.tables) window.PhantomState.tables = cached.tables;
-    if (cached.menuItems) window.PhantomState.menuItems = cached.menuItems;
-    if (cached.posOrders) window.PhantomState.posOrders = cached.posOrders;
-    if (cached.settings) window.PhantomState.settings = cached.settings;
-  } catch (e) {}
+  function saveLocal() { safeStorageSet(PHANTOM_ROOM, JSON.stringify(window.PhantomState)); }
+  function fbSetItem(col, key, val) { fbRoomRef.child(col).child(String(key)).set(val).catch(() => {}); }
+  function fbPatchItem(col, key, patch) { fbRoomRef.child(col).child(String(key)).update(patch).catch(() => {}); }
 
-  function saveState() {
-    safeSet(PHANTOM_ROOM, JSON.stringify(window.PhantomState));
-  }
-
-  function normalizeMenuMap(rawMap) {
-    const src = rawMap && typeof rawMap === 'object' ? rawMap : {};
-    const out = {};
-    let changed = false;
-
-    Object.entries(DEFAULT_MENU_ITEMS).forEach(([defId, defItem]) => {
-      const existing = src[defId];
-      if (!existing) {
-        out[defId] = { ...defItem };
-        changed = true;
-      } else {
-        const biName = formatBilingualText(existing.name || defItem.name, existing.nameAr || defItem.nameAr, existing.nameEn || defItem.nameEn);
-        const biCat = formatBilingualText(existing.category || defItem.category);
-        if (existing.name !== biName || existing.category !== biCat) changed = true;
-        out[defId] = {
-          ...defItem,
-          ...existing,
-          id: defId,
-          name: biName,
-          category: biCat
-        };
-      }
-    });
-
-    Object.entries(src).forEach(([id, item]) => {
-      if (!item || DEFAULT_MENU_ITEMS[id]) return;
-      const biName = formatBilingualText(item.name, item.nameAr, item.nameEn);
-      const biCat = formatBilingualText(item.category || 'أخرى • Other');
-      if (item.name !== biName || item.category !== biCat) changed = true;
-      out[id] = {
-        ...item,
-        id,
-        name: biName,
-        category: biCat
-      };
-    });
-
-    return { map: out, changed };
-  }
-
-  function seedDefaultMenuIfEmpty() {
-    const { map, changed } = normalizeMenuMap(window.PhantomState.menuItems || {});
-    window.PhantomState.menuItems = map;
-    if (changed) {
-      fbRoomRef.child('menuItems').set(map).catch(() => {});
-    }
-    saveState();
+  function mapToAllowedCategory(rawCat) {
+    const s = String(rawCat || '').toLowerCase();
+    if (s.includes('بوتل') || s.includes('بطل') || s.includes('bottle')) return 'بوتل • Bottles';
+    if (s.includes('شوت') || s.includes('shot')) return 'شوتات • Shots';
+    return 'كاسات • Glasses';
   }
 
   fbRoomRef.on('value', (snap) => {
     const remote = snap.val();
     if (!remote || typeof remote !== 'object') return;
+    if (remote.settings) Object.assign(window.PhantomState.settings, remote.settings);
     if (remote.waiters) window.PhantomState.waiters = remote.waiters;
     if (remote.sections) window.PhantomState.sections = remote.sections;
-    if (remote.tables) window.PhantomState.tables = remote.tables;
-    if (remote.settings) window.PhantomState.settings = remote.settings;
-    if (remote.menuItems && Object.keys(remote.menuItems).length > 0) {
-      const { map, changed } = normalizeMenuMap(remote.menuItems);
-      window.PhantomState.menuItems = map;
-      if (changed) fbRoomRef.child('menuItems').set(map).catch(() => {});
-    } else {
-      seedDefaultMenuIfEmpty();
-    }
+    window.PhantomState.tables = remote.tables || {};
+    window.PhantomState.requests = remote.requests || {};
+    window.PhantomState.greetings = remote.greetings || {};
+    window.PhantomState.screenAlerts = remote.screenAlerts || {};
+    window.PhantomState.screenWaiterChats = remote.screenWaiterChats || {};
     window.PhantomState.posOrders = remote.posOrders || {};
-    saveState();
-    renderWaiterPage();
+    if (remote.menuItems && Object.keys(remote.menuItems).length > 0) {
+      const merged = { ...DEFAULT_MENU_ITEMS };
+      Object.entries(remote.menuItems).forEach(([id, it]) => {
+        if (!it) return;
+        merged[id] = { ...it, id, category: mapToAllowedCategory(it.category) };
+      });
+      window.PhantomState.menuItems = merged;
+    }
+    saveLocal();
+    if (typeof window.onPhantomUpdate === 'function') window.onPhantomUpdate();
   });
 
-  let activeTestWaiterId = safeGet('phantom_kiosk_waiter_id') || 'W1';
-  let selectedCategory = 'ALL';
+  let assignedWaiterId = safeStorageGet('phantom_kiosk_waiter_id') || '';
+  let selectedCategory = 'كاسات • Glasses';
   let orderCart = {};
   let activeModalTable = '';
   let isSubmittingOrder = false;
   let isLogUnlocked = false;
+  let currentGreetingBgMode = 'transparent';
+  let editingWaiterGreetingId = null;
+  let isWaiterGreetingStyleExpanded = false;
+  let wakeLockSentinel = null, alarmInterval = null, alarmPlayer = null, alarmWavUrl = '', safariAudioUnlocked = false, isAudioPlaying = false;
+  let snoozedAlertIds = new Set(), notifiedRequestIds = new Set();
 
-  function getConfiguredAdminLogCode() {
-    const settings = window.PhantomState.settings || {};
-    const remoteCode = String(settings.logAccessCode || settings.waiterLogCode || settings.adminPin || '').trim();
-    return remoteCode || '2026';
-  }
-
-  function unlockOrdersLog() {
-    const inp = document.getElementById('adminLogCodeInput');
-    const entered = String(inp ? inp.value : '').trim();
-    const expected = getConfiguredAdminLogCode();
-    if (!entered) {
-      alert('أدخل كود الأدمن أولاً • Please enter the admin code');
-      if (inp) inp.focus();
-      return;
-    }
-    if (entered !== expected) {
-      alert('كود الأدمن غير صحيح • Invalid admin code');
-      if (inp) {
-        inp.value = '';
-        inp.focus();
-      }
-      return;
-    }
-    isLogUnlocked = true;
-    if (inp) inp.value = '';
-    updateLogLockUI();
-    populateSectionFilterSelect();
-    renderOrdersLog();
-    showToast('🔓 تم فتح تقرير السجل • Nightly Report Unlocked');
-  }
-
-  function lockOrdersLog() {
-    isLogUnlocked = false;
-    const inp = document.getElementById('adminLogCodeInput');
-    if (inp) inp.value = '';
-    updateLogLockUI();
-  }
-
-  function updateLogLockUI() {
-    const gate = document.getElementById('logLockGate');
-    const body = document.getElementById('unlockedLogBody');
-    const lockBtn = document.getElementById('lockLogBtn');
-    if (gate) gate.style.display = isLogUnlocked ? 'none' : 'block';
-    if (body) body.style.display = isLogUnlocked ? 'block' : 'none';
-    if (lockBtn) lockBtn.style.display = isLogUnlocked ? 'inline-flex' : 'none';
+  function formatWaiterLabel(wId, fallbackName = '') {
+    const key = String(wId || '');
+    if (BILINGUAL_WAITER_NAMES[key]) return BILINGUAL_WAITER_NAMES[key];
+    const wObj = (window.PhantomState.waiters || {})[key];
+    return (wObj && wObj.name) ? wObj.name : (fallbackName || key || '---');
   }
 
   function showToast(msg) {
@@ -653,593 +416,344 @@
     if (!el) return;
     el.innerText = msg;
     el.style.display = 'block';
-    clearTimeout(showToast._timer);
-    showToast._timer = setTimeout(() => { el.style.display = 'none'; }, 2600);
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
   }
 
-  function formatWaiterName(wId) {
-    if (BILINGUAL_WAITER_NAMES[wId]) return BILINGUAL_WAITER_NAMES[wId];
-    const w = (window.PhantomState.waiters || {})[wId];
-    return formatBilingualText((w && w.name) || wId || '---');
-  }
-
-  function resolveSectionForTable(tableId, orderObj = null) {
+  function getTableOrdersTotal(tableId) {
     const norm = normalizeTableId(tableId);
-    if (orderObj && orderObj.sectionName) {
-      return {
-        id: String(orderObj.sectionId || orderObj.sectionName),
-        name: formatBilingualText(orderObj.sectionName)
-      };
-    }
-    const sections = Object.values(window.PhantomState.sections || {}).filter(sec => sec && sec.active !== false);
-    for (const sec of sections) {
-      const secTables = (sec.tables || []).map(t => normalizeTableId(t));
-      if (secTables.includes(norm)) {
-        return {
-          id: String(sec.id || sec.name || 'SEC'),
-          name: formatBilingualText(sec.name || sec.id || 'سيكشن • Section')
-        };
-      }
-    }
-    const tObj = (window.PhantomState.tables || {})[norm];
-    if (tObj && (tObj.sectionName || tObj.sectionId)) {
-      const sKey = String(tObj.sectionId || tObj.sectionName);
-      const sRec = (window.PhantomState.sections || {})[sKey];
-      return {
-        id: sKey,
-        name: formatBilingualText((sRec && sRec.name) || tObj.sectionName || sKey)
-      };
-    }
-    return {
-      id: 'UNASSIGNED',
-      name: 'بدون سيكشن محدد • Unassigned Section'
-    };
+    const nightKey = getCurrentNightKey();
+    return Object.values(window.PhantomState.posOrders || {})
+      .filter(o => o && (!o.nightKey || o.nightKey === nightKey) && normalizeTableId(o.table) === norm)
+      .reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
   }
 
-  function getWaiterSectionInfo(wId) {
-    const sections = Object.values(window.PhantomState.sections || {}).filter(Boolean);
-    const matched = sections.find(sec => sec.active !== false && String(sec.waiterId || '') === String(wId));
-    return matched || null;
+  function getTableOrdersCount(tableId) {
+    const norm = normalizeTableId(tableId);
+    const nightKey = getCurrentNightKey();
+    return Object.values(window.PhantomState.posOrders || {})
+      .filter(o => o && (!o.nightKey || o.nightKey === nightKey) && normalizeTableId(o.table) === norm).length;
   }
 
   function getTablesForWaiter(wId) {
-    const set = new Set();
+    const result = [], seen = new Set();
     Object.values(window.PhantomState.sections || {}).forEach(sec => {
-      if (!sec || sec.active === false) return;
-      if (String(sec.waiterId || '') === String(wId)) {
-        (sec.tables || []).forEach(t => {
-          const k = normalizeTableId(t);
-          if (k) set.add(k);
-        });
-      }
+      if (!sec || sec.active === false || String(sec.waiterId || '') !== String(wId)) return;
+      (sec.tables || []).forEach(t => {
+        const k = normalizeTableId(t);
+        if (!k || seen.has(k)) return;
+        seen.add(k);
+        const tObj = (window.PhantomState.tables || {})[k] || {};
+        result.push({ table: k, sectionName: sec.name || 'Section', status: tObj.status || 'idle', paymentNote: tObj.paymentNote || '' });
+      });
     });
-    Object.entries(window.PhantomState.tables || {}).forEach(([key, tObj]) => {
-      const k = normalizeTableId(tObj && tObj.table ? tObj.table : key);
-      if (k && String((tObj && tObj.waiterId) || '') === String(wId)) set.add(k);
-    });
-    return [...set].sort(compareTableIds);
-  }
-
-  function getNightOrdersCountByTable(tableId) {
-    const nightKey = getCurrentNightKey();
-    const norm = normalizeTableId(tableId);
-    return Object.values(window.PhantomState.posOrders || {}).filter(o => {
-      if (!o) return false;
-      if (o.nightKey && o.nightKey !== nightKey) return false;
-      return normalizeTableId(o.table) === norm;
-    }).length;
-  }
-
-  function renderWaiterTablesGrid() {
-    const grid = document.getElementById('waiterTablesGrid');
-    if (!grid) return;
-
-    const sec = getWaiterSectionInfo(activeTestWaiterId);
-    const secLabel = sec && sec.name ? formatBilingualText(sec.name) : 'سيكشن الويتر • Section';
-    let tables = getTablesForWaiter(activeTestWaiterId);
-
-    if (!tables.length) {
-      tables = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    if (!result.length) {
+      ['1','2','3','4','5','6'].forEach(k => result.push({ table: k, sectionName: 'Default', status: 'idle', paymentNote: '' }));
     }
-
-    grid.innerHTML = tables.map(t => {
-      const count = getNightOrdersCountByTable(t);
-      return `
-        <button type="button" class="table-tile ${count > 0 ? 'has-orders' : ''}" data-action="open-table" data-table="${escapeHtml(t)}">
-          <div class="table-num">#${escapeHtml(t)}</div>
-          <div class="table-sub">طاولة • Table</div>
-          <div class="table-sub" style="font-size:10px; color:#71717a;">${escapeHtml(secLabel)}</div>
-          ${count > 0 ? `<div class="table-order-count">${count} أوردر • Orders</div>` : ''}
-        </button>
-      `;
-    }).join('');
+    return result.sort((a, b) => compareTableIds(a.table, b.table));
   }
 
   function openTableOrderModal(tableId) {
-    const norm = normalizeTableId(tableId);
-    activeModalTable = norm;
-    clearOrderDraft(false);
-    selectedCategory = 'ALL';
-    const searchEl = document.getElementById('menuSearchInput');
-    if (searchEl) searchEl.value = '';
-
+    activeModalTable = normalizeTableId(tableId);
+    orderCart = {};
+    selectedCategory = 'كاسات • Glasses';
     const customBox = document.getElementById('modalCustomTableBox');
     const customInp = document.getElementById('orderCustomTableInput');
-
-    if (norm) {
-      if (customBox) customBox.style.display = 'none';
-      if (customInp) customInp.value = norm;
-    } else {
-      if (customBox) customBox.style.display = 'block';
-      if (customInp) {
-        customInp.value = '';
-        setTimeout(() => customInp.focus(), 60);
-      }
-    }
-
+    if (activeModalTable) { customBox.style.display = 'none'; customInp.value = activeModalTable; }
+    else { customBox.style.display = 'block'; customInp.value = ''; }
+    document.getElementById('orderNotesInput').value = '';
     updateModalTableBadge();
     renderMenuUI();
-
-    const modal = document.getElementById('tableOrderModal');
-    if (modal) modal.classList.add('open');
+    document.getElementById('tableOrderModal').classList.add('open');
   }
 
   function closeTableOrderModal() {
-    const modal = document.getElementById('tableOrderModal');
-    if (modal) modal.classList.remove('open');
+    document.getElementById('tableOrderModal').classList.remove('open');
     activeModalTable = '';
-    clearOrderDraft(false);
+    orderCart = {};
   }
 
   function updateModalTableBadge() {
-    const customInp = document.getElementById('orderCustomTableInput');
-    const val = activeModalTable || normalizeTableId(customInp ? customInp.value : '');
-    const badge = document.getElementById('modalTableBadge');
-    if (badge) badge.innerText = val ? `#${val}` : '#---';
+    const val = activeModalTable || normalizeTableId(document.getElementById('orderCustomTableInput').value);
+    document.getElementById('modalTableBadge').innerText = val ? `#${val}` : '#---';
   }
 
-  function switchTestWaiter() {
-    const sel = document.getElementById('testWaiterSelect');
-    if (!sel || !sel.value) return;
-    activeTestWaiterId = sel.value;
-    safeSet('phantom_kiosk_waiter_id', activeTestWaiterId);
-    closeTableOrderModal();
-    renderWaiterPage();
+  function renderMenuUI() {
+    const tabs = document.getElementById('menuCategoryTabs');
+    tabs.innerHTML = ALLOWED_CATEGORIES.map(cat => `
+      <button type="button" class="cat-tab ${selectedCategory === cat ? 'active' : ''}" onclick="selectCategory('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>
+    `).join('');
+    renderMenuGrid();
+    renderCartUI();
   }
 
-  function setMenuCategory(cat) {
+  function selectCategory(cat) {
+    if (!ALLOWED_CATEGORIES.includes(cat)) return;
     selectedCategory = cat;
     renderMenuUI();
   }
 
-  function addCartItem(itemId, name, price = 0) {
-    const key = String(itemId);
-    const biName = formatBilingualText(name);
-    if (!orderCart[key]) {
-      orderCart[key] = { id: key, name: biName, price: Number(price) || 0, qty: 1 };
-    } else {
-      orderCart[key].name = biName;
-      orderCart[key].qty += 1;
-    }
-    renderCartUI();
-    renderMenuGrid();
+  function renderMenuGrid() {
+    const grid = document.getElementById('menuItemsGrid');
+    const q = (document.getElementById('menuSearchInput')?.value || '').trim().toLowerCase();
+    const list = Object.values(window.PhantomState.menuItems || {}).filter(it => {
+      if (!it || it.active === false) return false;
+      if (mapToAllowedCategory(it.category) !== selectedCategory) return false;
+      if (q && !String(it.name || '').toLowerCase().includes(q)) return false;
+      return true;
+    });
+    grid.innerHTML = list.map(it => {
+      const qty = orderCart[it.id] ? orderCart[it.id].qty : 0;
+      return `
+        <button type="button" class="menu-item-btn ${qty > 0 ? 'in-cart' : ''}" onclick="addCartItem('${escapeHtml(it.id)}')">
+          ${qty > 0 ? `<span class="cart-qty-pill">${qty}x</span>` : ''}
+          <div style="font-size:13px; font-weight:800;">${escapeHtml(it.name)}</div>
+          <div style="font-size:11px; color:#d4af37;">${Number(it.price) > 0 ? `${Number(it.price)} AED` : '0 AED'}</div>
+        </button>
+      `;
+    }).join('') || '<div style="grid-column:1/-1; text-align:center; color:#71717a;">لا توجد أصناف</div>';
   }
 
-  function changeCartQty(key, delta) {
-    if (!orderCart[key]) return;
-    orderCart[key].qty += delta;
-    if (orderCart[key].qty <= 0) {
-      delete orderCart[key];
-    }
-    renderCartUI();
-    renderMenuGrid();
+  function addCartItem(id) {
+    const it = (window.PhantomState.menuItems || {})[id];
+    if (!it) return;
+    if (!orderCart[id]) orderCart[id] = { id, name: it.name, price: Number(it.price) || 0, qty: 1 };
+    else orderCart[id].qty += 1;
+    renderCartUI(); renderMenuGrid();
   }
 
-  function clearOrderDraft(keepNotes = false) {
+  function changeCartQty(id, delta) {
+    if (!orderCart[id]) return;
+    orderCart[id].qty += delta;
+    if (orderCart[id].qty <= 0) delete orderCart[id];
+    renderCartUI(); renderMenuGrid();
+  }
+
+  function clearOrderDraft() {
     orderCart = {};
-    if (!keepNotes) {
-      const notesEl = document.getElementById('orderNotesInput');
-      if (notesEl) notesEl.value = '';
-    } else {
-      const notesEl = document.getElementById('orderNotesInput');
-      if (notesEl) notesEl.value = '';
-    }
-    renderCartUI();
-    renderMenuGrid();
+    renderCartUI(); renderMenuGrid();
   }
 
   function renderCartUI() {
-    const box = document.getElementById('selectedCartList');
-    const qtyEl = document.getElementById('cartTotalQty');
-    const priceEl = document.getElementById('cartTotalPrice');
-    if (!box) return;
-
     const entries = Object.values(orderCart);
-    const totalQty = entries.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
-    const totalPrice = entries.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 0)), 0);
-
-    if (qtyEl) qtyEl.innerText = String(totalQty);
-    if (priceEl) priceEl.innerText = formatBilingualPrice(totalPrice);
-
-    if (!entries.length) {
-      box.innerHTML = '<span style="color:#71717a;">لم يتم اختيار أي صنف بعد • No items selected yet.</span>';
-      return;
-    }
-    box.innerHTML = entries.map(item => {
-      const biName = formatBilingualText(item.name);
-      const lineTotal = (Number(item.price) || 0) * (Number(item.qty) || 0);
-      return `
-        <div class="cart-row">
-          <div>
-            <strong style="color:#f4f4f5; font-size:13px;">${escapeHtml(biName)}</strong>
-            ${lineTotal > 0 ? `<div style="font-size:11px; color:#d4af37;">${escapeHtml(formatBilingualPrice(lineTotal))}</div>` : ''}
-          </div>
-          <div class="qty-ctrl">
-            <button type="button" class="qty-btn" data-action="qty-dec" data-id="${escapeHtml(item.id)}">-</button>
-            <span style="font-weight:900; min-width:22px; text-align:center; color:#d4af37;">${item.qty}</span>
-            <button type="button" class="qty-btn" data-action="qty-inc" data-id="${escapeHtml(item.id)}">+</button>
-          </div>
+    const totalQty = entries.reduce((s, x) => s + (x.qty || 0), 0);
+    const totalPrice = entries.reduce((s, x) => s + (Number(x.price) || 0) * (x.qty || 0), 0);
+    document.getElementById('cartTotalQty').innerText = String(totalQty);
+    document.getElementById('cartTotalPrice').innerText = String(totalPrice);
+    const box = document.getElementById('selectedCartList');
+    if (!entries.length) { box.innerHTML = 'لم يتم اختيار أي صنف بعد.'; return; }
+    box.innerHTML = entries.map(x => `
+      <div class="cart-row">
+        <strong>${escapeHtml(x.name)}</strong>
+        <div class="qty-ctrl">
+          <button type="button" class="qty-btn" onclick="changeCartQty('${escapeHtml(x.id)}', -1)">-</button>
+          <span style="font-weight:900; min-width:20px; text-align:center; color:#d4af37;">${x.qty}</span>
+          <button type="button" class="qty-btn" onclick="changeCartQty('${escapeHtml(x.id)}', 1)">+</button>
         </div>
-      `;
-    }).join('');
-  }
-
-  function renderMenuGrid() {
-    const grid = document.getElementById('menuItemsGrid');
-    if (!grid) return;
-    const search = (document.getElementById('menuSearchInput')?.value || '').trim().toLowerCase();
-    const items = Object.values(window.PhantomState.menuItems || {}).filter(it => {
-      if (!it || it.active === false) return false;
-      const biCat = formatBilingualText(it.category || 'أخرى • Other');
-      if (selectedCategory !== 'ALL' && biCat !== selectedCategory) return false;
-      const biName = formatBilingualText(it.name, it.nameAr, it.nameEn).toLowerCase();
-      if (search && !biName.includes(search)) return false;
-      return true;
-    });
-
-    if (!items.length) {
-      grid.innerHTML = '<div style="grid-column:1 / -1; text-align:center; color:#71717a; font-size:12px; padding:12px;">لا توجد أصناف مطابقة • No matching items.</div>';
-      return;
-    }
-
-    grid.innerHTML = items.map(it => {
-      const inCartQty = orderCart[it.id] ? orderCart[it.id].qty : 0;
-      const biName = formatBilingualText(it.name, it.nameAr, it.nameEn);
-      const priceStr = Number(it.price) > 0 ? formatBilingualPrice(it.price) : '0 درهم • 0 AED';
-      return `
-        <button type="button" class="menu-item-btn ${inCartQty > 0 ? 'in-cart' : ''}" data-action="add-menu-item" data-id="${escapeHtml(it.id)}">
-          ${inCartQty > 0 ? `<span class="cart-qty-pill">${inCartQty}x</span>` : ''}
-          <div style="font-size:13px; font-weight:800; line-height:1.35;">${escapeHtml(biName)}</div>
-          <div style="font-size:11px; color:#d4af37; font-weight:700;">${escapeHtml(priceStr)}</div>
-        </button>
-      `;
-    }).join('');
-  }
-
-  function renderMenuUI() {
-    const tabsBox = document.getElementById('menuCategoryTabs');
-    const items = Object.values(window.PhantomState.menuItems || {}).filter(it => it && it.active !== false);
-    const cats = ['ALL', ...new Set(items.map(it => formatBilingualText(it.category || 'أخرى • Other')).filter(Boolean))];
-    if (!cats.includes(selectedCategory)) selectedCategory = 'ALL';
-
-    if (tabsBox) {
-      tabsBox.innerHTML = cats.map(c => {
-        const label = c === 'ALL' ? 'الكل • All' : c;
-        return `<button type="button" class="cat-tab ${selectedCategory === c ? 'active' : ''}" data-action="set-cat" data-cat="${escapeHtml(c)}">${escapeHtml(label)}</button>`;
-      }).join('');
-    }
-    renderMenuGrid();
-    renderCartUI();
-  }
-
-  function getNextOrderSerialNumber(nightKey) {
-    const orders = Object.values(window.PhantomState.posOrders || {}).filter(o => o && o.nightKey === nightKey);
-    const maxNum = orders.reduce((max, o) => Math.max(max, Number(o.serialNum) || 0), 0);
-    return maxNum + 1;
-  }
-
-  function buildThermalSlipHtml(orderObj) {
-    const slipBox = document.getElementById('printSlipContainer');
-    if (!slipBox || !orderObj) return;
-
-    const serialStr = `#${String(orderObj.serialNum || 1).padStart(3, '0')}`;
-    const noteBlock = orderObj.notes
-      ? `<div style="margin-top:5px; border-top:1px dashed #000; padding-top:4px; font-size:12px;">ملاحظة • Note: ${escapeHtml(orderObj.notes)}</div>`
-      : '';
-
-    const buildCopy = (copyTitle, footerText) => `
-      <div class="thermal-slip">
-        <div class="slip-copy-tag">${copyTitle}</div>
-        <div class="slip-title">PHANTOM CLUB</div>
-        <div class="slip-meta">
-          <div>أوردر • Order: <strong>${serialStr}</strong> &nbsp;|&nbsp; طاولة • Table: <strong style="font-size:15px;">#${escapeHtml(orderObj.table)}</strong></div>
-          <div>الويتر • Waiter: <strong>${escapeHtml(formatBilingualText(orderObj.waiterName || ''))}</strong></div>
-          <div>الوقت • Time: ${escapeHtml(orderObj.timeStr || '')}</div>
-        </div>
-        <div class="slip-body">${escapeHtml(orderObj.itemsText || '')}</div>
-        ${noteBlock}
-        <div class="slip-omega-box">${footerText}</div>
       </div>
-    `;
-
-    slipBox.innerHTML =
-      buildCopy('النسخة 1: للبارتندر • BAR COPY', 'تجهيز الطلب وتسليمه للويتر • Prepare & Serve to Waiter') +
-      buildCopy('النسخة 2: للكاشير • CASHIER / OMEGA', '[  ] تم الإدخال على طاولة Omega POS • Entered on Omega');
+    `).join('');
   }
 
   async function submitNewOrder() {
     if (isSubmittingOrder) return;
-    const customTbl = normalizeTableId(document.getElementById('orderCustomTableInput').value);
-    const tableId = activeModalTable || customTbl;
-    const cartEntries = Object.values(orderCart).map(it => ({
-      ...it,
-      name: formatBilingualText(it.name)
-    }));
-    const notes = (document.getElementById('orderNotesInput').value || '').trim();
-
-    if (!tableId) {
-      alert('يرجى تحديد رقم الطاولة • Please specify a table number');
-      return;
-    }
-    if (!cartEntries.length) {
-      alert('يرجى اختيار صنف واحد على الأقل للأوردر • Please select at least one item');
-      return;
-    }
+    const tableId = activeModalTable || normalizeTableId(document.getElementById('orderCustomTableInput').value);
+    const entries = Object.values(orderCart);
+    if (!tableId) return alert('حدد رقم الطاولة');
+    if (!entries.length) return alert('اختر صنفاً واحداً على الأقل');
 
     isSubmittingOrder = true;
     const btn = document.getElementById('submitOrderBtn');
-    if (btn) btn.disabled = true;
+    btn.disabled = true;
 
     try {
-      const latestSnap = await fbRoomRef.child('posOrders').get();
-      if (latestSnap.exists()) {
-        window.PhantomState.posOrders = latestSnap.val() || {};
-      }
-
-      const itemsText = cartEntries
-        .map(it => {
-          const lineTotal = (Number(it.price) || 0) * (Number(it.qty) || 0);
-          return `${it.qty}x ${it.name}${lineTotal > 0 ? ` (${formatBilingualPrice(lineTotal)})` : ''}`;
-        })
-        .join('\n');
-
       const nightKey = getCurrentNightKey();
-      const serialNum = getNextOrderSerialNumber(nightKey);
-      const secInfo = resolveSectionForTable(tableId);
-      const id = 'ORD_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+      const totalAmount = entries.reduce((s, x) => s + (Number(x.price) || 0) * (x.qty || 0), 0);
+      const itemsText = entries.map(x => `${x.qty}x ${x.name}`).join('\n');
+      const notes = (document.getElementById('orderNotesInput').value || '').trim();
+      const existingNums = Object.values(window.PhantomState.posOrders || {}).filter(o => o && o.nightKey === nightKey).map(o => Number(o.serialNum) || 0);
+      const serialNum = (existingNums.length ? Math.max(...existingNums) : 0) + 1;
+      const id = 'ORD_' + Date.now();
 
       const orderObj = {
-        id,
-        serialNum,
-        nightKey,
-        table: tableId,
-        sectionId: secInfo.id,
-        sectionName: secInfo.name,
-        waiterId: activeTestWaiterId,
-        waiterName: formatWaiterName(activeTestWaiterId),
-        items: cartEntries,
-        itemsText,
-        notes,
-        timeStr: getUAETimeString(),
-        createdAt: Date.now(),
-        printedCount: 0,
-        enteredInOmega: false
+        id, serialNum, nightKey, table: tableId,
+        waiterId: assignedWaiterId, waiterName: formatWaiterLabel(assignedWaiterId),
+        items: entries, itemsText, totalAmount, notes,
+        timeStr: getUAETimeString(), createdAt: Date.now(), printedCount: 0, enteredInOmega: false
       };
 
-      if (!window.PhantomState.posOrders) window.PhantomState.posOrders = {};
       window.PhantomState.posOrders[id] = orderObj;
-      await fbRoomRef.child('posOrders').child(String(id)).set(orderObj);
-      saveState();
-
+      await fbRoomRef.child('posOrders').child(id).set(orderObj);
+      saveLocal();
       closeTableOrderModal();
-      renderWaiterTablesGrid();
-      renderOrdersLog();
-      showToast(`🚀 تم إرسال الأوردر #${String(serialNum).padStart(3, '0')} • Order Sent for Table #${tableId}`);
-    } catch (err) {
-      alert('تعذر إرسال الأوردر حالياً • Failed to send order, check connection');
+      window.onPhantomUpdate();
+      showToast(`🚀 تم إرسال الأوردر #${String(serialNum).padStart(3, '0')} للطاولة #${tableId}`);
+    } catch (e) {
+      alert('تعذر إرسال الأوردر');
     } finally {
       isSubmittingOrder = false;
-      if (btn) btn.disabled = false;
+      btn.disabled = false;
     }
   }
 
-  function populateSectionFilterSelect() {
-    const sel = document.getElementById('filterSectionSelect');
-    if (!sel) return;
-    const prev = sel.value || 'ALL';
-    const sectionMap = new Map();
-
-    Object.values(window.PhantomState.sections || {}).forEach(sec => {
-      if (!sec || sec.active === false) return;
-      const id = String(sec.id || sec.name || '');
-      if (id) sectionMap.set(id, formatBilingualText(sec.name || id));
-    });
-
-    const nightKey = getCurrentNightKey();
-    Object.values(window.PhantomState.posOrders || {}).forEach(o => {
-      if (!o || (o.nightKey && o.nightKey !== nightKey)) return;
-      const s = resolveSectionForTable(o.table, o);
-      if (!sectionMap.has(s.id)) sectionMap.set(s.id, s.name);
-    });
-
-    sel.innerHTML = '<option value="ALL">كل السيكشنات • All Sections</option>';
-    [...sectionMap.entries()].forEach(([id, label]) => {
-      sel.innerHTML += `<option value="${escapeHtml(id)}">${escapeHtml(label)}</option>`;
-    });
-    if (prev && sel.querySelector(`option[value="${prev}"]`)) {
-      sel.value = prev;
-    }
+  function unlockOrdersLog() {
+    const code = (document.getElementById('adminLogCodeInput').value || '').trim();
+    const expected = String((window.PhantomState.settings || {}).adminPin || '0000').trim();
+    if (code !== expected) return alert('كود الأدمن غير صحيح');
+    isLogUnlocked = true;
+    document.getElementById('adminLogCodeInput').value = '';
+    updateLogLockUI();
+    renderOrdersLog();
   }
-
+  function lockOrdersLog() { isLogUnlocked = false; updateLogLockUI(); }
+  function updateLogLockUI() {
+    document.getElementById('logLockGate').style.display = isLogUnlocked ? 'none' : 'block';
+    document.getElementById('unlockedLogBody').style.display = isLogUnlocked ? 'block' : 'none';
+    document.getElementById('lockLogBtn').style.display = isLogUnlocked ? 'inline-flex' : 'none';
+  }
   function renderOrdersLog() {
-    if (!isLogUnlocked) {
-      updateLogLockUI();
-      return;
-    }
-    populateSectionFilterSelect();
-
-    const container = document.getElementById('ordersLogContainer');
-    if (!container) return;
-    const searchTbl = normalizeTableId(document.getElementById('filterTableSearch')?.value || '');
-    const secFilter = String(document.getElementById('filterSectionSelect')?.value || 'ALL');
+    if (!isLogUnlocked) return;
     const nightKey = getCurrentNightKey();
+    const q = normalizeTableId(document.getElementById('filterTableSearch').value || '');
+    const list = Object.values(window.PhantomState.posOrders || {})
+      .filter(o => o && (!o.nightKey || o.nightKey === nightKey) && (!q || normalizeTableId(o.table).includes(q)))
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    document.getElementById('ordersLogContainer').innerHTML = list.map(o => `
+      <div class="table-report-card">
+        <div style="display:flex; justify-content:space-between;">
+          <strong class="gold">#${String(o.serialNum || 1).padStart(3, '0')} • Table #${escapeHtml(o.table)}</strong>
+          <span style="font-size:12px; color:#4ade80; font-weight:800;">${Number(o.totalAmount) || 0} AED</span>
+        </div>
+        <div class="order-entry-row" style="margin-top:6px;">
+          <div style="white-space:pre-wrap; font-size:12.5px;">${escapeHtml(o.itemsText || '')}</div>
+        </div>
+      </div>
+    `).join('') || '<div style="text-align:center; color:#71717a;">لا توجد أوردرات</div>';
+  }
 
-    const nightOrders = Object.values(window.PhantomState.posOrders || {})
-      .filter(o => {
-        if (!o) return false;
-        if (o.nightKey && o.nightKey !== nightKey) return false;
-        const tbl = normalizeTableId(o.table);
-        if (searchTbl && !tbl.includes(searchTbl)) return false;
-        const sec = resolveSectionForTable(tbl, o);
-        if (secFilter !== 'ALL' && sec.id !== secFilter) return false;
-        return true;
-      })
-      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  // التحيات والصوت والإنذار
+  function toggleWaiterGreetingSize() { isWaiterGreetingStyleExpanded = !isWaiterGreetingStyleExpanded; const b = document.getElementById('waiterGreetingStyleOptions'); b.classList.toggle('is-expanded', isWaiterGreetingStyleExpanded); b.classList.toggle('is-collapsed', !isWaiterGreetingStyleExpanded); }
+  function setGreetingBgMode(m) { currentGreetingBgMode = m === 'white' ? 'white' : 'transparent'; document.getElementById('bgPillWhite')?.classList.toggle('active', currentGreetingBgMode === 'white'); document.getElementById('bgPillClear')?.classList.toggle('active', currentGreetingBgMode === 'transparent'); renderGreetingLivePreview(); }
+  function insertGreetingNewLine() { const el = document.getElementById('directGreetingInput'); el.value += '\n'; el.focus(); renderGreetingLivePreview(); }
+  function cancelWaiterGreetingEdit() { editingWaiterGreetingId = null; document.getElementById('directGreetingInput').value = ''; document.getElementById('cancelWaiterGreetingEditBtn').style.display = 'none'; renderGreetingLivePreview(); }
+  function renderGreetingLivePreview() {
+    const raw = (document.getElementById('directGreetingInput')?.value || '').trim();
+    const el = document.getElementById('greetingPreviewText');
+    if (!el) return;
+    el.textContent = raw || 'معاينة التحية على الشاشة';
+    el.style.color = currentGreetingBgMode === 'white' ? '#09090b' : (document.getElementById('greetingTextColor')?.value || '#ffffff');
+    el.style.backgroundColor = currentGreetingBgMode === 'white' ? '#ffffff' : 'transparent';
+  }
+  function sendDirectGreetingToScreen() {
+    const tableId = normalizeTableId(document.getElementById('directGreetingTableSelect').value);
+    const text = (document.getElementById('directGreetingInput').value || '').trim();
+    if (!tableId || !text) return alert('اختر الطاولة واكتب التحية');
+    const id = editingWaiterGreetingId || ('GR_' + Date.now());
+    const gr = { id, table: tableId, text, waiterId: assignedWaiterId, status: 'approved', createdAt: Date.now(), timeStr: getUAETimeString(), edited: Boolean(editingWaiterGreetingId) };
+    window.PhantomState.greetings[id] = gr;
+    fbSetItem('greetings', id, gr); saveLocal();
+    cancelWaiterGreetingEdit(); window.onPhantomUpdate();
+    showToast('📺 تم إرسال التحية للشاشة');
+  }
+  function renderWaiterSentGreetings() {
+    const box = document.getElementById('waiterSentGreetingsList');
+    const list = Object.values(window.PhantomState.greetings || {}).filter(g => g && String(g.waiterId) === String(assignedWaiterId)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 5);
+    box.innerHTML = list.map(g => `<div class="sent-greeting-card"><div class="sent-greeting-meta">طاولة #${escapeHtml(g.table)} • ${escapeHtml(g.timeStr || '')}</div><div class="sent-greeting-text">${escapeHtml(g.text)}</div></div>`).join('');
+  }
 
-    if (!nightOrders.length) {
-      container.innerHTML = '<div style="text-align:center; color:#71717a; font-size:13px; padding:14px;">لا توجد أوردرات مطابقة في تقرير هذه الليلة • No orders match this filter tonight.</div>';
-      return;
+  function playBeep() {
+    if (isAudioPlaying) return; isAudioPlaying = true; setTimeout(() => { isAudioPlaying = false; }, 650);
+    try {
+      if (!alarmWavUrl) {
+        const sr = 22050, n = Math.floor(sr * 0.4), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+        const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+        w(0,'RIFF'); v.setUint32(4,36+n*2,true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,n*2,true);
+        for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, (Math.sin(2 * Math.PI * (i < n/2 ? 920 : 620) * i / sr) >= 0 ? 0.8 : -0.8) * 32767, true);
+        let b = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.byteLength; i++) b += String.fromCharCode(u[i]);
+        alarmWavUrl = 'data:audio/wav;base64,' + btoa(b);
+      }
+      if (!alarmPlayer) alarmPlayer = new Audio(alarmWavUrl);
+      alarmPlayer.currentTime = 0; alarmPlayer.play().catch(() => {});
+    } catch (e) {}
+  }
+  function testAlarmSoundNow() { safariAudioUnlocked = true; document.getElementById('audioReadyStatus').innerText = '🔊 الصوت جاهز • Audio Armed'; playBeep(); }
+  async function enableAudioAndAlerts(showConfirm) {
+    try { if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); } catch (e) {}
+    try { if ('wakeLock' in navigator) wakeLockSentinel = await navigator.wakeLock.request('screen'); } catch (e) {}
+    if (showConfirm) alert('تم التفعيل');
+  }
+  function lockDeviceToWaiter() {
+    const sel = document.getElementById('deviceWaiterSelect');
+    assignedWaiterId = sel.value || 'W1';
+    safeStorageSet('phantom_kiosk_waiter_id', assignedWaiterId);
+    window.onPhantomUpdate();
+  }
+  function changeWaiterPrompt() {
+    const pin = prompt('رمز المشرف (9999):');
+    if (pin === (window.PhantomState.settings.waiterPin || '9999')) { assignedWaiterId = ''; safeStorageRemove('phantom_kiosk_waiter_id'); window.onPhantomUpdate(); }
+  }
+  function acknowledgeRequest(id) { if (window.PhantomState.requests[id]) { window.PhantomState.requests[id].status = 'done'; fbPatchItem('requests', id, { status: 'done' }); window.onPhantomUpdate(); } }
+  function acknowledgeAllPending() { snoozedAlertIds.clear(); Object.values(window.PhantomState.requests || {}).forEach(r => { if (r && r.status === 'pending' && String(r.waiterId) === String(assignedWaiterId)) acknowledgeRequest(r.id); }); document.getElementById('alarmBanner').style.display = 'none'; }
+  function snoozeAlarmBannerLocally() { Object.values(window.PhantomState.requests || {}).forEach(r => { if (r && r.status === 'pending') snoozedAlertIds.add(r.id); }); document.getElementById('alarmBanner').style.display = 'none'; }
+
+  window.onPhantomUpdate = function() {
+    const sel = document.getElementById('deviceWaiterSelect');
+    if (sel && !sel.options.length) {
+      Object.keys(BILINGUAL_WAITER_NAMES).forEach(wId => { sel.innerHTML += `<option value="${escapeHtml(wId)}">${escapeHtml(formatWaiterLabel(wId))}</option>`; });
     }
+    if (!assignedWaiterId) { document.getElementById('setupScreen').style.display = 'block'; document.getElementById('kioskScreen').style.display = 'none'; return; }
+    document.getElementById('setupScreen').style.display = 'none'; document.getElementById('kioskScreen').style.display = 'block';
+    document.getElementById('currentWaiterTitle').innerText = formatWaiterLabel(assignedWaiterId);
 
-    const sectionsGrouped = new Map();
-    nightOrders.forEach(o => {
-      const tbl = normalizeTableId(o.table) || '---';
-      const sec = resolveSectionForTable(tbl, o);
-      if (!sectionsGrouped.has(sec.id)) {
-        sectionsGrouped.set(sec.id, {
-          sectionId: sec.id,
-          sectionName: sec.name,
-          tablesMap: new Map(),
-          ordersCount: 0
-        });
-      }
-      const secGroup = sectionsGrouped.get(sec.id);
-      secGroup.ordersCount += 1;
-
-      if (!secGroup.tablesMap.has(tbl)) {
-        secGroup.tablesMap.set(tbl, {
-          table: tbl,
-          orders: []
-        });
-      }
-      secGroup.tablesMap.get(tbl).orders.push(o);
-    });
-
-    const htmlSections = [...sectionsGrouped.values()].map(secGroup => {
-      const sortedTables = [...secGroup.tablesMap.values()].sort((a, b) => compareTableIds(a.table, b.table));
-      const tablesHtml = sortedTables.map(tGroup => {
-        const entriesHtml = tGroup.orders.map(o => {
-          const serialStr = `#${String(o.serialNum || 1).padStart(3, '0')}`;
-          const printBadge = (Number(o.printedCount) || 0) > 0
-            ? `<span class="badge" style="background:#0c4a6e; color:#7dd3fc;">🖨️ مطبوع • Printed (${o.printedCount}x)</span>`
-            : `<span class="badge" style="background:#27272f; color:#fbbf24;">⏳ مرسل • Sent</span>`;
-          const omegaBadge = o.enteredInOmega
-            ? `<span class="badge" style="background:#14532d; color:#86efac;">✅ Omega</span>`
-            : `<span class="badge" style="background:#451a03; color:#fde68a;">⚠️ بانتظار Omega • Pending</span>`;
-
-          return `
-            <div class="order-entry-row">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                  <strong class="gold" style="font-size:13px;">${serialStr}</strong>
-                  <span class="order-entry-time">🕒 ${escapeHtml(o.timeStr || '--:--')}</span>
-                  ${printBadge}
-                  ${omegaBadge}
-                </div>
-                <span style="font-size:11px; color:#a1a1aa;">${escapeHtml(formatBilingualText(o.waiterName || ''))}</span>
-              </div>
-              <div class="order-entry-items">${escapeHtml(o.itemsText || '')}${o.notes ? `\n📝 ملاحظة • Note: ${escapeHtml(o.notes)}` : ''}</div>
-            </div>
-          `;
-        }).join('');
-
-        return `
-          <div class="table-report-card">
-            <div class="table-report-top">
-              <strong style="font-size:15px; color:#f4f4f5;">🪑 طاولة • Table #${escapeHtml(tGroup.table)}</strong>
-              <span class="badge" style="background:#1f1f29; color:#fde68a; border:1px solid #353545;">
-                ${tGroup.orders.length} أوردر • Orders
-              </span>
-            </div>
-            ${entriesHtml}
-          </div>
-        `;
-      }).join('');
-
+    const tables = getTablesForWaiter(assignedWaiterId);
+    const listBox = document.getElementById('myTablesList');
+    listBox.innerHTML = tables.map(t => {
+      const total = getTableOrdersTotal(t.table);
+      const count = getTableOrdersCount(t.table);
       return `
-        <div class="section-report-group">
-          <div class="section-report-header">
-            <strong style="font-size:14px; color:#38bdf8;">📍 ${escapeHtml(secGroup.sectionName)}</strong>
-            <span class="badge" style="background:#0c4a6e; color:#7dd3fc;">
-              ${sortedTables.length} طاولة • Tables • ${secGroup.ordersCount} أوردر • Orders
-            </span>
-          </div>
-          <div style="display:flex; flex-direction:column; gap:8px;">
-            ${tablesHtml}
+        <div class="table-outer-card ${count > 0 ? 'has-orders' : ''}" onclick="openTableOrderModal('${escapeHtml(t.table)}')">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <strong class="gold">طاولة #${escapeHtml(t.table)}</strong>
+              ${count > 0 ? `<span class="badge" style="background:#0c4a6e; color:#7dd3fc;">${count} أوردر</span>` : ''}
+            </div>
+            <span class="table-total-pill">${total.toLocaleString()} AED</span>
           </div>
         </div>
       `;
     }).join('');
 
-    const totalOrdersCount = nightOrders.length;
-    const uniqueTablesCount = new Set(nightOrders.map(o => normalizeTableId(o.table))).size;
+    const grSel = document.getElementById('directGreetingTableSelect');
+    const prevGr = grSel.value;
+    grSel.innerHTML = tables.map(t => `<option value="${escapeHtml(t.table)}">طاولة #${escapeHtml(t.table)}</option>`).join('');
+    if (prevGr && grSel.querySelector(`option[value="${prevGr}"]`)) grSel.value = prevGr;
 
-    container.innerHTML = `
-      <div class="cart-summary-bar" style="margin-bottom:4px;">
-        <span>الليلة • Night: <strong style="color:#fde68a;">${escapeHtml(nightKey)}</strong></span>
-        <span>إجمالي الطاولات • Tables: <strong class="gold">${uniqueTablesCount}</strong></span>
-        <span>إجمالي الأوردرات • Orders: <strong style="color:#4ade80;">${totalOrdersCount}</strong></span>
+    const reqs = Object.values(window.PhantomState.requests || {}).filter(r => r && String(r.waiterId) === String(assignedWaiterId) && r.status !== 'expired').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const pending = reqs.filter(r => r.status === 'pending' && !snoozedAlertIds.has(r.id));
+    document.getElementById('alarmBanner').style.display = pending.length ? 'block' : 'none';
+    if (pending.length) {
+      document.getElementById('alarmCountLabel').innerText = `عدد التنبيهات: ${pending.length}`;
+      document.getElementById('alarmDetails').innerText = `طاولة #${pending[0].table} — ${pending[0].text || 'تنبيه'}`;
+      if (!alarmInterval) alarmInterval = setInterval(playBeep, 1500);
+    } else if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; }
+
+    document.getElementById('waiterRequestsList').innerHTML = reqs.map(r => `
+      <div class="card" style="border-color:${r.status === 'pending' ? '#ef4444' : '#27272f'};">
+        <div style="display:flex; justify-content:space-between;">
+          <strong class="gold">طاولة #${escapeHtml(r.table)}</strong>
+          <span style="font-size:11px; color:#a1a1aa;">${escapeHtml(r.timeStr || '')}</span>
+        </div>
+        <div style="margin:6px 0; font-size:14px;">${escapeHtml(r.text || '')}</div>
+        ${r.status === 'pending' ? `<button type="button" class="btn btn-success btn-sm" onclick="acknowledgeRequest('${escapeHtml(r.id)}')">✔ استلام</button>` : ''}
       </div>
-      ${htmlSections}
-    `;
-  }
+    `).join('') || '<div class="card" style="text-align:center; color:#71717a;">لا توجد طلبات حالياً</div>';
 
-  document.addEventListener('click', (e) => {
-    const target = e.target.closest('[data-action]');
-    if (!target) return;
-    const action = target.getAttribute('data-action');
-    const id = target.getAttribute('data-id');
+    renderWaiterSentGreetings();
+    renderGreetingLivePreview();
+    if (isLogUnlocked) renderOrdersLog();
+  };
 
-    if (action === 'open-table') {
-      openTableOrderModal(target.getAttribute('data-table') || '');
-    } else if (action === 'add-menu-item') {
-      const item = (window.PhantomState.menuItems || {})[id];
-      if (item) addCartItem(item.id, item.name, item.price);
-    } else if (action === 'set-cat') {
-      setMenuCategory(target.getAttribute('data-cat') || 'ALL');
-    } else if (action === 'qty-inc') {
-      changeCartQty(id, 1);
-    } else if (action === 'qty-dec') {
-      changeCartQty(id, -1);
-    }
-  });
-
-  function renderWaiterPage() {
-    document.getElementById('testNightKey').innerText = getCurrentNightKey();
-    const wSel = document.getElementById('testWaiterSelect');
-    if (wSel) {
-      const waiterIds = new Set([
-        ...Object.keys(BILINGUAL_WAITER_NAMES),
-        ...Object.keys(window.PhantomState.waiters || {})
-      ]);
-      wSel.innerHTML = '';
-      [...waiterIds].forEach(wId => {
-        if (!wId) return;
-        wSel.innerHTML += `<option value="${escapeHtml(wId)}">${escapeHtml(formatWaiterName(wId))}</option>`;
-      });
-      if (!wSel.querySelector(`option[value="${activeTestWaiterId}"]`) && wSel.options.length > 0) {
-        activeTestWaiterId = wSel.options[0].value;
-      }
-      wSel.value = activeTestWaiterId;
-    }
-    document.getElementById('testWaiterLabel').innerText = formatWaiterName(activeTestWaiterId);
-    seedDefaultMenuIfEmpty();
-    updateLogLockUI();
-    renderWaiterTablesGrid();
-    renderOrdersLog();
-  }
-
-  renderWaiterPage();
+  window.onPhantomUpdate();
+  if (assignedWaiterId) enableAudioAndAlerts(false);
 </script>
 </body>
 </html>
