@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Phantom Club | شاشة الـ POS • POS Auto-Print Screen</title>
+<title>Phantom Club | شاشة الـ POS • POS Auto-Print Screen (Isolated Sandbox)</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
@@ -60,7 +60,7 @@
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
       <div>
         <div class="badge" style="background:#14532d; color:#86efac; border:1px solid #16a34a; margin-bottom:4px;">
-          ⚡ طباعة تلقائية فورية • Instant Auto-Print Active
+          🧪 وضع اختبار معزول • phantom-bookings Sandbox
         </div>
         <h2 class="gold" style="margin:0; font-size:18px;">شاشة الـ POS • POS Orders Screen</h2>
         <div style="font-size:12px; color:#a1a1aa; margin-top:2px;">
@@ -74,7 +74,7 @@
     </div>
 
     <div class="hint-box" style="margin-top:10px;">
-      <strong>وضع السرعة:</strong> يطبع نسخة البارتندر ثم الكاشير بفاصل سريع (<code>450ms</code>) دون انتظار طويل، ويلتقط أي أوردر غير مطبوع حتى لو صغّرت النافذة.
+      <strong>عزل كامل:</strong> تستمع هذه الشاشة لقاعدة <code>phantom-bookings-default-rtdb.firebaseio.com</code> فقط، فلا تطبع أو تعرض أوردرات الصالة المباشرة من <strong>Phantom</strong>.
     </div>
   </div>
 
@@ -89,8 +89,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
+  // قاعدة بيانات معزولة خاصة بمشروع phantom-bookings
   const FIREBASE_CONFIG = {
-    databaseURL: 'https://phantom-e79ca-default-rtdb.firebaseio.com'
+    databaseURL: 'https://phantom-bookings-default-rtdb.firebaseio.com'
   };
   if (!firebase.apps.length) {
     firebase.initializeApp(FIREBASE_CONFIG);
