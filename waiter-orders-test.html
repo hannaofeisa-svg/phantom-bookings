@@ -103,7 +103,7 @@
   <div class="card greeting-studio">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
       <h3 style="margin:0; color:#e9d5ff;">✨ تحية للشاشة • Greeting to Screen</h3>
-      <button type="button" class="btn btn-dark" onclick="toggleWaiterPreviewSize()">🔍 تكبير • Expand</button>
+      <button type="button" id="waiterToggleStudioBtn" class="btn btn-dark" onclick="toggleWaiterStudioOptions()">🔍 تكبير • Expand</button>
     </div>
 
     <div class="greeting-grid">
@@ -111,52 +111,55 @@
       <textarea id="waiterGreetingText" rows="2" placeholder="اكتب التحية هنا • Write greeting here..." oninput="renderWaiterGreetingPreview()"></textarea>
     </div>
 
-    <div class="bg-pills">
-      <button type="button" class="pill-btn" id="wBgClear" onclick="setWaiterGreetingBg('transparent')">🚫 بدون خلفية نص • No Text BG</button>
-      <button type="button" class="pill-btn active" id="wBgWhite" onclick="setWaiterGreetingBg('white')">⬜ خلفية نص بيضاء • White BG</button>
-      <button type="button" class="pill-btn" onclick="insertWaiterLineBreak()">↵ سطر جديد • New Line</button>
-    </div>
+    <!-- الخيارات الإضافية في الوسط: مخفية افتراضياً وتُفتح بزر تكبير/تصغير -->
+    <div id="waiterGreetingAdvancedBox" style="display:none;">
+      <div class="bg-pills">
+        <button type="button" class="pill-btn" id="wBgClear" onclick="setWaiterGreetingBg('transparent')">🚫 بدون خلفية نص • No Text BG</button>
+        <button type="button" class="pill-btn active" id="wBgWhite" onclick="setWaiterGreetingBg('white')">⬜ خلفية نص بيضاء • White BG</button>
+        <button type="button" class="pill-btn" onclick="insertWaiterLineBreak()">↵ سطر جديد • New Line</button>
+      </div>
 
-    <div class="controls-grid">
-      <div class="ctrl-box">
-        <div class="ctrl-label">شكل الخط • Font Style</div>
-        <select id="wFontStyle" onchange="renderWaiterGreetingPreview()">
-          <option value="cairo_bold">كايرو عريض • Cairo Bold</option>
-          <option value="tajawal_clean">تجوال أنيق • Tajawal Clean</option>
-          <option value="amiri_classic">أميري كلاسيكي • Amiri Classic</option>
-          <option value="modern_wide">عصري مائل • Modern Italic</option>
-        </select>
-      </div>
-      <div class="ctrl-box">
-        <div class="ctrl-label">لون الكتابة • Text Color</div>
-        <select id="wTextColor" onchange="renderWaiterGreetingPreview()">
-          <option value="#09090b" selected>أسود • Black</option>
-          <option value="#ffffff">أبيض • White</option>
-          <option value="#d4af37">ذهبي • Gold</option>
-          <option value="#16a34a">أخضر • Green</option>
-          <option value="#dc2626">أحمر • Red</option>
-          <option value="#0284c7">أزرق • Blue</option>
-        </select>
-      </div>
-      <div class="ctrl-box">
-        <div class="ctrl-label">بين الحروف • Letter Spacing</div>
-        <div class="range-row">
-          <input type="range" id="wLetterSpacing" min="0" max="10" step="0.5" value="0" oninput="renderWaiterGreetingPreview()">
-          <span id="wLetterSpacingVal" class="range-val">0px</span>
+      <div class="controls-grid">
+        <div class="ctrl-box">
+          <div class="ctrl-label">شكل الخط • Font Style</div>
+          <select id="wFontStyle" onchange="renderWaiterGreetingPreview()">
+            <option value="cairo_bold">كايرو عريض • Cairo Bold</option>
+            <option value="tajawal_clean">تجوال أنيق • Tajawal Clean</option>
+            <option value="amiri_classic">أميري كلاسيكي • Amiri Classic</option>
+            <option value="modern_wide">عصري مائل • Modern Italic</option>
+          </select>
         </div>
-      </div>
-      <div class="ctrl-box">
-        <div class="ctrl-label">بين الكلمات • Word Spacing</div>
-        <div class="range-row">
-          <input type="range" id="wWordSpacing" min="0" max="24" step="1" value="4" oninput="renderWaiterGreetingPreview()">
-          <span id="wWordSpacingVal" class="range-val">4px</span>
+        <div class="ctrl-box">
+          <div class="ctrl-label">لون الكتابة • Text Color</div>
+          <select id="wTextColor" onchange="renderWaiterGreetingPreview()">
+            <option value="#09090b" selected>أسود • Black</option>
+            <option value="#ffffff">أبيض • White</option>
+            <option value="#d4af37">ذهبي • Gold</option>
+            <option value="#16a34a">أخضر • Green</option>
+            <option value="#dc2626">أحمر • Red</option>
+            <option value="#0284c7">أزرق • Blue</option>
+          </select>
         </div>
-      </div>
-      <div class="ctrl-box">
-        <div class="ctrl-label">الفراغ بين الأسطر • Line Height</div>
-        <div class="range-row">
-          <input type="range" id="wLineHeight" min="1.1" max="2.5" step="0.05" value="1.55" oninput="renderWaiterGreetingPreview()">
-          <span id="wLineHeightVal" class="range-val">1.55</span>
+        <div class="ctrl-box">
+          <div class="ctrl-label">بين الحروف • Letter Spacing</div>
+          <div class="range-row">
+            <input type="range" id="wLetterSpacing" min="0" max="10" step="0.5" value="0" oninput="renderWaiterGreetingPreview()">
+            <span id="wLetterSpacingVal" class="range-val">0px</span>
+          </div>
+        </div>
+        <div class="ctrl-box">
+          <div class="ctrl-label">بين الكلمات • Word Spacing</div>
+          <div class="range-row">
+            <input type="range" id="wWordSpacing" min="0" max="24" step="1" value="4" oninput="renderWaiterGreetingPreview()">
+            <span id="wWordSpacingVal" class="range-val">4px</span>
+          </div>
+        </div>
+        <div class="ctrl-box">
+          <div class="ctrl-label">الفراغ بين الأسطر • Line Height</div>
+          <div class="range-row">
+            <input type="range" id="wLineHeight" min="1.1" max="2.5" step="0.05" value="1.55" oninput="renderWaiterGreetingPreview()">
+            <span id="wLineHeightVal" class="range-val">1.55</span>
+          </div>
         </div>
       </div>
     </div>
@@ -268,7 +271,7 @@
   let justOpenedTables = new Set();
   let initialLoadDone = false;
   let waiterBgMode = 'white';
-  let waiterPreviewExpanded = false;
+  let waiterOptionsExpanded = false;
 
   function normId(v) { return String(v == null ? '' : v).trim().toUpperCase(); }
   function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -430,12 +433,41 @@
     showToast(`✅ تم إرسال الأوردرات للطاولة #${activeTableId}`); closeOrdersModal();
   }
 
-  function setWaiterGreetingBg(m) { waiterBgMode = m === 'transparent' ? 'transparent' : 'white'; document.getElementById('wBgClear').classList.toggle('active', waiterBgMode==='transparent'); document.getElementById('wBgWhite').classList.toggle('active', waiterBgMode==='white'); renderWaiterGreetingPreview(); }
-  function insertWaiterLineBreak() { const ta = document.getElementById('waiterGreetingText'); const s = ta.selectionStart ?? ta.value.length; ta.value = ta.value.slice(0,s) + '\n' + ta.value.slice(s); ta.focus(); renderWaiterGreetingPreview(); }
-  function toggleWaiterPreviewSize() { waiterPreviewExpanded = !waiterPreviewExpanded; renderWaiterGreetingPreview(); }
+  function toggleWaiterStudioOptions() {
+    waiterOptionsExpanded = !waiterOptionsExpanded;
+    const box = document.getElementById('waiterGreetingAdvancedBox');
+    const btn = document.getElementById('waiterToggleStudioBtn');
+    if (box) box.style.display = waiterOptionsExpanded ? 'block' : 'none';
+    if (btn) btn.textContent = waiterOptionsExpanded ? '🔽 تصغير • Collapse' : '🔍 تكبير • Expand';
+  }
+
+  function setWaiterGreetingBg(m) {
+    waiterBgMode = m === 'transparent' ? 'transparent' : 'white';
+    document.getElementById('wBgClear').classList.toggle('active', waiterBgMode==='transparent');
+    document.getElementById('wBgWhite').classList.toggle('active', waiterBgMode==='white');
+    renderWaiterGreetingPreview();
+  }
+  function insertWaiterLineBreak() {
+    const ta = document.getElementById('waiterGreetingText');
+    const s = ta.selectionStart ?? ta.value.length;
+    ta.value = ta.value.slice(0,s) + '\n' + ta.value.slice(s);
+    ta.focus();
+    renderWaiterGreetingPreview();
+  }
   function getWaiterGreetingStyle() {
     const f = FONT_MAP[document.getElementById('wFontStyle').value] || FONT_MAP.cairo_bold;
-    return { textBg: waiterBgMode, bgColor: waiterBgMode==='white'?'#ffffff':'transparent', textColor: document.getElementById('wTextColor').value || '#09090b', fontStyle: document.getElementById('wFontStyle').value, fontFamily: f.fontFamily, fontWeight: f.fontWeight, fontItalic: f.fontStyle, letterSpacing: Number(document.getElementById('wLetterSpacing').value||0), wordSpacing: Number(document.getElementById('wWordSpacing').value||4), lineHeight: Number(document.getElementById('wLineHeight').value||1.55) };
+    return {
+      textBg: waiterBgMode,
+      bgColor: waiterBgMode==='white'?'#ffffff':'transparent',
+      textColor: document.getElementById('wTextColor').value || '#09090b',
+      fontStyle: document.getElementById('wFontStyle').value,
+      fontFamily: f.fontFamily,
+      fontWeight: f.fontWeight,
+      fontItalic: f.fontStyle,
+      letterSpacing: Number(document.getElementById('wLetterSpacing').value||0),
+      wordSpacing: Number(document.getElementById('wWordSpacing').value||4),
+      lineHeight: Number(document.getElementById('wLineHeight').value||1.55)
+    };
   }
   function renderWaiterGreetingPreview() {
     const st = getWaiterGreetingStyle();
@@ -452,7 +484,7 @@
     el.style.setProperty('letter-spacing', `${st.letterSpacing}px`, 'important');
     el.style.setProperty('word-spacing', `${st.wordSpacing}px`, 'important');
     el.style.setProperty('line-height', String(st.lineHeight), 'important');
-    el.style.setProperty('font-size', waiterPreviewExpanded ? '34px' : '24px', 'important');
+    el.style.setProperty('font-size', '24px', 'important');
   }
   function sendWaiterGreeting() {
     const table = normId(document.getElementById('waiterGreetingTable').value) || 'WAITER';
