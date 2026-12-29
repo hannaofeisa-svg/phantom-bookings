@@ -13,7 +13,8 @@
     .gold { color: #d4af37; }
     .card { background: #141418; border: 1px solid #27272f; border-radius: 16px; padding: 16px; }
     .btn { border: none; border-radius: 12px; padding: 10px 14px; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
     .btn-primary { background: linear-gradient(135deg, #d4af37, #b38b22); color: #09090b; }
     .btn-success { background: #16a34a; color: #fff; }
@@ -24,35 +25,23 @@
     input, select, textarea { width: 100%; background: #0d0d11; border: 1px solid #2e2e38; color: #fff; padding: 9px 11px; border-radius: 11px; font-size: 14px; outline: none; }
     input:focus, select:focus, textarea:focus { border-color: #d4af37; }
 
-    .greeting-compact-card { padding: 12px 14px; margin-bottom: 14px; border-color: #c084fc; transition: 0.2s; }
-    .greeting-compact-card.greeting-expanded { padding: 16px; }
-    .greeting-header-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .free-approvals-card { margin-bottom: 14px; border: 2px solid #38bdf8; background: #0b1c28; }
+    .approval-row { background: #141418; border: 1px solid #2e2e38; border-radius: 12px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .greeting-compact-card { padding: 12px 14px; margin-bottom: 14px; border-color: #c084fc; }
+    .greeting-header-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
     .greeting-top-grid { display: grid; grid-template-columns: 150px 1fr auto; gap: 8px; align-items: center; }
     .greeting-text-input { font-size: 16px !important; font-weight: 700; line-height: 1.45; padding: 8px 12px !important; min-height: 46px; }
-    .greeting-compact-card.greeting-expanded .greeting-text-input { font-size: 19px !important; min-height: 64px; padding: 10px 14px !important; }
-    .snap-studio-box { display: none; background: #0d0d11; border: 1px solid #2a2a35; border-radius: 12px; padding: 8px 10px; flex-direction: column; gap: 7px; margin-top: 8px; }
-    .greeting-compact-card.greeting-expanded .snap-studio-box { display: flex; }
-    .snap-preview-stage {
-      min-height: 74px;
-      background: radial-gradient(circle at top, #1d1d24, #000000);
-      border: 1px dashed #3f3f4e;
-      border-radius: 10px;
-      padding: 8px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      overflow-x: auto;
-    }
-    .greeting-compact-card.greeting-expanded .snap-preview-stage { min-height: 104px; padding: 12px; }
-    .snap-styled-text { display: inline; font-size: 20px; white-space: pre-wrap; word-break: break-word; padding: 3px 9px; border-radius: 8px; }
-    .greeting-compact-card.greeting-expanded .snap-styled-text { font-size: 25px; }
-    .snap-controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 6px; }
+    .greeting-advanced-box { display: none; background: #0d0d11; border: 1px solid #2a2a35; border-radius: 12px; padding: 10px; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .greeting-advanced-box.open { display: flex; }
+    .snap-preview-stage { min-height: 82px; background: radial-gradient(circle at top, #1d1d24, #000000); border: 1px dashed #3f3f4e; border-radius: 10px; padding: 10px; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; margin-top: 8px; }
+    .snap-styled-text { display: inline-block; max-width: 100%; font-size: 22px; white-space: pre-wrap; word-break: break-word; padding: 3px 10px; border-radius: 8px; }
+    .snap-controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 6px; }
     .snap-control-item { background: #141418; border: 1px solid #27272f; border-radius: 9px; padding: 6px 8px; }
     .snap-control-label { display: flex; justify-content: space-between; font-size: 10px; color: #cbd5e1; margin-bottom: 3px; font-weight: 700; }
-    .snap-control-item input[type="range"] { padding: 0; height: 15px; accent-color: #d4af37; cursor: pointer; }
+    .snap-control-item input[type="range"] { padding: 0; height: 16px; accent-color: #d4af37; cursor: pointer; }
     .snap-bg-pills { display: flex; gap: 5px; flex-wrap: wrap; }
-    .snap-pill { padding: 4px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; border: 1px solid #32323e; background: #18181f; color: #e4e4e7; cursor: pointer; }
+    .snap-pill { padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid #32323e; background: #18181f; color: #e4e4e7; cursor: pointer; }
     .snap-pill.active { background: #d4af37; color: #09090b; border-color: #d4af37; }
 
     .sent-greetings-box { margin-top: 8px; border-top: 1px solid #262632; padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
@@ -60,14 +49,11 @@
     .sent-greeting-meta { font-size: 11px; color: #a1a1aa; }
     .sent-greeting-text { font-size: 13px; font-weight: 700; color: #f4f4f5; white-space: pre-wrap; }
 
-    .search-box-wide {
-      display: flex; gap: 8px; align-items: center; flex: 1; min-width: 280px; max-width: 480px;
-      background: #0d0d11; border: 1.5px solid #d4af37; border-radius: 13px; padding: 4px 6px 4px 10px;
-    }
+    .search-box-wide { display: flex; gap: 8px; align-items: center; flex: 1; min-width: 260px; max-width: 480px; background: #0d0d11; border: 1.5px solid #d4af37; border-radius: 13px; padding: 4px 6px 4px 10px; }
     .search-input-lg { border: none !important; background: transparent !important; font-size: 15px !important; font-weight: 700; padding: 8px 6px !important; color: #fff !important; }
 
     .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .filter-btn { background: #181820; border: 1px solid #2e2e3a; color: #a1a1aa; border-radius: 11px; padding: 7px 13px; font-size: 12px; font-weight: 800; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px; }
+    .filter-btn { background: #181820; border: 1px solid #2e2e3a; color: #a1a1aa; border-radius: 11px; padding: 7px 13px; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
     .filter-btn.active-all { background: #241f10; border-color: #d4af37; color: #fde047; }
     .filter-btn.active-open { background: #102619; border-color: #22c55e; color: #86efac; }
     .filter-btn.active-unopened { background: #1c192b; border-color: #38bdf8; color: #7dd3fc; }
@@ -79,20 +65,15 @@
     .tbl-card.is-free-active { border-color: #38bdf8; }
     .tbl-card.is-drinks-active { border-color: #c084fc; }
     .code-box { background: #181820; border: 1px dashed #d4af37; color: #fde047; border-radius: 10px; padding: 6px 10px; font-weight: 900; letter-spacing: 3px; font-size: 16px; text-align: center; }
-    .opener-banner { background: #102619; border: 1px solid #16a34a; color: #86efac; border-radius: 9px; padding: 6px 9px; font-size: 12px; font-weight: 700; line-height: 1.5; }
     .mode-segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #141418; border: 1px solid #2a2a35; border-radius: 11px; padding: 4px; }
-    .mode-seg-btn { border: 1px solid transparent; background: transparent; color: #a1a1aa; border-radius: 8px; padding: 7px 6px; font-weight: 800; font-size: 12px; cursor: pointer; transition: 0.15s; }
+    .mode-seg-btn { border: 1px solid transparent; background: transparent; color: #a1a1aa; border-radius: 8px; padding: 7px 6px; font-weight: 800; font-size: 12px; cursor: pointer; }
     .mode-seg-btn.active-paid { background: #241f10; color: #fde047; border-color: #d4af37; }
     .mode-seg-btn.active-free { background: #0c2230; color: #7dd3fc; border-color: #38bdf8; }
     .mode-seg-btn.active-drinks { background: #23182e; color: #e9d5ff; border-color: #c084fc; }
     .sync-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
     .sync-online { background: #14532d; color: #86efac; border: 1px solid #22c55e; }
     .sync-offline { background: #450a0a; color: #fca5a5; border: 1px solid #ef4444; }
-    .door-toast {
-      position: fixed; bottom: 16px; left: 16px; right: 16px; max-width: 520px; margin: 0 auto;
-      background: #102619; border: 1px solid #22c55e; color: #dcfce7; padding: 10px 14px; border-radius: 12px;
-      font-size: 13px; font-weight: 800; z-index: 9999; box-shadow: 0 10px 25px rgba(0,0,0,0.6); display: none; text-align: center;
-    }
+    .door-toast { position: fixed; bottom: 16px; left: 16px; right: 16px; max-width: 520px; margin: 0 auto; background: #102619; border: 1px solid #22c55e; color: #dcfce7; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 800; z-index: 9999; box-shadow: 0 10px 25px rgba(0,0,0,0.6); display: none; text-align: center; }
     @media (max-width: 680px) { .greeting-top-grid { grid-template-columns: 1fr; } }
   </style>
   <title>Phantom Bookings | صفحة الباب (Sandbox)</title>
@@ -106,17 +87,14 @@
     <h1 class="gold" style="margin:0 0 4px;">PHANTOM BOOKINGS</h1>
     <div style="font-size:15px; font-weight:800; margin-bottom:4px;">صفحة الباب المعزولة • Door Sandbox</div>
     <p style="color:#a1a1aa; font-size:12px; margin:0 0 16px;">اختر اسمك وأدخل كودك الخاص للدخول</p>
-
     <div style="text-align:right; margin-bottom:12px;">
       <label style="font-size:12px; color:#a1a1aa;">اختر الاسم / الجهاز</label>
       <select id="loginOperatorSelect" style="margin-top:4px;"></select>
     </div>
-
     <div style="text-align:right; margin-bottom:16px;">
       <label style="font-size:12px; color:#a1a1aa;">الكود الخاص بك</label>
       <input type="password" id="loginOperatorPin" placeholder="****" style="text-align:center; font-size:20px; letter-spacing:6px; margin-top:4px;" onkeydown="if(event.key==='Enter') loginOperator()">
     </div>
-
     <button class="btn btn-primary" style="width:100%; padding:12px; font-size:15px;" onclick="loginOperator()">دخول صفحة الباب</button>
   </div>
 </div>
@@ -135,75 +113,81 @@
       </div>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-dark btn-sm" onclick="enableDoorSound()">🔊 تفعيل الصوت</button>
       <button class="btn btn-info btn-sm" onclick="regenerateAllCodesNow()">🔁 توليد أكواد جديدة لليوم الآن</button>
       <button class="btn btn-dark btn-sm" onclick="logoutOperator()">تسجيل خروج</button>
     </div>
   </div>
 
-  <div id="sixthDeviceRequestsCard" class="card" style="display:none; margin-bottom:14px; border-color:#f59e0b; background:#1e1608;">
-    <div style="font-size:15px; font-weight:900; color:#fbbf24; margin-bottom:10px;">⚠️ طلبات إذن دخول إضافي</div>
-    <div id="sixthDeviceRequestsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+  <!-- صندوق موافقات أوردرات الفري الموحد لأجهزة الباب -->
+  <div id="doorFreeApprovalsCard" class="card free-approvals-card" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <strong style="color:#7dd3fc;">⏳ موافقات أوردرات الفري • Free Order Approvals</strong>
+      <span id="doorFreeApprovalsCount" class="badge" style="background:#0c2230; color:#bae6fd; border:1px solid #38bdf8;">0</span>
+    </div>
+    <div id="doorFreeApprovalsList" style="display:flex; flex-direction:column; gap:8px;"></div>
   </div>
 
   <div id="greetingSectionCard" class="card greeting-compact-card">
     <div class="greeting-header-row">
-      <div style="font-size:13px; font-weight:800; color:#d8b4fe;">✨ تحية للشاشة (screen-sandbox.html)</div>
-      <button type="button" id="toggleGreetingSizeBtn" class="btn btn-dark btn-sm" onclick="toggleGreetingCardSize()">🔍 تكبير</button>
+      <div style="font-size:13px; font-weight:800; color:#d8b4fe;">✨ تحية للشاشة • Greeting to Screen</div>
+      <button type="button" id="toggleGreetingOptionsBtn" class="btn btn-dark btn-sm" onclick="toggleGreetingOptions()">🔍 تكبير • Expand</button>
     </div>
 
     <div class="greeting-top-grid">
-      <input type="text" id="doorGreetingTable" list="doorTablesList" placeholder="رقم الطاولة..." style="font-size:14px; font-weight:700; padding:8px 10px;">
+      <input type="text" id="doorGreetingTable" list="doorTablesList" placeholder="رقم الطاولة • Table #" style="font-size:14px; font-weight:700; padding:8px 10px;">
       <datalist id="doorTablesList"></datalist>
-      <textarea id="doorGreetingText" rows="1" class="greeting-text-input" placeholder="اكتب التحية بخط واضح هنا..." oninput="renderDoorGreetingPreview()"></textarea>
+      <textarea id="doorGreetingText" rows="1" class="greeting-text-input" placeholder="اكتب التحية هنا • Write greeting..." oninput="renderDoorGreetingPreview()"></textarea>
       <div style="display:flex; gap:6px;">
         <button type="button" id="doorGreetingSubmitBtn" class="btn btn-primary" onclick="sendDoorGreeting()">✨ إرسال</button>
         <button type="button" id="doorGreetingCancelEditBtn" class="btn btn-dark btn-sm" style="display:none;" onclick="cancelGreetingEdit()">إلغاء</button>
       </div>
     </div>
 
-    <div class="snap-studio-box">
+    <div id="doorGreetingAdvancedBox" class="greeting-advanced-box">
       <div class="snap-bg-pills">
-        <button type="button" class="snap-pill active" id="doorBgPillClear" onclick="setDoorGreetingBgMode('transparent')">🚫 بدون خلفية نص</button>
-        <button type="button" class="snap-pill" id="doorBgPillWhite" onclick="setDoorGreetingBgMode('white')">⬜ خلفية نص بيضاء</button>
-        <button type="button" class="snap-pill" onclick="insertDoorGreetingNewLine()">↵ سطر</button>
+        <button type="button" class="snap-pill active" id="doorBgPillClear" onclick="setDoorGreetingBgMode('transparent')">🚫 بدون خلفية نص • No Text BG</button>
+        <button type="button" class="snap-pill" id="doorBgPillWhite" onclick="setDoorGreetingBgMode('white')">⬜ خلفية نص بيضاء • White BG</button>
+        <button type="button" class="snap-pill" onclick="insertDoorGreetingNewLine()">↵ سطر جديد • New Line</button>
       </div>
       <div class="snap-controls-grid">
         <div class="snap-control-item">
-          <div class="snap-control-label"><span>الخط</span></div>
+          <div class="snap-control-label"><span>الخط • Font</span></div>
           <select id="doorGreetingFontStyle" style="padding:4px 6px; font-size:11px;" onchange="renderDoorGreetingPreview()">
-            <option value="cairo_bold">كايرو عريض</option>
-            <option value="tajawal_clean">تجوال أنيق</option>
-            <option value="amiri_classic">أميري كلاسيكي</option>
-            <option value="modern_wide">عصري مائل</option>
+            <option value="cairo_bold">كايرو عريض • Cairo Bold</option>
+            <option value="tajawal_clean">تجوال أنيق • Tajawal</option>
+            <option value="amiri_classic">أميري كلاسيكي • Amiri</option>
+            <option value="modern_wide">عصري مائل • Italic</option>
           </select>
         </div>
         <div class="snap-control-item">
-          <div class="snap-control-label"><span>اللون</span></div>
+          <div class="snap-control-label"><span>اللون • Color</span></div>
           <select id="doorGreetingTextColor" style="padding:4px 6px; font-size:11px;" onchange="renderDoorGreetingPreview()">
-            <option value="#ffffff" selected>أبيض</option>
-            <option value="#09090b">أسود</option>
-            <option value="#d4af37">ذهبي</option>
-            <option value="#16a34a">أخضر</option>
-            <option value="#dc2626">أحمر</option>
-            <option value="#0284c7">أزرق</option>
+            <option value="#ffffff" selected>أبيض • White</option>
+            <option value="#09090b">أسود • Black</option>
+            <option value="#d4af37">ذهبي • Gold</option>
+            <option value="#16a34a">أخضر • Green</option>
+            <option value="#dc2626">أحمر • Red</option>
+            <option value="#0284c7">أزرق • Blue</option>
           </select>
         </div>
         <div class="snap-control-item">
-          <div class="snap-control-label"><span>حروف</span><span id="doorLetterSpacingVal">0px</span></div>
+          <div class="snap-control-label"><span>حروف • Letters</span><span id="doorLetterSpacingVal">0px</span></div>
           <input type="range" id="doorGreetingLetterSpacing" min="0" max="8" step="0.5" value="0" oninput="renderDoorGreetingPreview()">
         </div>
         <div class="snap-control-item">
-          <div class="snap-control-label"><span>كلمات</span><span id="doorWordSpacingVal">4px</span></div>
+          <div class="snap-control-label"><span>كلمات • Words</span><span id="doorWordSpacingVal">4px</span></div>
           <input type="range" id="doorGreetingWordSpacing" min="0" max="20" step="1" value="4" oninput="renderDoorGreetingPreview()">
         </div>
         <div class="snap-control-item">
-          <div class="snap-control-label"><span>أسطر</span><span id="doorLineHeightVal">1.55</span></div>
+          <div class="snap-control-label"><span>أسطر • Lines</span><span id="doorLineHeightVal">1.55</span></div>
           <input type="range" id="doorGreetingLineHeight" min="1.15" max="2.4" step="0.05" value="1.55" oninput="renderDoorGreetingPreview()">
         </div>
       </div>
-      <div class="snap-preview-stage">
-        <span id="doorGreetingPreviewText" class="snap-styled-text">معاينة التحية • Preview</span>
-      </div>
+    </div>
+
+    <div class="snap-preview-stage">
+      <span id="doorGreetingPreviewText" class="snap-styled-text">معاينة التحية • Preview</span>
     </div>
 
     <div id="doorGreetingFeedback" style="font-size:12px; color:#4ade80; margin-top:6px; min-height:16px;"></div>
@@ -236,13 +220,10 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-  // عزل كامل على مشروع phantom-bookings
   const PHANTOM_ROOM = 'phantom_bookings_door_sandbox_v1';
-  const FIREBASE_CONFIG = {
-    databaseURL: 'https://phantom-bookings-default-rtdb.firebaseio.com'
-  };
-  const MAX_DEVICES_PER_CODE = 5;
+  const FIREBASE_CONFIG = { databaseURL: 'https://phantom-bookings-default-rtdb.firebaseio.com' };
   const OP_SESSION_KEY = 'phantom_door_admin_operator_sandbox_v1';
+  const DEVICE_ID = 'DOOR_' + Math.random().toString(36).slice(2, 7).toUpperCase();
 
   if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
   const fbDb = firebase.database();
@@ -250,13 +231,15 @@
   const bc = new BroadcastChannel(PHANTOM_ROOM);
 
   let hasInitialFirebaseSync = false;
-  let lastSyncedNightKey = null;
   let currentDoorBgMode = 'transparent';
   let currentDoorTableFilter = 'all';
-  let isGreetingExpanded = false;
+  let isGreetingOptionsOpen = false;
   let editingGreetingId = null;
   let toastTimer = null;
   let currentOperator = null;
+  let soundEnabled = false;
+  let seenPendingFreeIds = null;
+  const pendingDecisionLocks = new Set();
 
   try { currentOperator = JSON.parse(localStorage.getItem(OP_SESSION_KEY) || 'null'); } catch(e) {}
 
@@ -274,7 +257,7 @@
   window.PhantomState = {
     settings: { adminPin: '0000', waiterPin: '9999', doorOperators: JSON.parse(JSON.stringify(DEFAULT_DOOR_OPERATORS)) },
     waiters: {}, sections: JSON.parse(JSON.stringify(DEFAULT_ROSTER_SECTIONS)),
-    tables: {}, requests: {}, greetings: {}, codeAccessRequests: {}
+    tables: {}, requests: {}, greetings: {}
   };
 
   const FONT_PRESETS = {
@@ -292,14 +275,10 @@
     if (!isNaN(na) && String(na) === String(a) && !isNaN(nb) && String(nb) === String(b)) return na - nb;
     return String(a).localeCompare(String(b), 'en', { numeric: true });
   }
-  function isFreeSectionItem(sec) {
-    if (!sec || typeof sec !== 'object' || sec.active === false) return false;
-    return sec.isFree === true || String(sec.type || '').toLowerCase() === 'free' || String(sec.id || '').toUpperCase().startsWith('FS');
-  }
+  function isFreeSectionItem(sec) { return !!(sec && sec.active !== false && (sec.isFree === true || String(sec.type || '').toLowerCase() === 'free' || String(sec.id || '').toUpperCase().startsWith('FS'))); }
   function getTableSessionMode(tObj) {
-    if (!tObj) return 'paid';
-    const raw = String(tObj.sessionMode || '').toLowerCase();
-    if (raw === 'free' || tObj.isFree === true) return 'free';
+    const raw = String(tObj?.sessionMode || '').toLowerCase();
+    if (raw === 'free' || tObj?.isFree === true) return 'free';
     if (raw === 'drinks' || raw === 'drink') return 'drinks';
     return 'paid';
   }
@@ -308,33 +287,33 @@
     if (mode === 'drinks') return { label: 'ع مشاريب • By Order', badgeBg: '#3b0764', badgeColor: '#e9d5ff', cardClass: 'is-drinks-active', waiterColor: '#d8b4fe' };
     return { label: 'مفعّلة • Active', badgeBg: '#27272f', badgeColor: '#fde047', cardClass: 'is-active', waiterColor: '#a7f3d0' };
   }
-  function getUAEDateObj() {
-    const now = new Date();
-    return new Date(now.getTime() + (now.getTimezoneOffset() * 60000) + 3600000 * 4);
-  }
+  function getUAEDateObj() { const now = new Date(); return new Date(now.getTime() + (now.getTimezoneOffset() * 60000) + 3600000 * 4); }
   function getCurrentNightKey() {
-    const uae = getUAEDateObj();
-    const shift = new Date(uae.getTime());
+    const uae = getUAEDateObj(), shift = new Date(uae.getTime());
     if (uae.getHours() * 60 + uae.getMinutes() < 210) shift.setDate(shift.getDate() - 1);
     return `${shift.getFullYear()}-${String(shift.getMonth()+1).padStart(2,'0')}-${String(shift.getDate()).padStart(2,'0')}`;
   }
   function generateFourDigitCode(tableId, nightKey) {
-    let h = 0;
-    const s = `${nightKey}_${tableId}_${Math.random().toString(36).slice(2,7)}`;
+    let h = 0; const s = `${nightKey}_${tableId}_${Math.random().toString(36).slice(2,7)}`;
     for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
     return String((Math.abs(h) % 8999) + 1000);
   }
-
   function showDoorToast(msg, isError = false) {
     const el = document.getElementById('doorToast');
     if (!el) return;
-    el.innerText = msg;
-    el.style.background = isError ? '#450a0a' : '#102619';
-    el.style.borderColor = isError ? '#ef4444' : '#22c55e';
-    el.style.display = 'block';
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
+    el.innerText = msg; el.style.background = isError ? '#450a0a' : '#102619'; el.style.borderColor = isError ? '#ef4444' : '#22c55e'; el.style.display = 'block';
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
   }
+  function playDoorBeep() {
+    if (!soundEnabled) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.frequency.value = 880; gain.gain.setValueAtTime(0.16, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.26);
+    } catch(e) {}
+  }
+  function enableDoorSound() { soundEnabled = true; playDoorBeep(); showDoorToast('🔊 تم تفعيل صوت التنبيه على هذا الجهاز'); }
 
   function saveLocal(broadcast = true) {
     localStorage.setItem(PHANTOM_ROOM, JSON.stringify(window.PhantomState));
@@ -355,18 +334,14 @@
     const remote = snap.val();
     if (!remote || typeof remote !== 'object') return;
     if (remote.settings) Object.assign(window.PhantomState.settings, remote.settings);
-    if (!window.PhantomState.settings.doorOperators || !Object.keys(window.PhantomState.settings.doorOperators).length) {
-      window.PhantomState.settings.doorOperators = JSON.parse(JSON.stringify(DEFAULT_DOOR_OPERATORS));
-    }
     if (remote.waiters) window.PhantomState.waiters = remote.waiters;
     if (remote.sections && Object.keys(remote.sections).length) window.PhantomState.sections = remote.sections;
     window.PhantomState.tables = remote.tables || {};
     window.PhantomState.requests = remote.requests || {};
     window.PhantomState.greetings = remote.greetings || {};
-    window.PhantomState.codeAccessRequests = remote.codeAccessRequests || {};
     saveLocal(false);
     ensureDailyCodesForAllTables(true);
-    if (typeof window.onPhantomUpdate === 'function') window.onPhantomUpdate();
+    window.onPhantomUpdate();
   });
 
   function getAllConfiguredTables() {
@@ -382,60 +357,109 @@
     const nightKey = getCurrentNightKey();
     let changed = false;
     getAllConfiguredTables().forEach(tId => {
-      const k = normalizeTableId(tId);
-      const ex = window.PhantomState.tables[k] || { table: k, status: 'idle', tablePrice: 0, sessionMode: 'paid' };
+      const k = normalizeTableId(tId), ex = window.PhantomState.tables[k] || { table: k, status: 'idle', tablePrice: 0, sessionMode: 'paid' };
       if (!ex.code || ex.nightKey !== nightKey) {
         const patch = { table: k, code: generateFourDigitCode(k, nightKey), nightKey, status: ex.status || 'idle', usedDevices: ex.usedDevices || [], updatedAt: Date.now() };
-        window.PhantomState.tables[k] = { ...ex, ...patch };
-        changed = true;
+        window.PhantomState.tables[k] = { ...ex, ...patch }; changed = true;
         if (pushToFirebase && hasInitialFirebaseSync) fbPatchItem('tables', k, patch);
       }
     });
-    lastSyncedNightKey = nightKey;
     if (changed) saveLocal(true);
   }
 
   function getEffectiveWaiterInfoForTable(tableId, modeOverride = null) {
-    const k = normalizeTableId(tableId);
-    const tObj = (window.PhantomState.tables || {})[k] || {};
-    const mode = modeOverride || getTableSessionMode(tObj);
-    const secs = toArraySafe(window.PhantomState.sections).filter(s => s && s.active !== false);
-    for (const sec of secs) {
-      if (mode === 'free' && !isFreeSectionItem(sec)) continue;
-      if (mode !== 'free' && isFreeSectionItem(sec)) continue;
+    const k = normalizeTableId(tableId), tObj = (window.PhantomState.tables || {})[k] || {}, mode = modeOverride || getTableSessionMode(tObj);
+    for (const sec of toArraySafe(window.PhantomState.sections).filter(s => s && s.active !== false)) {
+      if ((mode === 'free') !== isFreeSectionItem(sec)) continue;
       if (toArraySafe(sec.tables).map(normalizeTableId).includes(k) && sec.waiterId) {
-        const wName = (window.PhantomState.waiters?.[sec.waiterId]?.name) || sec.waiterId;
-        return { waiterId: sec.waiterId, waiterName: wName, sectionId: sec.id, sectionName: sec.name };
+        return { waiterId: sec.waiterId, waiterName: window.PhantomState.waiters?.[sec.waiterId]?.name || sec.waiterId, sectionId: sec.id };
       }
     }
-    return { waiterId: tObj.waiterId || '', waiterName: (window.PhantomState.waiters?.[tObj.waiterId]?.name) || 'غير محدد', sectionId: '', sectionName: '' };
+    return { waiterId: tObj.waiterId || '', waiterName: window.PhantomState.waiters?.[tObj.waiterId]?.name || 'غير محدد', sectionId: '' };
+  }
+
+  function renderDoorFreeApprovals() {
+    const card = document.getElementById('doorFreeApprovalsCard');
+    const listEl = document.getElementById('doorFreeApprovalsList');
+    const countEl = document.getElementById('doorFreeApprovalsCount');
+    if (!card || !listEl) return;
+
+    const reqs = Object.values(window.PhantomState.requests || {})
+      .filter(r => r && r.isFreeOrder && r.approvalTarget === 'door' && r.approvalStatus === 'pending_door')
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    const currentIds = new Set(reqs.map(r => r.id));
+    if (seenPendingFreeIds !== null && reqs.some(r => !seenPendingFreeIds.has(r.id))) {
+      playDoorBeep();
+      showDoorToast('⏳ وصل طلب Net Free جديد بانتظار الاعتماد');
+    }
+    seenPendingFreeIds = currentIds;
+
+    if (countEl) countEl.textContent = String(reqs.length);
+    if (!reqs.length) { card.style.display = 'none'; listEl.innerHTML = ''; return; }
+
+    card.style.display = 'block';
+    listEl.innerHTML = reqs.map(r => {
+      const itemsText = (r.items || []).map(i => `${escapeAttr(i.name)} ×${Number(i.qty || 1)}`).join('، ');
+      const locked = pendingDecisionLocks.has(r.id);
+      return `
+        <div class="approval-row" id="free_req_${escapeAttr(r.id)}">
+          <div>
+            <div style="font-weight:900; color:#fde047;">طاولة #${escapeAttr(r.table)} • ${escapeAttr(r.timeStr || '')}</div>
+            <div style="font-size:12px; color:#e4e4e7;">${itemsText || 'أوردر فري'}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-success btn-sm" ${locked ? 'disabled' : ''} onclick="decideFreeOrder('${escapeAttr(r.id)}','approved',this)">✅ اعتماد</button>
+            <button class="btn btn-danger btn-sm" ${locked ? 'disabled' : ''} onclick="decideFreeOrder('${escapeAttr(r.id)}','rejected',this)">✕ رفض</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function decideFreeOrder(orderId, decision, btnEl) {
+    if (!orderId || pendingDecisionLocks.has(orderId)) return;
+    pendingDecisionLocks.add(orderId);
+    const row = document.getElementById('free_req_' + orderId);
+    if (row) row.querySelectorAll('button').forEach(b => b.disabled = true);
+    if (btnEl) btnEl.textContent = '⏳...';
+
+    fbRoomRef.child('requests').child(orderId).transaction((current) => {
+      if (!current || current.approvalStatus !== 'pending_door') return;
+      current.approvalStatus = decision;
+      current.status = decision === 'approved' ? 'approved' : 'rejected';
+      current.decidedByRole = 'door';
+      current.decidedByDevice = DEVICE_ID;
+      current.decidedByOperator = currentOperator?.name || 'Door';
+      current.decidedAt = Date.now();
+      return current;
+    }, (error, committed, snapshot) => {
+      pendingDecisionLocks.delete(orderId);
+      if (error) { showDoorToast('⚠️ تعذر إتمام القرار', true); renderDoorFreeApprovals(); return; }
+      if (!committed) {
+        showDoorToast(`ℹ️ تم حسم الطلب مسبقاً بواسطة ${snapshot?.val()?.decidedByDevice || 'جهاز آخر'}`);
+        renderDoorFreeApprovals();
+        return;
+      }
+      if (snapshot?.val()) window.PhantomState.requests[orderId] = snapshot.val();
+      showDoorToast(decision === 'approved' ? '✅ تم اعتماد أوردر الفري' : '✕ تم رفض أوردر الفري');
+      renderDoorFreeApprovals();
+    });
   }
 
   function selectDoorTableMode(tId, nextMode) {
-    const k = normalizeTableId(tId);
-    const prev = window.PhantomState.tables[k] || { table: k, status: 'idle' };
+    const k = normalizeTableId(tId), prev = window.PhantomState.tables[k] || { table: k, status: 'idle' };
     const patch = { sessionMode: nextMode, isFree: nextMode === 'free', tablePrice: nextMode === 'paid' ? (Number(prev.tablePrice) || 0) : 0, updatedAt: Date.now() };
     window.PhantomState.tables[k] = { ...prev, ...patch };
     fbPatchItem('tables', k, patch); saveLocal(true); window.onPhantomUpdate();
   }
 
   function activateAndSaveTable(tId) {
-    const k = normalizeTableId(tId);
-    const prev = window.PhantomState.tables[k] || {};
-    const mode = getTableSessionMode(prev);
+    const k = normalizeTableId(tId), prev = window.PhantomState.tables[k] || {}, mode = getTableSessionMode(prev);
     const priceVal = mode === 'paid' ? Math.max(0, Number(document.getElementById('doorPrice_' + k)?.value || prev.tablePrice || 0) || 0) : 0;
     const noteVal = document.getElementById('doorNote_' + k)?.value || prev.paymentNote || '';
-    const op = currentOperator || { name: 'Door Sandbox', pin: '0000' };
-    const wInfo = getEffectiveWaiterInfoForTable(k, mode);
-    const patch = {
-      table: k, code: prev.code || generateFourDigitCode(k, getCurrentNightKey()), nightKey: getCurrentNightKey(),
-      status: 'active', sessionMode: mode, isFree: mode === 'free', tablePrice: priceVal, price: String(priceVal),
-      paymentNote: noteVal, waiterId: wInfo.waiterId, sectionId: wInfo.sectionId,
-      activatedBy: op.name, activatedByPin: op.pin, activatedAtStr: getUAEDateObj().toLocaleTimeString('en-US', { hour12: true }),
-      updatedAt: Date.now()
-    };
-    window.PhantomState.tables[k] = { ...prev, ...patch };
-    fbPatchItem('tables', k, patch);
+    const op = currentOperator || { name: 'Door Sandbox', pin: '0000' }, wInfo = getEffectiveWaiterInfoForTable(k, mode);
+    const patch = { table: k, code: prev.code || generateFourDigitCode(k, getCurrentNightKey()), nightKey: getCurrentNightKey(), status: 'active', sessionMode: mode, isFree: mode === 'free', tablePrice: priceVal, price: String(priceVal), paymentNote: noteVal, waiterId: wInfo.waiterId, sectionId: wInfo.sectionId, activatedBy: op.name, activatedAtStr: getUAEDateObj().toLocaleTimeString('en-US', { hour12: true }), updatedAt: Date.now() };
+    window.PhantomState.tables[k] = { ...prev, ...patch }; fbPatchItem('tables', k, patch);
     const reqId = 'REQ_DOOR_' + Date.now();
     const reqObj = { id: reqId, table: k, sessionMode: mode, waiterId: wInfo.waiterId, type: 'table_activated', text: `🟢 تم تفعيل طاولة #${k}`, status: 'pending', createdAt: Date.now() };
     window.PhantomState.requests[reqId] = reqObj; fbSetItem('requests', reqId, reqObj);
@@ -443,17 +467,13 @@
   }
 
   function callWaiterForTableFromDoor(tId) {
-    const k = normalizeTableId(tId);
-    const wInfo = getEffectiveWaiterInfoForTable(k);
-    const reqId = 'REQ_CALL_' + Date.now();
+    const k = normalizeTableId(tId), wInfo = getEffectiveWaiterInfoForTable(k), reqId = 'REQ_CALL_' + Date.now();
     const reqObj = { id: reqId, table: k, waiterId: wInfo.waiterId, type: 'call', text: '🔔 استدعاء ويتر من الباب', status: 'pending', createdAt: Date.now() };
-    window.PhantomState.requests[reqId] = reqObj; fbSetItem('requests', reqId, reqObj);
-    saveLocal(true); showDoorToast(`🔔 تم استدعاء الويتر لطاولة #${k}`);
+    window.PhantomState.requests[reqId] = reqObj; fbSetItem('requests', reqId, reqObj); saveLocal(true); showDoorToast(`🔔 تم استدعاء الويتر لطاولة #${k}`);
   }
 
   function closeTableSession(tId) {
-    const k = normalizeTableId(tId);
-    const patch = { status: 'closed', tablePrice: 0, price: '0', paymentNote: '', updatedAt: Date.now() };
+    const k = normalizeTableId(tId), patch = { status: 'closed', tablePrice: 0, price: '0', paymentNote: '', updatedAt: Date.now() };
     window.PhantomState.tables[k] = { ...(window.PhantomState.tables[k] || {}), ...patch };
     fbPatchItem('tables', k, patch); saveLocal(true); window.onPhantomUpdate();
   }
@@ -461,42 +481,49 @@
   function regenerateAllCodesNow() {
     if (!confirm('توليد أكواد جديدة لجميع الطاولات؟')) return;
     getAllConfiguredTables().forEach(tId => {
-      const k = normalizeTableId(tId);
-      const patch = { code: generateFourDigitCode(k, getCurrentNightKey()), usedDevices: [], updatedAt: Date.now() };
-      window.PhantomState.tables[k] = { ...(window.PhantomState.tables[k] || {}), ...patch };
-      fbPatchItem('tables', k, patch);
+      const k = normalizeTableId(tId), patch = { code: generateFourDigitCode(k, getCurrentNightKey()), usedDevices: [], updatedAt: Date.now() };
+      window.PhantomState.tables[k] = { ...(window.PhantomState.tables[k] || {}), ...patch }; fbPatchItem('tables', k, patch);
     });
     saveLocal(true); window.onPhantomUpdate();
   }
 
-  function setDoorGreetingBgMode(m) { currentDoorBgMode = m === 'white' ? 'white' : 'transparent'; renderDoorGreetingPreview(); }
+  function toggleGreetingOptions() {
+    isGreetingOptionsOpen = !isGreetingOptionsOpen;
+    document.getElementById('doorGreetingAdvancedBox')?.classList.toggle('open', isGreetingOptionsOpen);
+    const btn = document.getElementById('toggleGreetingOptionsBtn');
+    if (btn) btn.textContent = isGreetingOptionsOpen ? '🔽 تصغير • Collapse' : '🔍 تكبير • Expand';
+  }
+  function setDoorGreetingBgMode(m) {
+    currentDoorBgMode = m === 'white' ? 'white' : 'transparent';
+    document.getElementById('doorBgPillClear')?.classList.toggle('active', currentDoorBgMode === 'transparent');
+    document.getElementById('doorBgPillWhite')?.classList.toggle('active', currentDoorBgMode === 'white');
+    renderDoorGreetingPreview();
+  }
   function insertDoorGreetingNewLine() { const el = document.getElementById('doorGreetingText'); el.value += '\n'; renderDoorGreetingPreview(); }
-  function toggleGreetingCardSize() { isGreetingExpanded = !isGreetingExpanded; document.getElementById('greetingSectionCard')?.classList.toggle('greeting-expanded', isGreetingExpanded); }
   function getDoorGreetingStyleConfig() {
     const f = FONT_PRESETS[document.getElementById('doorGreetingFontStyle')?.value || 'cairo_bold'] || FONT_PRESETS.cairo_bold;
-    return {
-      textBg: currentDoorBgMode, bgColor: currentDoorBgMode === 'white' ? '#ffffff' : 'transparent',
-      textColor: document.getElementById('doorGreetingTextColor')?.value || '#ffffff',
-      fontFamily: f.fontFamily, fontWeight: f.fontWeight, fontItalic: f.fontStyle,
-      letterSpacing: Number(document.getElementById('doorGreetingLetterSpacing')?.value ?? 0),
-      wordSpacing: Number(document.getElementById('doorGreetingWordSpacing')?.value ?? 4),
-      lineHeight: Number(document.getElementById('doorGreetingLineHeight')?.value ?? 1.55)
-    };
+    return { textBg: currentDoorBgMode, bgColor: currentDoorBgMode === 'white' ? '#ffffff' : 'transparent', textColor: document.getElementById('doorGreetingTextColor')?.value || '#ffffff', fontFamily: f.fontFamily, fontWeight: f.fontWeight, fontItalic: f.fontStyle, letterSpacing: Number(document.getElementById('doorGreetingLetterSpacing')?.value ?? 0), wordSpacing: Number(document.getElementById('doorGreetingWordSpacing')?.value ?? 4), lineHeight: Number(document.getElementById('doorGreetingLineHeight')?.value ?? 1.55) };
   }
   function renderDoorGreetingPreview() {
-    const el = document.getElementById('doorGreetingPreviewText');
-    if (!el) return;
+    const el = document.getElementById('doorGreetingPreviewText'); if (!el) return;
     const cfg = getDoorGreetingStyleConfig();
+    document.getElementById('doorLetterSpacingVal').textContent = `${cfg.letterSpacing}px`;
+    document.getElementById('doorWordSpacingVal').textContent = `${cfg.wordSpacing}px`;
+    document.getElementById('doorLineHeightVal').textContent = `${cfg.lineHeight}`;
     el.textContent = (document.getElementById('doorGreetingText')?.value || '').trim() || 'معاينة التحية • Preview';
-    el.style.fontFamily = cfg.fontFamily; el.style.fontWeight = cfg.fontWeight; el.style.color = cfg.textColor;
-    el.style.backgroundColor = cfg.bgColor; el.style.lineHeight = String(cfg.lineHeight);
+    el.style.setProperty('font-family', cfg.fontFamily, 'important');
+    el.style.setProperty('font-weight', cfg.fontWeight, 'important');
+    el.style.setProperty('font-style', cfg.fontItalic, 'important');
+    el.style.setProperty('color', cfg.textColor, 'important');
+    el.style.setProperty('background-color', cfg.bgColor, 'important');
+    el.style.setProperty('letter-spacing', `${cfg.letterSpacing}px`, 'important');
+    el.style.setProperty('word-spacing', `${cfg.wordSpacing}px`, 'important');
+    el.style.setProperty('line-height', String(cfg.lineHeight), 'important');
   }
   function sendDoorGreeting() {
-    const table = normalizeTableId(document.getElementById('doorGreetingTable').value) || 'DOOR';
-    const text = (document.getElementById('doorGreetingText').value || '').trim();
+    const table = normalizeTableId(document.getElementById('doorGreetingTable').value) || 'DOOR', text = (document.getElementById('doorGreetingText').value || '').trim();
     if (!text) return alert('اكتب نص التحية');
-    const id = 'GR_DOOR_' + Date.now();
-    const gr = { id, table, text, style: getDoorGreetingStyleConfig(), senderRole: 'door', senderLabel: currentOperator?.name || 'الباب', status: 'approved', createdAt: Date.now(), timeStr: getUAEDateObj().toLocaleTimeString('en-US', { hour12: true }) };
+    const id = 'GR_DOOR_' + Date.now(), gr = { id, table, text, style: getDoorGreetingStyleConfig(), senderRole: 'door', senderLabel: currentOperator?.name || 'الباب', status: 'approved', createdAt: Date.now(), timeStr: getUAEDateObj().toLocaleTimeString('en-US', { hour12: true }) };
     window.PhantomState.greetings[id] = gr; fbSetItem('greetings', id, gr); saveLocal(true);
     document.getElementById('doorGreetingText').value = ''; renderDoorGreetingPreview(); window.onPhantomUpdate();
   }
@@ -505,42 +532,32 @@
   function setDoorTableFilter(m) { currentDoorTableFilter = m; window.onPhantomUpdate(); }
 
   function loginOperator() {
-    const ops = window.PhantomState.settings.doorOperators || DEFAULT_DOOR_OPERATORS;
-    const op = ops[document.getElementById('loginOperatorSelect').value];
-    const pin = document.getElementById('loginOperatorPin').value.trim();
+    const ops = window.PhantomState.settings.doorOperators || DEFAULT_DOOR_OPERATORS, op = ops[document.getElementById('loginOperatorSelect').value], pin = document.getElementById('loginOperatorPin').value.trim();
     if (!op || String(op.pin) !== pin) return alert('الاسم أو الكود غير صحيح');
-    currentOperator = { id: op.id, name: op.name, pin: op.pin };
-    localStorage.setItem(OP_SESSION_KEY, JSON.stringify(currentOperator));
-    window.onPhantomUpdate();
+    currentOperator = { id: op.id, name: op.name, pin: op.pin }; localStorage.setItem(OP_SESSION_KEY, JSON.stringify(currentOperator)); window.onPhantomUpdate();
   }
   function logoutOperator() { currentOperator = null; localStorage.removeItem(OP_SESSION_KEY); window.onPhantomUpdate(); }
 
   window.onPhantomUpdate = function() {
-    const ops = window.PhantomState.settings.doorOperators || DEFAULT_DOOR_OPERATORS;
-    const opSel = document.getElementById('loginOperatorSelect');
+    const ops = window.PhantomState.settings.doorOperators || DEFAULT_DOOR_OPERATORS, opSel = document.getElementById('loginOperatorSelect');
     if (opSel) opSel.innerHTML = Object.values(ops).map(o => `<option value="${escapeAttr(o.id)}">${escapeAttr(o.name)}</option>`).join('');
+    if (!currentOperator) { document.getElementById('doorLoginBox').style.display = 'block'; document.getElementById('doorMainApp').style.display = 'none'; return; }
+    document.getElementById('doorLoginBox').style.display = 'none'; document.getElementById('doorMainApp').style.display = 'block';
+    document.getElementById('activeOperatorName').innerText = currentOperator.name; document.getElementById('activeNightKeyLabel').innerText = getCurrentNightKey();
 
-    if (!currentOperator) {
-      document.getElementById('doorLoginBox').style.display = 'block';
-      document.getElementById('doorMainApp').style.display = 'none';
-      return;
-    }
-    document.getElementById('doorLoginBox').style.display = 'none';
-    document.getElementById('doorMainApp').style.display = 'block';
-    document.getElementById('activeOperatorName').innerText = currentOperator.name;
-    document.getElementById('activeNightKeyLabel').innerText = getCurrentNightKey();
+    renderDoorFreeApprovals();
 
     const sentBox = document.getElementById('doorSentGreetingsList');
     const grs = Object.values(window.PhantomState.greetings || {}).filter(g => g && g.senderRole === 'door').sort((a,b) => (b.createdAt||0)-(a.createdAt||0)).slice(0,5);
     sentBox.innerHTML = grs.map(g => `<div class="sent-greeting-item"><div><div class="sent-greeting-meta">#${escapeAttr(g.table)} • ${escapeAttr(g.timeStr||'')}</div><div class="sent-greeting-text">${escapeAttr(g.text||'')}</div></div><button class="btn btn-update btn-sm" onclick="startEditGreeting('${escapeAttr(g.id)}')">✏️ تعديل</button></div>`).join('');
 
-    const allTables = getAllConfiguredTables();
-    const q = normalizeTableId(document.getElementById('doorTableSearchInput')?.value || '');
-    const matched = q ? allTables.filter(t => t.includes(q)) : allTables;
-    const openCnt = matched.filter(t => window.PhantomState.tables[t]?.status === 'active').length;
-    document.getElementById('filterCountAll').innerText = `(${matched.length})`;
-    document.getElementById('filterCountOpen').innerText = `(${openCnt})`;
-    document.getElementById('filterCountUnopened').innerText = `(${matched.length - openCnt})`;
+    const allTables = getAllConfiguredTables(), q = normalizeTableId(document.getElementById('doorTableSearchInput')?.value || '');
+    const matched = q ? allTables.filter(t => t.includes(q)) : allTables, openCnt = matched.filter(t => window.PhantomState.tables[t]?.status === 'active').length;
+    document.getElementById('filterCountAll').innerText = `(${matched.length})`; document.getElementById('filterCountOpen').innerText = `(${openCnt})`; document.getElementById('filterCountUnopened').innerText = `(${matched.length - openCnt})`;
+
+    document.getElementById('filterBtnAll').className = `filter-btn ${currentDoorTableFilter==='all'?'active-all':''}`;
+    document.getElementById('filterBtnOpen').className = `filter-btn ${currentDoorTableFilter==='open'?'active-open':''}`;
+    document.getElementById('filterBtnUnopened').className = `filter-btn ${currentDoorTableFilter==='unopened'?'active-unopened':''}`;
 
     const list = matched.filter(t => {
       const isOpen = window.PhantomState.tables[t]?.status === 'active';
@@ -550,17 +567,10 @@
     });
 
     document.getElementById('doorTablesGrid').innerHTML = list.map(k => {
-      const tObj = window.PhantomState.tables[k] || { status: 'idle', tablePrice: 0, sessionMode: 'paid' };
-      const mode = getTableSessionMode(tObj);
-      const meta = getModeDisplayMeta(mode);
-      const wInfo = getEffectiveWaiterInfoForTable(k, mode);
-      const isActive = tObj.status === 'active';
+      const tObj = window.PhantomState.tables[k] || { status: 'idle', tablePrice: 0, sessionMode: 'paid' }, mode = getTableSessionMode(tObj), meta = getModeDisplayMeta(mode), wInfo = getEffectiveWaiterInfoForTable(k, mode), isActive = tObj.status === 'active';
       return `
         <div class="tbl-card ${isActive ? meta.cardClass : ''}">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong class="gold">#${escapeAttr(k)}</strong>
-            <span class="badge" style="background:${meta.badgeBg}; color:${meta.badgeColor};">${meta.label}</span>
-          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;"><strong class="gold">#${escapeAttr(k)}</strong><span class="badge" style="background:${meta.badgeBg}; color:${meta.badgeColor};">${meta.label}</span></div>
           <div style="font-size:12px; color:${meta.waiterColor};">الويتر: ${escapeAttr(wInfo.waiterName)}</div>
           <div class="code-box">الكود: ${escapeAttr(tObj.code || '----')}</div>
           <div class="mode-segmented">
@@ -579,11 +589,7 @@
     }).join('');
   };
 
-  setInterval(() => {
-    const el = document.getElementById('doorClock');
-    if (el) el.innerText = getUAEDateObj().toLocaleTimeString('en-US', { hour12: true });
-  }, 1000);
-
+  setInterval(() => { const el = document.getElementById('doorClock'); if (el) el.innerText = getUAEDateObj().toLocaleTimeString('en-US', { hour12: true }); }, 1000);
   renderDoorGreetingPreview();
   window.onPhantomUpdate();
 </script>
