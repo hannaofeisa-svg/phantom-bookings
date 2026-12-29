@@ -3,506 +3,709 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#09090b">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
-  <title>Phantom Bookings | صفحة الأدمن (Sandbox)</title>
   <style>
     * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background: #09090b; color: #f4f4f5; min-height: 100vh; }
     .gold { color: #d4af37; }
-    .wrap { max-width: 1280px; margin: 0 auto; padding: 16px; }
-    .card { background: #141418; border: 1px solid #27272f; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #27272f; padding-bottom: 12px; margin-bottom: 14px; }
-    .tabs-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .tab-btn { background: #181820; border: 1px solid #2e2e3a; color: #cbd5e1; border-radius: 11px; padding: 8px 14px; font-weight: 800; font-size: 13px; cursor: pointer; }
-    .tab-btn.active { background: #d4af37; color: #09090b; border-color: #d4af37; }
-    .btn { border: none; border-radius: 11px; padding: 9px 13px; font-weight: 800; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 9px; }
+    .card { background: #141418; border: 1px solid #27272f; border-radius: 16px; padding: 16px; }
+    .card-header { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .card-body.collapsed { display: none; }
+    .btn { border: none; border-radius: 12px; padding: 10px 15px; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn:active { transform: scale(0.97); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 10px; }
     .btn-primary { background: linear-gradient(135deg, #d4af37, #b38b22); color: #09090b; }
-    .btn-success { background: #16a34a; color: #fff; }
     .btn-danger { background: #dc2626; color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-info { background: #0284c7; color: #fff; }
     .btn-dark { background: #22222a; color: #e4e4e7; border: 1px solid #32323e; }
-    input, select, textarea { width: 100%; background: #0d0d11; border: 1px solid #2e2e38; color: #fff; padding: 9px 11px; border-radius: 11px; font-size: 13px; outline: none; }
+    input, select, textarea { width: 100%; background: #0d0d11; border: 1px solid #2e2e38; color: #fff; padding: 10px 12px; border-radius: 12px; font-size: 14px; outline: none; }
     input:focus, select:focus, textarea:focus { border-color: #d4af37; }
-    .sync-pill { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
-    .sync-online { background: #14532d; color: #86efac; border: 1px solid #22c55e; }
-    .sync-offline { background: #450a0a; color: #fca5a5; border: 1px solid #ef4444; }
 
-    .snap-bg-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .snap-pill { background: #1a1a22; border: 1px solid #32323e; color: #e4e4e7; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
-    .snap-pill.active { background: #d4af37; color: #09090b; border-color: #d4af37; }
-    .snap-controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 8px; margin-bottom: 10px; }
-    .snap-control-item { background: #0d0d11; border: 1px solid #2a2a35; border-radius: 10px; padding: 8px 10px; }
-    .snap-control-label { font-size: 11px; font-weight: 800; color: #cbd5e1; margin-bottom: 4px; }
-    .snap-range-row { display: flex; align-items: center; gap: 8px; }
-    .snap-range-val { min-width: 46px; font-size: 11px; font-weight: 800; color: #fde047; direction: ltr; text-align: left; }
-    .admin-greeting-preview-stage { min-height: 96px; background: radial-gradient(circle at top, #1d1d24, #000000); border: 1px dashed #3f3f4e; border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; margin-bottom: 10px; }
-    .admin-greeting-styled-text { display: inline-block; max-width: 100%; font-size: 24px; white-space: pre-wrap; word-break: break-word; padding: 4px 12px; border-radius: 8px; }
+    .snap-studio-box { background: #0d0d11; border: 1px solid #2a2a35; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .snap-preview-stage {
+      min-height: 96px;
+      background: radial-gradient(circle at top, #1d1d24, #000000);
+      border: 1px dashed #3f3f4e;
+      border-radius: 12px;
+      padding: 14px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .snap-styled-text { display: inline-block; max-width: 100%; font-size: 24px; white-space: pre-wrap; word-break: break-word; padding: 4px 12px; border-radius: 8px; }
+    .snap-controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+    .snap-control-item { background: #141418; border: 1px solid #27272f; border-radius: 10px; padding: 8px 10px; }
+    .snap-control-label { display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; margin-bottom: 4px; font-weight: 700; }
+    .snap-control-item input[type="range"] { padding: 0; height: 18px; accent-color: #c084fc; cursor: pointer; }
+    .snap-bg-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .snap-pill { padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid #32323e; background: #18181f; color: #e4e4e7; cursor: pointer; }
+    .snap-pill.active { background: #c084fc; color: #09090b; border-color: #c084fc; }
 
-    .tree-level { background: #0d0d11; border: 1px solid #2a2a35; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-    .chips-wrap { display: flex; gap: 6px; flex-wrap: wrap; }
-    .item-add-grid { display: grid; grid-template-columns: 2fr 1fr 1.5fr auto; gap: 8px; margin-bottom: 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 8px; border-bottom: 1px solid #1f1f28; text-align: right; }
-    th { color: #a1a1aa; border-bottom-color: #27272f; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .table-chip { display:inline-flex; align-items:center; gap:4px; background:#1e1e26; border:1px solid #343442; color:#f4f4f5; padding:3px 8px; border-radius:8px; font-size:12px; font-weight:700; margin:2px; }
+    .table-chip.active-table { border-color:#d4af37; color:#d4af37; background:#241f10; }
+    .table-chip.transferred { border-color:#38bdf8; color:#38bdf8; background:#0c2230; }
+    .chip-del { background:none; border:none; color:#f87171; font-weight:900; cursor:pointer; padding:0 2px; font-size:13px; line-height:1; }
 
-    .tables-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
-    .tbl-card { background: #0d0d11; border: 1px solid #2a2a35; border-radius: 12px; padding: 10px; }
-    .tbl-card.active { border-color: #22c55e; background: #0c1d14; }
-    .req-row { background: #0d0d11; border: 1px solid #2a2a35; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #14532d; color: #dcfce7; border: 1px solid #22c55e; padding: 9px 16px; border-radius: 12px; font-size: 12px; font-weight: 800; display: none; z-index: 2000; }
-    @media (max-width: 720px) { .item-add-grid { grid-template-columns: 1fr; } }
+    .main-tabs { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; background:#111116; padding:8px; border-radius:16px; border:1px solid #27272f; }
+    .tab-btn { flex:1; min-width:170px; padding:11px 16px; border-radius:12px; border:1px solid transparent; background:transparent; color:#a1a1aa; font-weight:800; font-size:14px; cursor:pointer; transition:0.15s; display:flex; align-items:center; justify-content:center; gap:8px; }
+    .tab-btn:hover { color:#fff; background:#191921; }
+    .tab-btn.active { background:linear-gradient(135deg, #d4af37, #b38b22); color:#09090b; border-color:#d4af37; }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+
+    .price-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap:10px; margin-top:12px; }
+    .price-item { background:#0d0d11; border:1px solid #27272f; border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px; }
+    .opener-tag { background:#102619; border:1px solid #16a34a; color:#86efac; border-radius:8px; padding:4px 8px; font-size:11px; font-weight:700; }
+    .audit-bar { background:#0d0d11; border:1px solid #27272f; border-radius:12px; padding:8px 12px; margin-bottom:14px; font-size:12px; color:#cbd5e1; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .menu-admin-row { background:#0d0d11; border:1px solid #27272f; border-radius:12px; padding:10px; display:grid; grid-template-columns: 2fr 1.3fr 110px auto; gap:8px; align-items:center; }
+    .tree-box { background:#0d0d11; border:1px solid #2a2a35; border-radius:12px; padding:12px; margin-bottom:12px; }
+    .tree-item-grid { display:grid; grid-template-columns: 2fr 1fr 1.5fr auto; gap:8px; margin-bottom:10px; }
+    @media (max-width:720px) { .menu-admin-row, .tree-item-grid { grid-template-columns: 1fr; } }
   </style>
+  <title>Phantom Bookings | الإدارة والسكاشن والآيتامات (Sandbox)</title>
 </head>
 <body>
-<div id="adminToast" class="toast"></div>
 
-<div class="wrap">
-  <div class="top-bar">
+<div id="loginBox" style="max-width:400px; margin:80px auto; padding:20px;">
+  <div class="card" style="text-align:center;">
+    <h1 class="gold" style="margin:0 0 8px;">PHANTOM BOOKINGS</h1>
+    <p style="color:#a1a1aa; margin:0 0 20px;">لوحة الإدارة المعزولة (Sandbox) — السكاشن والآيتامات</p>
+    <input type="password" id="pinInput" placeholder="أدخل رمز الإدارة (الافتراضي 0000)" style="text-align:center; font-size:20px; letter-spacing:6px; margin-bottom:14px;" onkeydown="if(event.key==='Enter') checkLogin()">
+    <button class="btn btn-primary" style="width:100%;" onclick="checkLogin()">دخول الإدارة</button>
+  </div>
+</div>
+
+<div id="mainApp" style="display:none; max-width:1240px; margin:0 auto; padding:16px;">
+  <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; border-bottom:1px solid #27272f; padding-bottom:14px;">
     <div>
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <h2 class="gold" style="margin:0;">PHANTOM BOOKINGS — صفحة الأدمن (Sandbox)</h2>
-        <span id="syncBadge" class="sync-pill sync-offline">⏳ جاري الربط...</span>
-      </div>
-      <div style="font-size:12px; color:#a1a1aa; margin-top:4px;">
-        إدارة المنيو الهرمية • تحيات الشاشة • متابعة الطاولات والطلبات
-      </div>
+      <h2 class="gold" style="margin:0;">PHANTOM BOOKINGS — الإدارة المعزولة (Sandbox)</h2>
+      <div style="font-size:13px; color:#a1a1aa;">توقيت الإمارات: <span id="uaeClock" style="color:#fff; font-weight:700;"></span> | حالة النظام: <span id="clubStatusBadge"></span> | مزامنة Firebase: <span id="adminFbStatus" style="color:#4ade80; font-weight:700;">متصل</span></div>
     </div>
-    <button type="button" class="btn btn-dark btn-sm" onclick="exportMenuTreeJson()">📋 نسخ JSON للمنيو</button>
-  </div>
-
-  <div class="tabs-bar">
-    <button type="button" class="tab-btn active" id="tabBtnMenu" onclick="switchAdminTab('menu')">🗂️ المنيو والأسعار</button>
-    <button type="button" class="tab-btn" id="tabBtnGreeting" onclick="switchAdminTab('greeting')">✨ تحية الشاشة</button>
-    <button type="button" class="tab-btn" id="tabBtnLive" onclick="switchAdminTab('live')">🪑 الطاولات والطلبات</button>
-  </div>
-
-  <!-- تبويب 1: المنيو والأسعار الهرمية -->
-  <div id="tabMenu" class="card" style="border-color:#d4af37;">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-      <div>
-        <h3 class="gold" style="margin:0;">🗂️ إدارة المنيو الهرمية • Menu Tree Manager</h3>
-        <div style="font-size:12px; color:#a1a1aa;">جروب أساسي ← جروب فرعي ← أصناف وأسعار (مزامنة مباشرة مع Firebase)</div>
-      </div>
-      <button type="button" class="btn btn-dark btn-sm" onclick="resetDefaultMenuTree()">↺ استعادة الافتراضي</button>
-    </div>
-
-    <div class="tree-level">
-      <div style="font-weight:800; color:#fde047; margin-bottom:8px;">1️⃣ الجروبات الأساسية • Main Groups</div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-        <input type="text" id="newMainGroupInput" placeholder="اسم جروب أساسي جديد (مثال: كوكتيلات خاصة)" style="flex:1; min-width:220px;">
-        <button type="button" class="btn btn-primary" onclick="addMainGroup()">+ إضافة جروب أساسي</button>
-      </div>
-      <div id="mainGroupsChips" class="chips-wrap"></div>
-    </div>
-
-    <div class="tree-level">
-      <div style="font-weight:800; color:#7dd3fc; margin-bottom:8px;">
-        2️⃣ الجروبات الفرعية داخل: <span id="activeMainGroupLabel" style="color:#fff;">—</span>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-        <input type="text" id="newSubGroupInput" placeholder="اسم جروب فرعي (مثال: فودكا، ويسكي، سوفت درينك)" style="flex:1; min-width:220px;">
-        <button type="button" class="btn btn-success" onclick="addSubGroup()">+ إضافة جروب فرعي</button>
-      </div>
-      <div id="subGroupsChips" class="chips-wrap"></div>
-    </div>
-
-    <div class="tree-level" style="margin-bottom:0;">
-      <div style="font-weight:800; color:#e9d5ff; margin-bottom:8px;">
-        3️⃣ الأصناف والأسعار داخل: <span id="activeSubGroupLabel" style="color:#fff;">—</span>
-      </div>
-      <div class="item-add-grid">
-        <input type="text" id="newMenuItemName" placeholder="اسم الصنف (مثال: Grey Goose)">
-        <input type="number" id="newMenuItemPrice" placeholder="السعر AED" min="0" step="1">
-        <input type="text" id="newMenuItemMixers" placeholder="ميكسات مفصولة بفاصلة (اختياري)">
-        <button type="button" class="btn btn-primary" onclick="addMenuItem()">+ إضافة صنف</button>
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>الصنف</th>
-              <th>الميكسات</th>
-              <th style="width:145px;">السعر (AED)</th>
-              <th style="width:110px;">إجراء</th>
-            </tr>
-          </thead>
-          <tbody id="menuTreeItemsBody"></tbody>
-        </table>
-      </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-info" onclick="rotateSectionsDaily(true)">🔄 تدوير السكاشن العادية</button>
+      <button class="btn btn-info" onclick="rotateFreeSectionsDaily(true)">🔁 تدوير سكاشن الفري</button>
+      <button class="btn btn-dark" onclick="resetToExactRoster()">استعادة التوزيع الأساسي</button>
+      <button class="btn btn-danger" onclick="confirmReset()">تصفير الليلة وإغلاق الطاولات</button>
     </div>
   </div>
 
-  <!-- تبويب 2: تحية الشاشة -->
-  <div id="tabGreeting" class="card" style="display:none; border-color:#c084fc;">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-      <h3 style="margin:0; color:#d4af37;">✨ إرسال وتعديل تحية للشاشة • Greeting to Screen</h3>
-      <button type="button" id="adminToggleGreetingOptionsBtn" class="btn btn-dark btn-sm" onclick="toggleAdminGreetingOptions()">🔽 تصغير • Collapse</button>
-    </div>
+  <div class="audit-bar">
+    <div>🕵️ آخر تعديل للسكاشن: <strong id="sectionsAuditSummary" style="color:#fde68a;">لا يوجد سجل بعد</strong></div>
+    <div id="sectionsAuditTime" style="color:#94a3b8;">---</div>
+  </div>
 
-    <div style="display:grid; grid-template-columns:165px 1fr; gap:8px; margin-bottom:10px;">
-      <input type="text" id="adminGreetingTable" placeholder="طاولة #1 • Table #1">
-      <textarea id="adminGreetingText" rows="2" placeholder="اكتب التحية هنا • Write greeting here..." oninput="renderAdminGreetingPreview()"></textarea>
-    </div>
-
-    <div id="adminGreetingAdvancedBox">
-      <div class="snap-bg-pills">
-        <button type="button" class="snap-pill" id="admBgClear" onclick="setAdminGreetingBg('transparent')">🚫 بدون خلفية نص • No Text BG</button>
-        <button type="button" class="snap-pill active" id="admBgWhite" onclick="setAdminGreetingBg('white')">⬜ خلفية نص بيضاء • White BG</button>
-        <button type="button" class="snap-pill" onclick="insertAdminGreetingLineBreak()">↵ سطر جديد • New Line</button>
-      </div>
-
-      <div class="snap-controls-grid">
-        <div class="snap-control-item">
-          <div class="snap-control-label">شكل الخط • Font Style</div>
-          <select id="admFontStyle" onchange="renderAdminGreetingPreview()">
-            <option value="cairo_bold">كايرو عريض • Cairo Bold</option>
-            <option value="tajawal_clean">تجوال أنيق • Tajawal Clean</option>
-            <option value="amiri_classic">أميري كلاسيكي • Amiri Classic</option>
-            <option value="modern_wide">عصري مائل • Modern Italic</option>
-          </select>
-        </div>
-
-        <div class="snap-control-item">
-          <div class="snap-control-label">لون الكتابة • Text Color</div>
-          <select id="admTextColor" onchange="renderAdminGreetingPreview()">
-            <option value="#09090b">أسود • Black</option>
-            <option value="#ffffff">أبيض • White</option>
-            <option value="#d4af37">ذهبي • Gold</option>
-            <option value="#16a34a" selected>أخضر • Green</option>
-            <option value="#dc2626">أحمر • Red</option>
-            <option value="#0284c7">أزرق • Blue</option>
-            <option value="#a855f7">بنفسجي • Purple</option>
-          </select>
-        </div>
-
-        <div class="snap-control-item">
-          <div class="snap-control-label">بين الحروف • Letter Spacing</div>
-          <div class="snap-range-row">
-            <input type="range" id="admLetterSpacing" min="0" max="10" step="0.5" value="1" oninput="renderAdminGreetingPreview()">
-            <span id="admLetterSpacingVal" class="snap-range-val">1px</span>
-          </div>
-        </div>
-
-        <div class="snap-control-item">
-          <div class="snap-control-label">بين الكلمات • Word Spacing</div>
-          <div class="snap-range-row">
-            <input type="range" id="admWordSpacing" min="0" max="24" step="1" value="4" oninput="renderAdminGreetingPreview()">
-            <span id="admWordSpacingVal" class="snap-range-val">4px</span>
-          </div>
-        </div>
-
-        <div class="snap-control-item">
-          <div class="snap-control-label">الفراغ بين الأسطر • Line Height</div>
-          <div class="snap-range-row">
-            <input type="range" id="admLineHeight" min="1.1" max="2.5" step="0.05" value="1.55" oninput="renderAdminGreetingPreview()">
-            <span id="admLineHeightVal" class="snap-range-val">1.55</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="admin-greeting-preview-stage">
-      <span id="adminGreetingPreviewText" class="admin-greeting-styled-text">Hanna</span>
-    </div>
-
-    <button type="button" class="btn btn-primary" style="width:100%; padding:12px; font-size:14px;" onclick="sendAdminGreetingToScreen()">
-      📺 إرسال التحية للشاشة الآن • Send Greeting to Screen
+  <div class="main-tabs" role="tablist">
+    <button id="tabBtn_greetings" class="tab-btn active" onclick="switchAdminTab('greetings')">
+      ✨ 1. التحيات <span id="tabCount_greetings" class="badge" style="background:#27272f; color:#e4e4e7;">0</span>
+    </button>
+    <button id="tabBtn_tables" class="tab-btn" onclick="switchAdminTab('tables')">
+      🍾 2. الطاولات وأسعارها <span id="tabCount_tables" class="badge" style="background:#27272f; color:#e4e4e7;">0</span>
+    </button>
+    <button id="tabBtn_requests" class="tab-btn" onclick="switchAdminTab('requests')">
+      🔔 3. طلبات الزبائن <span id="tabCount_requests" class="badge" style="background:#27272f; color:#e4e4e7;">0</span>
+    </button>
+    <button id="tabBtn_menu" class="tab-btn" onclick="switchAdminTab('menu')">
+      🍹 4. الآيتامات والجروبات <span id="tabCount_menu" class="badge" style="background:#27272f; color:#e4e4e7;">0</span>
     </button>
   </div>
 
-  <!-- تبويب 3: الطاولات والطلبات -->
-  <div id="tabLive" class="card" style="display:none;">
-    <h3 class="gold" style="margin:0 0 10px;">🪑 حالة الطاولات المباشرة</h3>
-    <div id="adminTablesGrid" class="tables-grid" style="margin-bottom:16px;"></div>
+  <!-- القسم الأول: التحيات -->
+  <div id="tabPanel_greetings" class="tab-panel active">
+    <div class="card" style="margin-bottom:16px; border-color:#a855f7;">
+      <div class="card-header">
+        <div>
+          <h3 style="margin:0; color:#c084fc;">✨ إرسال تحية مباشرة إلى صفحة السكرين • Greeting to Screen</h3>
+          <div style="font-size:12px; color:#a1a1aa;">تظهر التحية مباشرة في قائمة التحيات بصفحة السكرين.</div>
+        </div>
+        <button id="btn_greetingCard" class="btn btn-dark btn-sm" onclick="toggleCard('greetingCard')">📂 تصغير</button>
+      </div>
+      <div id="body_greetingCard" class="card-body" style="margin-top:12px;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; align-items:end;">
+          <div>
+            <label style="font-size:12px; color:#a1a1aa;">رقم أو رمز الطاولة</label>
+            <input type="text" id="adminGreetingTable" list="adminTablesDatalist" placeholder="مثال: 12 أو VIP1">
+            <datalist id="adminTablesDatalist"></datalist>
+          </div>
+          <div style="grid-column: span 2;">
+            <label style="font-size:12px; color:#a1a1aa;">نص التحية (يدعم تعدد الأسطر)</label>
+            <textarea id="adminGreetingText" rows="2" placeholder="اكتب نص التحية هنا..." oninput="renderAdminGreetingPreview()"></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="sendAdminGreeting()">✨ إرسال إلى السكرين</button>
+        </div>
 
-    <h3 class="gold" style="margin:0 0 10px;">📥 الطلبات والتنبيهات الواردة</h3>
-    <div id="adminRequestsList"></div>
+        <div class="snap-studio-box">
+          <div class="snap-bg-pills">
+            <button type="button" class="snap-pill active" id="adminBgPillWhite" onclick="setAdminGreetingBgMode('white')">⬜ خلفية نص بيضاء • White BG</button>
+            <button type="button" class="snap-pill" id="adminBgPillDark" onclick="setAdminGreetingBgMode('dark')">⬛ خلفية نص داكنة • Dark BG</button>
+            <button type="button" class="snap-pill" id="adminBgPillClear" onclick="setAdminGreetingBgMode('transparent')">🚫 بدون خلفية نص • No BG</button>
+            <button type="button" class="snap-pill" onclick="insertAdminGreetingNewLine()">↵ سطر جديد • New Line</button>
+          </div>
+
+          <div class="snap-controls-grid">
+            <div class="snap-control-item">
+              <div class="snap-control-label"><span>شكل الخط • Font</span></div>
+              <select id="adminGreetingFontStyle" style="padding:6px 8px; font-size:12px;" onchange="renderAdminGreetingPreview()">
+                <option value="cairo_bold">كايرو عريض • Cairo Bold</option>
+                <option value="tajawal_clean">تجوال أنيق • Tajawal</option>
+                <option value="amiri_classic">أميري كلاسيكي • Classic</option>
+                <option value="modern_wide">عصري مائل • Modern</option>
+              </select>
+            </div>
+            <div class="snap-control-item">
+              <div class="snap-control-label"><span>لون الكتابة • Color</span></div>
+              <select id="adminGreetingTextColor" style="padding:6px 8px; font-size:12px;" onchange="renderAdminGreetingPreview()">
+                <option value="#09090b">أسود • Black</option>
+                <option value="#ffffff">أبيض • White</option>
+                <option value="#d4af37">ذهبي • Gold</option>
+                <option value="#16a34a">أخضر • Green</option>
+                <option value="#dc2626">أحمر • Red</option>
+                <option value="#0284c7">أزرق • Blue</option>
+              </select>
+            </div>
+            <div class="snap-control-item">
+              <div class="snap-control-label"><span>بين الحروف • Letters</span><span id="adminLetterSpacingVal">1px</span></div>
+              <input type="range" id="adminGreetingLetterSpacing" min="0" max="8" step="0.5" value="1" oninput="renderAdminGreetingPreview()">
+            </div>
+            <div class="snap-control-item">
+              <div class="snap-control-label"><span>بين الكلمات • Words</span><span id="adminWordSpacingVal">4px</span></div>
+              <input type="range" id="adminGreetingWordSpacing" min="0" max="20" step="1" value="4" oninput="renderAdminGreetingPreview()">
+            </div>
+            <div class="snap-control-item">
+              <div class="snap-control-label"><span>الفراغ بين الأسطر • Lines</span><span id="adminLineHeightVal">1.55</span></div>
+              <input type="range" id="adminGreetingLineHeight" min="1.15" max="2.4" step="0.05" value="1.55" oninput="renderAdminGreetingPreview()">
+            </div>
+          </div>
+
+          <div class="snap-preview-stage">
+            <span id="adminGreetingPreviewText" class="snap-styled-text">معاينة التحية • Preview</span>
+          </div>
+        </div>
+        <div id="adminGreetingFeedback" style="font-size:12px; color:#4ade80; margin-top:8px; min-height:18px;"></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-color:#9333ea;">
+      <div class="card-header" style="margin-bottom:10px;">
+        <div><h3 style="margin:0; color:#d8b4fe;">📜 التحيات المرسلة حالياً إلى الشاشة</h3></div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-danger btn-sm" onclick="clearGreetingsOnly()">🗑 مسح كل التحيات</button>
+          <button id="btn_greetingsListCard" class="btn btn-dark btn-sm" onclick="toggleCard('greetingsListCard')">📂 تصغير</button>
+        </div>
+      </div>
+      <div id="body_greetingsListCard" class="card-body">
+        <div id="adminGreetingsList" style="max-height:360px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- القسم الثاني: الطاولات والسكاشن -->
+  <div id="tabPanel_tables" class="tab-panel">
+    <div class="card" style="margin-bottom:16px; border-color:#38bdf8;">
+      <div class="card-header">
+        <div><h3 style="margin:0; color:#38bdf8;">🔐 إدارة أسماء وأكواد أجهزة صفحة الإدارة</h3></div>
+        <button id="btn_doorOpsCard" class="btn btn-dark btn-sm" onclick="toggleCard('doorOpsCard')">📂 تصغير</button>
+      </div>
+      <div id="body_doorOpsCard" class="card-body" style="margin-top:12px;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px; align-items:end; margin-bottom:12px;">
+          <div><label style="font-size:12px; color:#a1a1aa;">اسم المسؤول / الجهاز</label><input type="text" id="adminNewOpName" placeholder="مثال: Admin 7"></div>
+          <div><label style="font-size:12px; color:#a1a1aa;">الكود الخاص به</label><input type="text" id="adminNewOpPin" placeholder="مثال: 7777"></div>
+          <button class="btn btn-info" onclick="adminAddDoorOperator()">➕ إضافة اسم وكود</button>
+        </div>
+        <div id="adminDoorOperatorsList" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px; border-color:#d4af37;">
+      <div class="card-header">
+        <div><h3 style="margin:0; color:#d4af37;">💰 أسعار الطاولات وحالة فتحها لليوم</h3></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="adminTableSearchInput" placeholder="🔍 بحث برقم الطاولة..." oninput="window.onPhantomUpdate()" style="width:220px; padding:7px 10px; font-size:13px;">
+          <button class="btn btn-success btn-sm" onclick="saveAllTablePrices()">💾 حفظ كل الأسعار</button>
+          <button id="btn_tablePricesCard" class="btn btn-dark btn-sm" onclick="toggleCard('tablePricesCard')">📂 تصغير</button>
+        </div>
+      </div>
+      <div id="body_tablePricesCard" class="card-body" style="margin-top:12px;">
+        <div id="tablesPricesGrid" class="price-grid"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px; border-color:#d4af37;">
+      <div class="card-header">
+        <div><h3 style="margin:0; color:#d4af37;">توزيع السكاشن العادية والطاولات والويترية</h3></div>
+        <button id="btn_sectionsCard" class="btn btn-dark btn-sm" onclick="toggleCard('sectionsCard')">📂 تصغير</button>
+      </div>
+      <div id="body_sectionsCard" class="card-body" style="margin-top:12px;">
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:end; background:#0d0d11; padding:12px; border-radius:12px; border:1px solid #27272f; margin-bottom:14px;">
+          <div style="flex:1; min-width:160px;"><label style="font-size:12px; color:#a1a1aa;">اسم السكشن الجديد</label><input type="text" id="newSectionName" placeholder="مثال: Section 13"></div>
+          <div style="flex:1; min-width:160px;"><label style="font-size:12px; color:#a1a1aa;">طاولات السكشن</label><input type="text" id="newSectionTables" placeholder="101, VIP1"></div>
+          <div style="min-width:150px;"><label style="font-size:12px; color:#a1a1aa;">الويتر المسؤول</label><select id="newSectionWaiter"></select></div>
+          <div style="min-width:150px;"><label style="font-size:12px; color:#a1a1aa;">مدة الحفظ</label><select id="newSectionScope"><option value="today">لليوم فقط</option><option value="permanent">حفظ دائم</option></select></div>
+          <button class="btn btn-success" onclick="addNewSection()">➕ إضافة سكشن</button>
+        </div>
+        <div id="sectionsRosterGrid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:12px;"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px; border-color:#38bdf8;">
+      <div class="card-header">
+        <div><h3 style="margin:0; color:#38bdf8;">🆓 سكاشن الفري (1–5)</h3></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-info btn-sm" onclick="rotateFreeSectionsDaily(true)">🔁 تدوير سكاشن الفري الآن</button>
+          <button id="btn_freeSectionsCard" class="btn btn-dark btn-sm" onclick="toggleCard('freeSectionsCard')">📂 تصغير</button>
+        </div>
+      </div>
+      <div id="body_freeSectionsCard" class="card-body" style="margin-top:12px;">
+        <div id="restoreFreeSectionsBar" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;"></div>
+        <div id="freeSectionsRosterGrid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:12px;"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header">
+        <h3 style="margin:0; color:#d4af37;">التحكم بالتوقيت والرموز</h3>
+        <button id="btn_settingsCard" class="btn btn-dark btn-sm" onclick="toggleCard('settingsCard')">📂 تصغير</button>
+      </div>
+      <div id="body_settingsCard" class="card-body" style="margin-top:12px;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap:12px; align-items:end;">
+          <div><label style="font-size:12px; color:#a1a1aa;">وضع التشغيل</label><select id="forceModeSelect" onchange="updateMode()"><option value="auto">تلقائي</option><option value="open">مفتوح إجباري</option><option value="closed">مغلق إجباري</option></select></div>
+          <div><label style="font-size:12px; color:#a1a1aa;">رمز الأدمن</label><input type="text" id="newAdminPin" placeholder="0000"></div>
+          <div><label style="font-size:12px; color:#a1a1aa;">رمز تغيير الويتر</label><input type="text" id="newWaiterPin" placeholder="9999"></div>
+          <button class="btn btn-primary" onclick="savePins()">حفظ الرموز</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" style="margin-bottom:10px;"><h3 style="margin:0; color:#d4af37;">قائمة الويترية</h3><button id="btn_waitersListCard" class="btn btn-dark btn-sm" onclick="toggleCard('waitersListCard')">📂 تصغير</button></div>
+      <div id="body_waitersListCard" class="card-body"><div id="waitersList" style="max-height:380px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div></div>
+    </div>
+  </div>
+
+  <!-- القسم الثالث: طلبات الزبائن -->
+  <div id="tabPanel_requests" class="tab-panel">
+    <div class="card" style="margin-bottom:16px; border-color:#ef4444;">
+      <div class="card-header">
+        <div><h3 style="margin:0; color:#f87171;">🧹 تصفير وريستارت الصفحات والتنبيهات</h3></div>
+        <button id="btn_clearAlertsCard" class="btn btn-dark btn-sm" onclick="toggleCard('clearAlertsCard')">📂 تصغير</button>
+      </div>
+      <div id="body_clearAlertsCard" class="card-body" style="margin-top:12px;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
+          <button class="btn btn-danger" onclick="clearWaiterPage()">🍽️ تصفير صفحة الويتر</button>
+          <button class="btn btn-danger" onclick="clearScreenPage()">📺 تصفير صفحة السكرين</button>
+          <button class="btn btn-primary" style="grid-column: 1 / -1;" onclick="resetAllPagesAndAlerts()">⚡ ريستارت شامل</button>
+        </div>
+        <div id="adminClearFeedback" style="font-size:12px; color:#4ade80; margin-top:8px;"></div>
+      </div>
+    </div>
+    <div class="card" style="border-color:#22c55e;">
+      <div class="card-header" style="margin-bottom:10px;"><h3 style="margin:0; color:#4ade80;">🔔 مراقبة الطلبات المباشرة</h3><button id="btn_requestsCard" class="btn btn-dark btn-sm" onclick="toggleCard('requestsCard')">📂 تصغير</button></div>
+      <div id="body_requestsCard" class="card-body"><div id="liveRequestsList" style="max-height:460px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div></div>
+    </div>
+  </div>
+
+  <!-- القسم الرابع: الآيتامات والجروبات (شجرة هرمية + توافق قديم) -->
+  <div id="tabPanel_menu" class="tab-panel">
+    <div class="card" style="margin-bottom:16px; border-color:#d4af37;">
+      <div class="card-header" style="margin-bottom:10px;">
+        <div>
+          <h3 class="gold" style="margin:0;">🗂️ شجرة المنيو الهرمية • Menu Tree</h3>
+          <div style="font-size:12px; color:#a1a1aa;">جروب أساسي ← جروب فرعي ← أصناف وأسعار (مزامنة مع phantom_club_state/menuTree)</div>
+        </div>
+        <button type="button" class="btn btn-dark btn-sm" onclick="resetDefaultMenuTree()">↺ استعادة الافتراضي</button>
+      </div>
+
+      <div class="tree-box">
+        <div style="font-weight:800; color:#fde047; margin-bottom:8px;">1️⃣ الجروبات الأساسية (جلاسات، بطلات، شيشة، شامبين...)</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <input type="text" id="newTreeMainInput" placeholder="اسم جروب أساسي جديد" style="flex:1; min-width:200px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="addTreeMainGroup()">+ إضافة جروب أساسي</button>
+        </div>
+        <div id="treeMainChips" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+      </div>
+
+      <div class="tree-box">
+        <div style="font-weight:800; color:#7dd3fc; margin-bottom:8px;">2️⃣ الجروبات الفرعية داخل: <span id="treeActiveMainLabel">—</span></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <input type="text" id="newTreeSubInput" placeholder="اسم جروب فرعي (فودكا، ويسكي، سوفت درينك، كوكتيل...)" style="flex:1; min-width:200px;">
+          <button type="button" class="btn btn-success btn-sm" onclick="addTreeSubGroup()">+ إضافة جروب فرعي</button>
+        </div>
+        <div id="treeSubChips" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+      </div>
+
+      <div class="tree-box" style="margin-bottom:0;">
+        <div style="font-weight:800; color:#e9d5ff; margin-bottom:8px;">3️⃣ الأصناف والأسعار داخل: <span id="treeActiveSubLabel">—</span></div>
+        <div class="tree-item-grid">
+          <input type="text" id="newTreeItemName" placeholder="اسم الصنف">
+          <input type="number" id="newTreeItemPrice" min="0" step="1" placeholder="السعر AED">
+          <input type="text" id="newTreeItemMixers" placeholder="ميكسات بفاصلة (اختياري)">
+          <button type="button" class="btn btn-primary btn-sm" onclick="addTreeItem()">+ إضافة صنف</button>
+        </div>
+        <div id="treeItemsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px; border-color:#22c55e;">
+      <h3 style="margin:0 0 10px; color:#4ade80;">📋 القائمة السريعة القديمة (توافق خلفي)</h3>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <select id="menuFilterGroupSelect" style="width:auto; padding:6px 10px; font-size:12px;" onchange="renderMenuAdminList()"></select>
+        <input type="text" id="menuAdminSearchInput" placeholder="بحث آيتام..." style="width:180px; padding:6px 10px; font-size:12px;" oninput="renderMenuAdminList()">
+      </div>
+      <div id="menuAdminList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
   </div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
+  const PHANTOM_ROOM = 'phantom_bookings_admin_sandbox_v1';
   const FIREBASE_CONFIG = { databaseURL: 'https://phantom-bookings-default-rtdb.firebaseio.com' };
+
   if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
   const fbDb = firebase.database();
-  const fbRootRef = fbDb.ref('phantom_club_state');
-  const MENU_TREE_REF = fbRootRef.child('menuTree');
-  const MENU_TREE_STORAGE_KEY = 'phantom_menu_tree_v1';
+  const fbRoomRef = fbDb.ref('phantom_club_state');
+  const bc = new BroadcastChannel(PHANTOM_ROOM);
 
-  const DEFAULT_MENU_TREE = {
-    glasses: {
-      id: 'glasses', label: 'جلاسات',
-      subgroups: {
-        vodka: { id: 'vodka', label: 'فودكا', items: [{ id: 'gv1', name: 'Grey Goose Glass', price: 95, mixers: ['ريد بول', 'صودا'] }] },
-        whisky: { id: 'whisky', label: 'ويسكي', items: [{ id: 'gw1', name: 'Glenfiddich 12Y', price: 95, mixers: ['ثلج', 'كولا'] }] },
-        soft: { id: 'soft', label: 'سوفت درينك', items: [{ id: 'gs1', name: 'Red Bull', price: 40, mixers: [] }] },
-        cocktail: { id: 'cocktail', label: 'كوكتيل', items: [{ id: 'gc1', name: 'Mojito', price: 65, mixers: [] }] }
-      }
-    },
-    bottles: {
-      id: 'bottles', label: 'بطلات',
-      subgroups: {
-        vodka: { id: 'vodka', label: 'فودكا', items: [{ id: 'bv1', name: 'Belvedere 70cl', price: 1050, mixers: ['ريد بول', 'عصير'] }] },
-        whisky: { id: 'whisky', label: 'ويسكي', items: [{ id: 'bw1', name: 'Chivas 18Y', price: 1350, mixers: ['كولا'] }] },
-        gin: { id: 'gin', label: 'جين', items: [{ id: 'bg1', name: 'Hendrick’s', price: 1050, mixers: ['تونيك'] }] },
-        tequila: { id: 'tequila', label: 'تكيلا', items: [{ id: 'bt1', name: 'Don Julio', price: 1300, mixers: ['ليمون'] }] }
-      }
-    },
-    shisha: {
-      id: 'shisha', label: 'شيشة',
-      subgroups: { classic: { id: 'classic', label: 'كلاسيك', items: [{ id: 'sh1', name: 'تفاحتين', price: 130, mixers: [] }] } }
-    },
-    champagne: {
-      id: 'champagne', label: 'شامبين',
-      subgroups: { brut: { id: 'brut', label: 'بروت', items: [{ id: 'ch1', name: 'Moët Impérial', price: 1600, mixers: [] }] } }
-    }
+  const DEFAULT_GROUPS = ['كاسات • Glasses', 'بوتل • Bottles', 'شوتات • Shots'];
+  const DEFAULT_MENU_ITEMS = {
+    'G_VODKA_PINE': { id: 'G_VODKA_PINE', name: 'فودكا أناناس • Vodka Pineapple', category: 'كاسات • Glasses', price: 50, active: true },
+    'B_ABSOLUT': { id: 'B_ABSOLUT', name: 'أبسولوت • Absolut', category: 'بوتل • Bottles', price: 800, active: true },
+    'S_TEQUILA': { id: 'S_TEQUILA', name: 'تيكيلا • Tequila', category: 'شوتات • Shots', price: 0, active: true }
   };
 
-  const ADMIN_FONT_MAP = {
+  const DEFAULT_MENU_TREE = {
+    glasses: { id: 'glasses', label: 'جلاسات', subgroups: {
+      vodka: { id: 'vodka', label: 'فودكا', items: [{ id: 'gv1', name: 'Grey Goose Glass', price: 95, mixers: ['ريد بول', 'صودا'] }] },
+      whisky: { id: 'whisky', label: 'ويسكي', items: [{ id: 'gw1', name: 'Glenfiddich 12Y', price: 95, mixers: ['ثلج', 'كولا'] }] },
+      soft: { id: 'soft', label: 'سوفت درينك', items: [{ id: 'gs1', name: 'Red Bull', price: 40, mixers: [] }] },
+      cocktail: { id: 'cocktail', label: 'كوكتيل', items: [{ id: 'gc1', name: 'Mojito', price: 65, mixers: [] }] }
+    }},
+    bottles: { id: 'bottles', label: 'بطلات', subgroups: {
+      vodka: { id: 'vodka', label: 'فودكا', items: [{ id: 'bv1', name: 'Belvedere 70cl', price: 1050, mixers: ['ريد بول', 'عصير'] }] },
+      whisky: { id: 'whisky', label: 'ويسكي', items: [{ id: 'bw1', name: 'Chivas 18Y', price: 1350, mixers: ['كولا'] }] },
+      gin: { id: 'gin', label: 'جين', items: [{ id: 'bg1', name: 'Hendrick’s', price: 1050, mixers: ['تونيك'] }] },
+      tequila: { id: 'tequila', label: 'تكيلا', items: [{ id: 'bt1', name: 'Don Julio', price: 1300, mixers: ['ليمون'] }] }
+    }},
+    shisha: { id: 'shisha', label: 'شيشة', subgroups: { classic: { id: 'classic', label: 'كلاسيك', items: [{ id: 'sh1', name: 'تفاحتين', price: 130, mixers: [] }] } } },
+    champagne: { id: 'champagne', label: 'شامبين', subgroups: { brut: { id: 'brut', label: 'بروت', items: [{ id: 'ch1', name: 'Moët Impérial', price: 1600, mixers: [] }] } } }
+  };
+
+  const FONT_PRESETS = {
     cairo_bold: { fontFamily: "'Cairo', sans-serif", fontWeight: '900', fontStyle: 'normal' },
     tajawal_clean: { fontFamily: "'Tajawal', sans-serif", fontWeight: '700', fontStyle: 'normal' },
     amiri_classic: { fontFamily: "'Amiri', serif", fontWeight: '700', fontStyle: 'normal' },
     modern_wide: { fontFamily: "'Cairo', sans-serif", fontWeight: '800', fontStyle: 'italic' }
   };
 
-  let menuTree = {};
-  let selectedMainId = 'glasses';
-  let selectedSubId = 'vodka';
-  let liveState = { tables: {}, requests: {} };
-  let adminGreetingBgMode = 'white';
-  let adminGreetingOptionsExpanded = true;
+  let currentAdminBgMode = 'white';
+  let treeSelectedMain = 'glasses';
+  let treeSelectedSub = 'vodka';
 
-  function escHtml(s) {
-    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  function normalizeTableId(raw) { return String(raw == null ? '' : raw).trim().toUpperCase(); }
+  function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function compareTableIds(a, b) {
+    const na = Number(a), nb = Number(b);
+    if (!isNaN(na) && String(na) === String(a) && !isNaN(nb) && String(nb) === String(b)) return na - nb;
+    return String(a).localeCompare(String(b), 'en', { numeric: true });
   }
-  function slugId(txt) {
+  function parseTableListInput(rawStr) {
+    if (!rawStr) return [];
+    return [...new Set(String(rawStr).split(/[,،\s]+/).map(normalizeTableId).filter(Boolean))].sort(compareTableIds);
+  }
+  function isFreeSectionItem(sec) {
+    if (!sec || typeof sec !== 'object' || sec.active === false) return false;
+    return sec.isFree === true || String(sec.type || '').toLowerCase() === 'free' || String(sec.id || '').toUpperCase().startsWith('FS');
+  }
+  function getWaiterMode(w) { return (w && (w.mode === 'free' || w.type === 'free' || w.isFree === true)) ? 'free' : 'regular'; }
+
+  const DEFAULT_ROSTER_WAITERS = {
+    'W1': { id: 'W1', name: 'Amira • أميرة', active: true, mode: 'regular' },
+    'W2': { id: 'W2', name: 'Hussen • حسين', active: true, mode: 'regular' },
+    'FW1': { id: 'FW1', name: 'Abeba • أبيبا', active: true, mode: 'free' }
+  };
+  const DEFAULT_ROSTER_SECTIONS = {
+    'S01': { id: 'S01', num: 1, name: 'Section 1', active: true, isFree: false, type: 'regular', tables: ['1','2','3','4','5','6'], waiterId: 'W1' },
+    'FS01': { id: 'FS01', num: 1, name: 'Free Section 1', active: true, isFree: true, type: 'free', tables: ['1','2','3'], waiterId: 'FW1' }
+  };
+
+  window.PhantomState = {
+    settings: { forceMode: 'auto', adminPin: '0000', waiterPin: '9999', doorOperators: { 'OP1': { id: 'OP1', name: 'Admin 1', pin: '1111' } } },
+    waiters: JSON.parse(JSON.stringify(DEFAULT_ROSTER_WAITERS)),
+    sections: JSON.parse(JSON.stringify(DEFAULT_ROSTER_SECTIONS)),
+    menuCategories: [...DEFAULT_GROUPS],
+    menuItems: { ...DEFAULT_MENU_ITEMS },
+    menuTree: JSON.parse(JSON.stringify(DEFAULT_MENU_TREE)),
+    sectionsAudit: null,
+    tables: {}, requests: {}, greetings: {}, screenAlerts: {}, doorAlerts: {}, guestNotifications: {}
+  };
+
+  function saveLocal() { localStorage.setItem(PHANTOM_ROOM, JSON.stringify(window.PhantomState)); bc.postMessage({ type: 'SYNC' }); }
+  function fbSetItem(col, key, val) { fbRoomRef.child(col).child(String(key)).set(val).catch(() => {}); }
+  function fbRemoveItem(col, key) { fbRoomRef.child(col).child(String(key)).remove().catch(() => {}); }
+  function fbPatchItem(col, key, patch) { fbRoomRef.child(col).child(String(key)).update(patch).catch(() => {}); }
+
+  fbRoomRef.on('value', (snap) => {
+    const remote = snap.val();
+    if (!remote || typeof remote !== 'object') return;
+    if (remote.settings) Object.assign(window.PhantomState.settings, remote.settings);
+    if (remote.waiters) window.PhantomState.waiters = remote.waiters;
+    if (remote.sections) window.PhantomState.sections = remote.sections;
+    if (Array.isArray(remote.menuCategories) && remote.menuCategories.length) window.PhantomState.menuCategories = remote.menuCategories;
+    if (remote.menuItems && Object.keys(remote.menuItems).length) window.PhantomState.menuItems = remote.menuItems;
+    if (remote.menuTree && Object.keys(remote.menuTree).length) window.PhantomState.menuTree = remote.menuTree;
+    window.PhantomState.tables = remote.tables || {};
+    window.PhantomState.requests = remote.requests || {};
+    window.PhantomState.greetings = remote.greetings || {};
+    window.PhantomState.sectionsAudit = remote.sectionsAudit || null;
+    saveLocal();
+    if (typeof window.onPhantomUpdate === 'function') window.onPhantomUpdate();
+  });
+
+  function slugTreeId(txt) {
     return (String(txt || '').trim().toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, '_') || 'grp') + '_' + Date.now().toString(36).slice(-4);
   }
-  function showToast(msg) {
-    const el = document.getElementById('adminToast');
-    el.textContent = msg; el.style.display = 'block';
-    clearTimeout(window._at); window._at = setTimeout(() => el.style.display = 'none', 2800);
+  function ensureTreeSelection() {
+    const tree = window.PhantomState.menuTree || {};
+    const mKeys = Object.keys(tree);
+    if (!mKeys.length) { treeSelectedMain = ''; treeSelectedSub = ''; return; }
+    if (!tree[treeSelectedMain]) treeSelectedMain = mKeys[0];
+    const subs = tree[treeSelectedMain].subgroups || {};
+    const sKeys = Object.keys(subs);
+    if (!sKeys.length) { treeSelectedSub = ''; return; }
+    if (!subs[treeSelectedSub]) treeSelectedSub = sKeys[0];
   }
-
-  function switchAdminTab(tab) {
-    document.getElementById('tabMenu').style.display = tab === 'menu' ? 'block' : 'none';
-    document.getElementById('tabGreeting').style.display = tab === 'greeting' ? 'block' : 'none';
-    document.getElementById('tabLive').style.display = tab === 'live' ? 'block' : 'none';
-    document.getElementById('tabBtnMenu').classList.toggle('active', tab === 'menu');
-    document.getElementById('tabBtnGreeting').classList.toggle('active', tab === 'greeting');
-    document.getElementById('tabBtnLive').classList.toggle('active', tab === 'live');
+  function saveMenuTreeRemote() {
+    fbRoomRef.child('menuTree').set(window.PhantomState.menuTree).catch(() => {});
+    saveLocal();
+    renderMenuTreeUI();
   }
-
-  function saveMenuTree(pushRemote = true) {
-    localStorage.setItem(MENU_TREE_STORAGE_KEY, JSON.stringify(menuTree));
-    if (pushRemote) MENU_TREE_REF.set(menuTree).catch(() => {});
+  function addTreeMainGroup() {
+    const inp = document.getElementById('newTreeMainInput');
+    const label = (inp?.value || '').trim(); if (!label) return;
+    const id = slugTreeId(label);
+    window.PhantomState.menuTree[id] = { id, label, subgroups: {} };
+    treeSelectedMain = id; treeSelectedSub = ''; inp.value = '';
+    saveMenuTreeRemote();
   }
-
-  function ensureSelectionValid() {
-    const mainKeys = Object.keys(menuTree || {});
-    if (!mainKeys.length) { selectedMainId = ''; selectedSubId = ''; return; }
-    if (!menuTree[selectedMainId]) selectedMainId = mainKeys[0];
-    const subMap = menuTree[selectedMainId].subgroups || {};
-    const subKeys = Object.keys(subMap);
-    if (!subKeys.length) { selectedSubId = ''; return; }
-    if (!subMap[selectedSubId]) selectedSubId = subKeys[0];
-  }
-
-  function addMainGroup() {
-    const inp = document.getElementById('newMainGroupInput');
-    const label = (inp?.value || '').trim();
-    if (!label) return;
-    const id = slugId(label);
-    menuTree[id] = { id, label, subgroups: {} };
-    selectedMainId = id; selectedSubId = ''; inp.value = '';
-    saveMenuTree(true); renderMenuTreeManager(); showToast(`✅ تمت إضافة الجروب: ${label}`);
-  }
-  function removeMainGroup(id, ev) {
+  function removeTreeMainGroup(id, ev) {
     ev.stopPropagation();
-    if (!confirm('حذف الجروب الأساسي وكل جروباته الفرعية وأصنافه؟')) return;
-    delete menuTree[id]; ensureSelectionValid(); saveMenuTree(true); renderMenuTreeManager();
+    if (!confirm('حذف الجروب الأساسي وكل ما تحته؟')) return;
+    delete window.PhantomState.menuTree[id];
+    ensureTreeSelection(); saveMenuTreeRemote();
   }
-  function addSubGroup() {
-    ensureSelectionValid();
-    if (!selectedMainId) return alert('أضف جروباً أساسياً أولاً');
-    const inp = document.getElementById('newSubGroupInput');
-    const label = (inp?.value || '').trim();
-    if (!label) return;
-    menuTree[selectedMainId].subgroups = menuTree[selectedMainId].subgroups || {};
-    const id = slugId(label);
-    menuTree[selectedMainId].subgroups[id] = { id, label, items: [] };
-    selectedSubId = id; inp.value = '';
-    saveMenuTree(true); renderMenuTreeManager(); showToast(`✅ تمت إضافة الجروب الفرعي: ${label}`);
+  function addTreeSubGroup() {
+    ensureTreeSelection(); if (!treeSelectedMain) return;
+    const inp = document.getElementById('newTreeSubInput');
+    const label = (inp?.value || '').trim(); if (!label) return;
+    const id = slugTreeId(label);
+    window.PhantomState.menuTree[treeSelectedMain].subgroups = window.PhantomState.menuTree[treeSelectedMain].subgroups || {};
+    window.PhantomState.menuTree[treeSelectedMain].subgroups[id] = { id, label, items: [] };
+    treeSelectedSub = id; inp.value = '';
+    saveMenuTreeRemote();
   }
-  function removeSubGroup(subId, ev) {
+  function removeTreeSubGroup(subId, ev) {
     ev.stopPropagation();
-    if (!selectedMainId || !confirm('حذف الجروب الفرعي وأصنافه؟')) return;
-    delete menuTree[selectedMainId].subgroups[subId]; ensureSelectionValid(); saveMenuTree(true); renderMenuTreeManager();
+    if (!treeSelectedMain || !confirm('حذف الجروب الفرعي وأصنافه؟')) return;
+    delete window.PhantomState.menuTree[treeSelectedMain].subgroups[subId];
+    ensureTreeSelection(); saveMenuTreeRemote();
   }
-  function addMenuItem() {
-    ensureSelectionValid();
-    if (!selectedMainId || !selectedSubId) return alert('اختر جروباً أساسياً وجروباً فرعياً أولاً');
-    const nameEl = document.getElementById('newMenuItemName'), priceEl = document.getElementById('newMenuItemPrice'), mixEl = document.getElementById('newMenuItemMixers');
-    const name = (nameEl?.value || '').trim();
-    if (!name) return;
+  function addTreeItem() {
+    ensureTreeSelection(); if (!treeSelectedMain || !treeSelectedSub) return;
+    const nameEl = document.getElementById('newTreeItemName'), priceEl = document.getElementById('newTreeItemPrice'), mixEl = document.getElementById('newTreeItemMixers');
+    const name = (nameEl?.value || '').trim(); if (!name) return;
     const price = Math.max(0, Number(priceEl?.value || 0));
     const mixers = (mixEl?.value || '').split(',').map(s => s.trim()).filter(Boolean);
-    const sub = menuTree[selectedMainId].subgroups[selectedSubId];
+    const sub = window.PhantomState.menuTree[treeSelectedMain].subgroups[treeSelectedSub];
     sub.items = sub.items || [];
-    sub.items.push({ id: 'itm_' + Date.now(), name, price, mixers });
+    sub.items.push({ id: 'ti_' + Date.now(), name, price, mixers });
     nameEl.value = ''; priceEl.value = ''; mixEl.value = '';
-    saveMenuTree(true); renderMenuTreeManager(); showToast(`✅ تمت إضافة الصنف: ${name}`);
+    saveMenuTreeRemote();
   }
-  function updateMenuItemPrice(itemId, newPrice) {
-    const item = (menuTree[selectedMainId]?.subgroups?.[selectedSubId]?.items || []).find(i => i.id === itemId);
-    if (!item) return;
-    item.price = Math.max(0, Number(newPrice || 0));
-    saveMenuTree(true); showToast('💾 تم تحديث السعر');
+  function updateTreeItemPrice(itemId, price) {
+    const sub = window.PhantomState.menuTree?.[treeSelectedMain]?.subgroups?.[treeSelectedSub];
+    const it = (sub?.items || []).find(x => x.id === itemId); if (!it) return;
+    it.price = Math.max(0, Number(price || 0));
+    saveMenuTreeRemote();
   }
-  function removeMenuItem(itemId) {
-    const sub = menuTree[selectedMainId]?.subgroups?.[selectedSubId];
+  function removeTreeItem(itemId) {
+    const sub = window.PhantomState.menuTree?.[treeSelectedMain]?.subgroups?.[treeSelectedSub];
     if (!sub) return;
-    sub.items = (sub.items || []).filter(i => i.id !== itemId);
-    saveMenuTree(true); renderMenuTreeManager();
+    sub.items = (sub.items || []).filter(x => x.id !== itemId);
+    saveMenuTreeRemote();
   }
   function resetDefaultMenuTree() {
     if (!confirm('استعادة شجرة المنيو الافتراضية؟')) return;
-    menuTree = JSON.parse(JSON.stringify(DEFAULT_MENU_TREE));
-    selectedMainId = 'glasses'; selectedSubId = 'vodka';
-    saveMenuTree(true); renderMenuTreeManager();
-  }
-  function exportMenuTreeJson() {
-    navigator.clipboard?.writeText(JSON.stringify(menuTree, null, 2)).catch(() => {});
-    showToast('📋 تم نسخ JSON الخاص بالمنيو');
+    window.PhantomState.menuTree = JSON.parse(JSON.stringify(DEFAULT_MENU_TREE));
+    treeSelectedMain = 'glasses'; treeSelectedSub = 'vodka';
+    saveMenuTreeRemote();
   }
 
-  function renderMenuTreeManager() {
-    ensureSelectionValid();
-    const mainChips = document.getElementById('mainGroupsChips'), subChips = document.getElementById('subGroupsChips'), tbody = document.getElementById('menuTreeItemsBody');
-    mainChips.innerHTML = Object.values(menuTree).map(g =>
-      `<button type="button" class="btn btn-sm ${g.id === selectedMainId ? 'btn-primary' : 'btn-dark'}" onclick="selectedMainId='${g.id}'; selectedSubId=''; renderMenuTreeManager();">${escHtml(g.label)} <span style="margin-right:4px;" onclick="removeMainGroup('${g.id}', event)">✕</span></button>`
+  function renderMenuTreeUI() {
+    ensureTreeSelection();
+    const tree = window.PhantomState.menuTree || {};
+    const mainChips = document.getElementById('treeMainChips'), subChips = document.getElementById('treeSubChips'), itemsBox = document.getElementById('treeItemsList');
+    if (!mainChips || !subChips || !itemsBox) return;
+
+    mainChips.innerHTML = Object.values(tree).map(g =>
+      `<button type="button" class="btn btn-sm ${g.id===treeSelectedMain?'btn-primary':'btn-dark'}" onclick="treeSelectedMain='${g.id}'; treeSelectedSub=''; renderMenuTreeUI();">${escapeHtml(g.label)} <span style="margin-right:4px;" onclick="removeTreeMainGroup('${g.id}', event)">✕</span></button>`
     ).join('');
 
-    const mainObj = menuTree[selectedMainId];
-    document.getElementById('activeMainGroupLabel').textContent = mainObj ? mainObj.label : '—';
-    const subMap = mainObj?.subgroups || {};
-    subChips.innerHTML = Object.values(subMap).map(s =>
-      `<button type="button" class="btn btn-sm ${s.id === selectedSubId ? 'btn-success' : 'btn-dark'}" onclick="selectedSubId='${s.id}'; renderMenuTreeManager();">${escHtml(s.label)} <span style="margin-right:4px;" onclick="removeSubGroup('${s.id}', event)">✕</span></button>`
+    const mainObj = tree[treeSelectedMain];
+    document.getElementById('treeActiveMainLabel').textContent = mainObj ? mainObj.label : '—';
+    const subs = mainObj?.subgroups || {};
+    subChips.innerHTML = Object.values(subs).map(s =>
+      `<button type="button" class="btn btn-sm ${s.id===treeSelectedSub?'btn-success':'btn-dark'}" onclick="treeSelectedSub='${s.id}'; renderMenuTreeUI();">${escapeHtml(s.label)} <span style="margin-right:4px;" onclick="removeTreeSubGroup('${s.id}', event)">✕</span></button>`
     ).join('');
 
-    const subObj = subMap[selectedSubId];
-    document.getElementById('activeSubGroupLabel').textContent = subObj ? subObj.label : '—';
+    const subObj = subs[treeSelectedSub];
+    document.getElementById('treeActiveSubLabel').textContent = subObj ? subObj.label : '—';
     const items = subObj?.items || [];
-    tbody.innerHTML = items.length ? items.map(it => `
-      <tr>
-        <td style="font-weight:700;">${escHtml(it.name)}</td>
-        <td style="color:#a1a1aa;">${escHtml((it.mixers || []).join('، ') || '—')}</td>
-        <td><input type="number" min="0" value="${Number(it.price || 0)}" onchange="updateMenuItemPrice('${it.id}', this.value)" style="padding:5px 8px;"></td>
-        <td><button type="button" class="btn btn-danger btn-sm" onclick="removeMenuItem('${it.id}')">حذف</button></td>
-      </tr>`).join('') : `<tr><td colspan="4" style="color:#71717a; text-align:center;">لا توجد أصناف في هذا الجروب الفرعي</td></tr>`;
+    itemsBox.innerHTML = items.length ? items.map(it => `
+      <div class="menu-admin-row">
+        <strong>${escapeHtml(it.name)}</strong>
+        <span style="color:#a1a1aa; font-size:12px;">${escapeHtml((it.mixers||[]).join('، ') || '—')}</span>
+        <input type="number" min="0" value="${Number(it.price||0)}" onchange="updateTreeItemPrice('${it.id}', this.value)" style="padding:6px 8px;">
+        <button type="button" class="btn btn-danger btn-sm" onclick="removeTreeItem('${it.id}')">🗑</button>
+      </div>`).join('') : '<div style="color:#71717a; text-align:center;">لا توجد أصناف في هذا الجروب الفرعي</div>';
   }
 
-  function toggleAdminGreetingOptions() {
-    adminGreetingOptionsExpanded = !adminGreetingOptionsExpanded;
-    document.getElementById('adminGreetingAdvancedBox').style.display = adminGreetingOptionsExpanded ? 'block' : 'none';
-    document.getElementById('adminToggleGreetingOptionsBtn').textContent = adminGreetingOptionsExpanded ? '🔽 تصغير • Collapse' : '🔍 تكبير • Expand';
+  function getMenuGroups() {
+    const fromState = Array.isArray(window.PhantomState.menuCategories) ? window.PhantomState.menuCategories : [];
+    const fromItems = Object.values(window.PhantomState.menuItems || {}).map(it => it && it.category).filter(Boolean);
+    return [...new Set([...DEFAULT_GROUPS, ...fromState, ...fromItems])];
   }
-  function setAdminGreetingBg(mode) {
-    adminGreetingBgMode = mode === 'transparent' ? 'transparent' : 'white';
-    document.getElementById('admBgClear').classList.toggle('active', adminGreetingBgMode === 'transparent');
-    document.getElementById('admBgWhite').classList.toggle('active', adminGreetingBgMode === 'white');
+  function saveMenuItemRow(id) {
+    const old = window.PhantomState.menuItems[id]; if (!old) return;
+    const name = (document.getElementById('itmName_' + id).value || '').trim() || old.name;
+    const category = document.getElementById('itmCat_' + id).value || old.category;
+    const price = Number(document.getElementById('itmPrice_' + id).value) || 0;
+    const updated = { ...old, name, category, price, updatedAt: Date.now() };
+    window.PhantomState.menuItems[id] = updated; fbSetItem('menuItems', id, updated); saveLocal(); window.onPhantomUpdate();
+  }
+  function deleteMenuItem(id) {
+    if (!confirm('إزالة هذا الآيتام؟')) return;
+    delete window.PhantomState.menuItems[id]; fbRemoveItem('menuItems', id); saveLocal(); window.onPhantomUpdate();
+  }
+  function renderMenuAdminList() {
+    const listBox = document.getElementById('menuAdminList'); if (!listBox) return;
+    const groups = getMenuGroups();
+    const filterSel = document.getElementById('menuFilterGroupSelect');
+    const prevFilter = filterSel.value;
+    filterSel.innerHTML = `<option value="">كل الجروبات</option>` + groups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+    if (prevFilter) filterSel.value = prevFilter;
+    const filterCat = filterSel.value || '';
+    const q = (document.getElementById('menuAdminSearchInput')?.value || '').trim().toLowerCase();
+    const items = Object.values(window.PhantomState.menuItems || {}).filter(it => it && it.id && (!filterCat || it.category === filterCat) && (!q || String(it.name||'').toLowerCase().includes(q)));
+    document.getElementById('tabCount_menu').innerText = String(Object.keys(window.PhantomState.menuItems || {}).length);
+    listBox.innerHTML = items.map(it => `
+      <div class="menu-admin-row">
+        <input id="itmName_${escapeHtml(it.id)}" type="text" value="${escapeHtml(it.name || '')}">
+        <select id="itmCat_${escapeHtml(it.id)}">${groups.map(g => `<option value="${escapeHtml(g)}" ${it.category===g?'selected':''}>${escapeHtml(g)}</option>`).join('')}</select>
+        <input id="itmPrice_${escapeHtml(it.id)}" type="number" min="0" step="1" value="${Number(it.price)||0}">
+        <div style="display:flex; gap:6px;"><button class="btn btn-success btn-sm" onclick="saveMenuItemRow('${escapeHtml(it.id)}')">💾 حفظ</button><button class="btn btn-danger btn-sm" onclick="deleteMenuItem('${escapeHtml(it.id)}')">🗑</button></div>
+      </div>`).join('') || '<div style="text-align:center; color:#71717a;">لا توجد آيتامات</div>';
+  }
+
+  function switchAdminTab(tabName) {
+    ['greetings', 'tables', 'requests', 'menu'].forEach(t => {
+      document.getElementById('tabBtn_' + t)?.classList.toggle('active', t === tabName);
+      document.getElementById('tabPanel_' + t)?.classList.toggle('active', t === tabName);
+    });
+  }
+  function toggleCard(cardId) { document.getElementById('body_' + cardId)?.classList.toggle('collapsed'); }
+  function checkLogin() {
+    if ((document.getElementById('pinInput').value || '').trim() === (window.PhantomState.settings.adminPin || '0000')) {
+      document.getElementById('loginBox').style.display = 'none'; document.getElementById('mainApp').style.display = 'block'; window.onPhantomUpdate();
+    } else alert('رمز الإدارة غير صحيح');
+  }
+  function setAdminGreetingBgMode(m) {
+    currentAdminBgMode = m;
+    document.getElementById('adminBgPillWhite')?.classList.toggle('active', m === 'white');
+    document.getElementById('adminBgPillDark')?.classList.toggle('active', m === 'dark');
+    document.getElementById('adminBgPillClear')?.classList.toggle('active', m === 'transparent');
     renderAdminGreetingPreview();
   }
-  function insertAdminGreetingLineBreak() {
-    const ta = document.getElementById('adminGreetingText');
-    const s = ta.selectionStart ?? ta.value.length;
-    ta.value = ta.value.slice(0, s) + '\n' + ta.value.slice(s);
-    ta.focus(); renderAdminGreetingPreview();
-  }
-  function getAdminGreetingStyle() {
-    const fontKey = document.getElementById('admFontStyle').value;
-    const f = ADMIN_FONT_MAP[fontKey] || ADMIN_FONT_MAP.cairo_bold;
-    return {
-      textBg: adminGreetingBgMode, bgColor: adminGreetingBgMode === 'white' ? '#ffffff' : 'transparent',
-      textColor: document.getElementById('admTextColor').value, fontStyle: fontKey,
-      fontFamily: f.fontFamily, fontWeight: f.fontWeight, fontItalic: f.fontStyle,
-      letterSpacing: Number(document.getElementById('admLetterSpacing').value || 0),
-      wordSpacing: Number(document.getElementById('admWordSpacing').value || 4),
-      lineHeight: Number(document.getElementById('admLineHeight').value || 1.55)
-    };
-  }
+  function insertAdminGreetingNewLine() { const el = document.getElementById('adminGreetingText'); el.value += '\n'; renderAdminGreetingPreview(); }
   function renderAdminGreetingPreview() {
-    const st = getAdminGreetingStyle();
-    document.getElementById('admLetterSpacingVal').textContent = `${st.letterSpacing}px`;
-    document.getElementById('admWordSpacingVal').textContent = `${st.wordSpacing}px`;
-    document.getElementById('admLineHeightVal').textContent = `${st.lineHeight}`;
-    const el = document.getElementById('adminGreetingPreviewText');
-    el.textContent = (document.getElementById('adminGreetingText').value || '').trim() || 'Hanna';
-    el.style.setProperty('font-family', st.fontFamily, 'important');
-    el.style.setProperty('font-weight', st.fontWeight, 'important');
-    el.style.setProperty('font-style', st.fontItalic, 'important');
-    el.style.setProperty('color', st.textColor, 'important');
-    el.style.setProperty('background-color', st.bgColor, 'important');
-    el.style.setProperty('letter-spacing', `${st.letterSpacing}px`, 'important');
-    el.style.setProperty('word-spacing', `${st.wordSpacing}px`, 'important');
-    el.style.setProperty('line-height', String(st.lineHeight), 'important');
+    const el = document.getElementById('adminGreetingPreviewText'); if (!el) return;
+    const f = FONT_PRESETS[document.getElementById('adminGreetingFontStyle')?.value || 'cairo_bold'] || FONT_PRESETS.cairo_bold;
+    const color = document.getElementById('adminGreetingTextColor')?.value || '#09090b';
+    const ls = Number(document.getElementById('adminGreetingLetterSpacing')?.value ?? 1);
+    const ws = Number(document.getElementById('adminGreetingWordSpacing')?.value ?? 4);
+    const lh = Number(document.getElementById('adminGreetingLineHeight')?.value ?? 1.55);
+    document.getElementById('adminLetterSpacingVal').textContent = `${ls}px`;
+    document.getElementById('adminWordSpacingVal').textContent = `${ws}px`;
+    document.getElementById('adminLineHeightVal').textContent = `${lh}`;
+    el.textContent = (document.getElementById('adminGreetingText')?.value || '').trim() || 'معاينة التحية • Preview';
+    el.style.setProperty('font-family', f.fontFamily, 'important');
+    el.style.setProperty('font-weight', f.fontWeight, 'important');
+    el.style.setProperty('font-style', f.fontStyle, 'important');
+    el.style.setProperty('color', color, 'important');
+    el.style.setProperty('background-color', currentAdminBgMode === 'white' ? '#ffffff' : (currentAdminBgMode === 'dark' ? '#14141a' : 'transparent'), 'important');
+    el.style.setProperty('letter-spacing', `${ls}px`, 'important');
+    el.style.setProperty('word-spacing', `${ws}px`, 'important');
+    el.style.setProperty('line-height', String(lh), 'important');
   }
-  function sendAdminGreetingToScreen() {
-    const table = (document.getElementById('adminGreetingTable').value || 'ADMIN').trim().toUpperCase();
-    const text = (document.getElementById('adminGreetingText').value || '').trim();
-    if (!text) return;
-    const id = 'GR_ADM_' + Date.now();
-    fbRootRef.child('greetings').child(id).set({ id, table, text, style: getAdminGreetingStyle(), senderRole: 'admin', status: 'approved', createdAt: Date.now() }).catch(() => {});
-    showToast(`📺 تم إرسال التحية (#${table})`);
+  function sendAdminGreeting() {
+    const table = normalizeTableId(document.getElementById('adminGreetingTable').value) || 'ADMIN';
+    const text = (document.getElementById('adminGreetingText').value || '').trim(); if (!text) return alert('اكتب نص التحية');
+    const id = 'GR_ADMIN_' + Date.now();
+    const gr = { id, table, text, senderLabel: 'الأدمن', status: 'approved', createdAt: Date.now(), timeStr: new Date().toLocaleTimeString() };
+    window.PhantomState.greetings[id] = gr; fbSetItem('greetings', id, gr); saveLocal();
+    document.getElementById('adminGreetingText').value = ''; window.onPhantomUpdate();
   }
+  function deleteGreetingItem(id) { delete window.PhantomState.greetings[id]; fbRemoveItem('greetings', id); saveLocal(); window.onPhantomUpdate(); }
+  function clearGreetingsOnly() { window.PhantomState.greetings = {}; fbRoomRef.child('greetings').remove(); saveLocal(); window.onPhantomUpdate(); }
+  function clearWaiterPage() { window.PhantomState.requests = {}; fbRoomRef.child('requests').remove(); saveLocal(); window.onPhantomUpdate(); }
+  function clearScreenPage() { window.PhantomState.greetings = {}; fbRoomRef.child('greetings').remove(); saveLocal(); window.onPhantomUpdate(); }
+  function resetAllPagesAndAlerts() { clearWaiterPage(); clearScreenPage(); }
+  function updateMode() { fbPatchItem('settings', 'forceMode', document.getElementById('forceModeSelect').value); }
+  function savePins() { const a = document.getElementById('newAdminPin').value.trim(); const w = document.getElementById('newWaiterPin').value.trim(); fbRoomRef.child('settings').update({ adminPin: a || '0000', waiterPin: w || '9999' }); alert('تم الحفظ'); }
+  function resetToExactRoster() { window.PhantomState.waiters = JSON.parse(JSON.stringify(DEFAULT_ROSTER_WAITERS)); window.PhantomState.sections = JSON.parse(JSON.stringify(DEFAULT_ROSTER_SECTIONS)); fbRoomRef.child('waiters').set(window.PhantomState.waiters); fbRoomRef.child('sections').set(window.PhantomState.sections); saveLocal(); window.onPhantomUpdate(); }
+  function confirmReset() { if (confirm('تصفير الليلة؟')) { Object.keys(window.PhantomState.tables).forEach(k => { window.PhantomState.tables[k].status = 'closed'; fbPatchItem('tables', k, { status: 'closed' }); }); saveLocal(); window.onPhantomUpdate(); } }
+  function rotateSectionsDaily() { alert('تم تدوير السكاشن العادية في الساندبوكس'); }
+  function rotateFreeSectionsDaily() { alert('تم تدوير سكاشن الفري في الساندبوكس'); }
+  function adminAddDoorOperator() { const n = document.getElementById('adminNewOpName').value.trim(); const p = document.getElementById('adminNewOpPin').value.trim(); if (!n || !p) return; const id = 'OP_' + Date.now(); window.PhantomState.settings.doorOperators[id] = { id, name: n, pin: p }; fbRoomRef.child('settings/doorOperators').set(window.PhantomState.settings.doorOperators); window.onPhantomUpdate(); }
+  function addNewSection() { const name = document.getElementById('newSectionName').value.trim(); const tables = parseTableListInput(document.getElementById('newSectionTables').value); const waiterId = document.getElementById('newSectionWaiter').value; if (!name) return; const id = 'S_' + Date.now(); window.PhantomState.sections[id] = { id, num: Object.keys(window.PhantomState.sections).length + 1, name, active: true, isFree: false, type: 'regular', tables, waiterId }; fbSetItem('sections', id, window.PhantomState.sections[id]); window.onPhantomUpdate(); }
+  function saveSingleTablePrice(k) { const price = Number(document.getElementById('tblPrice_' + k).value) || 0; const status = document.getElementById('tblStatus_' + k).value; const prev = window.PhantomState.tables[k] || { table: k }; const patched = { ...prev, table: k, price, tablePrice: price, status, updatedAt: Date.now() }; window.PhantomState.tables[k] = patched; fbSetItem('tables', k, patched); window.onPhantomUpdate(); }
+  function saveAllTablePrices() { Object.keys(window.PhantomState.tables || {}).forEach(k => saveSingleTablePrice(k)); alert('تم حفظ الأسعار'); }
 
-  function renderLiveOverview() {
-    const tGrid = document.getElementById('adminTablesGrid');
-    const entries = Object.entries(liveState.tables || {}).sort((a, b) => Number(a[0]) - Number(b[0]));
-    tGrid.innerHTML = entries.length ? entries.map(([k, o]) => `
-      <div class="tbl-card ${o?.status === 'active' ? 'active' : ''}">
-        <div style="font-weight:900; color:#fde047;">#${escHtml(k)} • ${o?.status === 'active' ? '🟢 مفتوحة' : '⚪ مغلقة'}</div>
-        <div style="font-size:12px;">${o?.sessionMode === 'free' ? 'FREE' : `${Number(o?.tablePrice || 0)} AED`}</div>
-        ${o?.paymentNote ? `<div style="font-size:11px; color:#cbd5e1;">📝 ${escHtml(o.paymentNote)}</div>` : ''}
-      </div>`).join('') : '<div style="color:#71717a;">لا توجد بيانات طاولات بعد</div>';
+  window.onPhantomUpdate = function() {
+    renderMenuTreeUI();
+    renderMenuAdminList();
+    renderAdminGreetingPreview();
+    const greetingsArr = Object.values(window.PhantomState.greetings || {}).sort((a,b) => (b.createdAt||0)-(a.createdAt||0));
+    document.getElementById('tabCount_greetings').innerText = greetingsArr.length;
+    document.getElementById('adminGreetingsList').innerHTML = greetingsArr.map(gr => `<div style="background:#0d0d11; padding:10px; border-radius:10px; display:flex; justify-content:space-between;"><div><strong>${escapeHtml(gr.table)}</strong>: ${escapeHtml(gr.text)}</div><button class="btn btn-danger btn-sm" onclick="deleteGreetingItem('${escapeHtml(gr.id)}')">حذف</button></div>`).join('');
 
-    const rList = document.getElementById('adminRequestsList');
-    const reqs = Object.values(liveState.requests || {}).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 15);
-    rList.innerHTML = reqs.length ? reqs.map(r => `
-      <div class="req-row">
-        <div><strong>طاولة #${escHtml(r.table || '-')}</strong> — ${escHtml(r.text || r.type || 'طلب')}</div>
-        <span style="font-size:11px; color:#fde047;">${escHtml(r.status || '')}</span>
-      </div>`).join('') : '<div style="color:#71717a;">لا توجد طلبات حالياً</div>';
-  }
+    const allTables = [...new Set(Object.values(window.PhantomState.sections || {}).filter(s => s && s.active !== false).flatMap(s => s.tables || []).map(normalizeTableId))].sort(compareTableIds);
+    document.getElementById('tabCount_tables').innerText = allTables.length;
+    const q = normalizeTableId(document.getElementById('adminTableSearchInput')?.value || '');
+    const filtered = q ? allTables.filter(t => t.includes(q)) : allTables;
+    document.getElementById('tablesPricesGrid').innerHTML = filtered.map(k => {
+      const tObj = window.PhantomState.tables[k] || { status: 'idle', price: 0 };
+      return `<div class="price-item"><strong class="gold">#${k}</strong><input id="tblPrice_${k}" type="number" value="${Number(tObj.price || tObj.tablePrice || 0)}"><select id="tblStatus_${k}"><option value="idle" ${tObj.status==='idle'?'selected':''}>متاحة</option><option value="active" ${tObj.status==='active'?'selected':''}>مفتوحة</option><option value="closed" ${tObj.status==='closed'?'selected':''}>مغلقة</option></select><button class="btn btn-dark btn-sm" onclick="saveSingleTablePrice('${k}')">💾 حفظ</button></div>`;
+    }).join('');
 
-  fbDb.ref('.info/connected').on('value', (snap) => {
-    const b = document.getElementById('syncBadge');
-    b.className = snap.val() === true ? 'sync-pill sync-online' : 'sync-pill sync-offline';
-    b.textContent = snap.val() === true ? '🟢 متصل ومزامن' : '🔴 غير متصل';
-  });
+    const waiters = Object.values(window.PhantomState.waiters || {});
+    document.getElementById('newSectionWaiter').innerHTML = waiters.map(w => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)}</option>`).join('');
+    document.getElementById('waitersList').innerHTML = waiters.map(w => `<div style="background:#0d0d11; padding:10px; border-radius:10px;"><strong class="gold">${escapeHtml(w.name)}</strong> (${getWaiterMode(w)})</div>`).join('');
+    document.getElementById('sectionsRosterGrid').innerHTML = Object.values(window.PhantomState.sections || {}).filter(s => s && s.active !== false && !isFreeSectionItem(s)).map(s => `<div style="background:#0d0d11; padding:12px; border-radius:12px;"><strong class="gold">${escapeHtml(s.name)}</strong><div>${(s.tables || []).map(t => `<span class="table-chip">#${escapeHtml(t)}</span>`).join('')}</div></div>`).join('');
+    document.getElementById('freeSectionsRosterGrid').innerHTML = Object.values(window.PhantomState.sections || {}).filter(s => s && s.active !== false && isFreeSectionItem(s)).map(s => `<div style="background:#0d0d11; padding:12px; border-radius:12px; border-color:#1d4ed8;"><strong style="color:#38bdf8;">${escapeHtml(s.name)}</strong><div>${(s.tables || []).map(t => `<span class="table-chip">#${escapeHtml(t)}</span>`).join('')}</div></div>`).join('');
 
-  fbRootRef.on('value', (snap) => {
-    const val = snap.val() || {};
-    liveState = { tables: val.tables || {}, requests: val.requests || {} };
-    if (val.menuTree && typeof val.menuTree === 'object' && Object.keys(val.menuTree).length) {
-      menuTree = val.menuTree;
-      localStorage.setItem(MENU_TREE_STORAGE_KEY, JSON.stringify(menuTree));
-      renderMenuTreeManager();
-    }
-    renderLiveOverview();
-  });
+    const reqs = Object.values(window.PhantomState.requests || {});
+    document.getElementById('tabCount_requests').innerText = reqs.filter(r => r.status === 'pending').length;
+    document.getElementById('liveRequestsList').innerHTML = reqs.map(r => `<div style="background:#0d0d11; padding:10px; border-radius:10px;"><strong>#${escapeHtml(r.table)}</strong>: ${escapeHtml(r.text || '')}</div>`).join('');
+  };
 
-  try {
-    const cached = JSON.parse(localStorage.getItem(MENU_TREE_STORAGE_KEY) || 'null');
-    menuTree = (cached && Object.keys(cached).length) ? cached : JSON.parse(JSON.stringify(DEFAULT_MENU_TREE));
-  } catch (e) { menuTree = JSON.parse(JSON.stringify(DEFAULT_MENU_TREE)); }
-
-  renderMenuTreeManager();
-  renderAdminGreetingPreview();
-  renderLiveOverview();
+  setInterval(() => { const el = document.getElementById('uaeClock'); if (el) el.innerText = new Date().toLocaleTimeString('en-US', { hour12: true }); }, 1000);
 </script>
 </body>
 </html>
