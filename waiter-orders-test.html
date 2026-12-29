@@ -1,824 +1,499 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <link rel="manifest" href="./manifest-waiter.json">
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
-      });
-    }
-  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#09090b">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
+  <title>Phantom Bookings | صفحة الويتر (Sandbox)</title>
   <style>
     * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background: #09090b; color: #f4f4f5; min-height: 100vh; }
     .gold { color: #d4af37; }
-    .card { background: #141418; border: 1px solid #27272f; border-radius: 16px; padding: 16px; }
-    .btn { border: none; border-radius: 12px; padding: 11px 16px; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    .btn:active { transform: scale(0.97); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+    .card { background: #141418; border: 1px solid #27272f; border-radius: 16px; padding: 14px; }
+    .btn { border: none; border-radius: 11px; padding: 9px 12px; font-weight: 800; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: linear-gradient(135deg, #d4af37, #b38b22); color: #09090b; }
     .btn-success { background: #16a34a; color: #fff; }
-    .btn-update { background: #0284c7; color: #fff; }
-    .btn-warning { background: #d97706; color: #fff; }
-    .btn-info { background: #0284c7; color: #fff; }
+    .btn-purple { background: #7e22ce; color: #fff; }
     .btn-dark { background: #22222a; color: #e4e4e7; border: 1px solid #32323e; }
-    input, select, textarea { width: 100%; background: #0d0d11; border: 1px solid #2e2e38; color: #fff; padding: 11px 12px; border-radius: 12px; font-size: 15px; outline: none; }
+    input, select, textarea { width: 100%; background: #0d0d11; border: 1px solid #2e2e38; color: #fff; padding: 9px 11px; border-radius: 11px; font-size: 13px; outline: none; }
     input:focus, select:focus, textarea:focus { border-color: #d4af37; }
-    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block; }
-    .note-box { background: #181820; border-right: 3px solid #d4af37; border-radius: 8px; padding: 7px 10px; font-size: 12px; color: #fde68a; margin-top: 6px; line-height: 1.5; }
-    @keyframes flashDanger { 0%, 100% { background-color: #09090b; } 50% { background-color: #5c1313; } }
-    .danger-alarm-bg { animation: flashDanger 0.9s infinite; }
 
-    .table-outer-card { background: #0d0d11; padding: 10px 12px; border-radius: 12px; border: 1px solid #27272f; cursor: pointer; transition: 0.15s; }
-    .table-outer-card:active { transform: scale(0.98); border-color: #d4af37; }
-    .table-outer-card.has-orders { border-color: #0284c7; background: #0b1924; }
-    .table-total-pill { background: #241f10; color: #fde68a; border: 1px solid #d4af37; border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 800; }
+    .wrap { max-width: 1260px; margin: 0 auto; padding: 16px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #27272f; padding-bottom: 12px; margin-bottom: 14px; }
+    .sync-pill { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .sync-online { background: #14532d; color: #86efac; border: 1px solid #22c55e; }
+    .sync-offline { background: #450a0a; color: #fca5a5; border: 1px solid #ef4444; }
 
-    .snap-studio-box { background: #0d0d11; border: 1px solid #2a2a35; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-    .snap-style-options.is-collapsed { display: none; }
-    .snap-style-options.is-expanded { display: flex; flex-direction: column; gap: 8px; }
-    .snap-preview-stage { min-height: 110px; background: radial-gradient(circle at top, #1d1d24, #09090b); border: 1px dashed #3f3f4e; border-radius: 12px; padding: 16px 12px; display: flex; align-items: center; justify-content: center; text-align: center; overflow-x: auto; }
-    .snap-styled-text { display: inline; white-space: pre-wrap; word-break: break-word; padding: 4px 10px; border-radius: 8px; }
-    .snap-controls-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .snap-control-item { background: #141418; border: 1px solid #27272f; border-radius: 10px; padding: 8px 10px; }
-    .snap-control-label { display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; margin-bottom: 4px; font-weight: 700; }
-    .snap-control-item input[type="range"] { padding: 0; height: 18px; accent-color: #d4af37; cursor: pointer; }
-    .snap-bg-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-    .snap-pill { padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid #32323e; background: #18181f; color: #e4e4e7; cursor: pointer; }
-    .snap-pill.active { background: #d4af37; color: #09090b; border-color: #d4af37; }
+    .alerts-banner { display: none; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .alert-row { background: #231336; border: 1px solid #a855f7; border-radius: 12px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 
-    .sent-greetings-box { margin-top: 12px; border-top: 1px solid #27272f; padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .sent-greeting-card { background: #0d0d11; border: 1px solid #27272f; border-radius: 11px; padding: 9px 11px; display: flex; flex-direction: column; gap: 7px; }
-    .sent-greeting-meta { font-size: 11px; color: #a1a1aa; }
-    .sent-greeting-text { font-size: 13px; font-weight: 700; color: #f4f4f5; white-space: pre-wrap; margin-top: 2px; }
+    .tables-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 10px; }
+    .tbl-tile { background: #0d0d11; border: 1px solid #2c2c38; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 7px; text-align: right; transition: 0.2s; }
+    .tbl-tile.open-paid { border-color: #22c55e; background: #0c1d14; }
+    .tbl-tile.open-free { border-color: #38bdf8; background: #0b1c28; }
+    .tbl-tile.open-drinks { border-color: #c084fc; background: #190e26; }
+    .tbl-tile.locked { border-color: #3f3f46; opacity: 0.8; }
+    .tbl-tile.just-opened { box-shadow: 0 0 0 2px #fde047, 0 0 18px rgba(34, 197, 94, 0.45); }
+    .tbl-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .tbl-num { font-size: 16px; font-weight: 900; color: #fde047; }
+    .tbl-status { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .st-open { background: #14532d; color: #86efac; }
+    .st-locked { background: #27272a; color: #a1a1aa; }
+    .tbl-price { font-size: 13px; font-weight: 800; color: #f4f4f5; }
+    .tbl-note { font-size: 11px; color: #cbd5e1; background: #16161d; border: 1px dashed #343444; border-radius: 8px; padding: 5px 8px; word-break: break-word; }
+    .tbl-actions { display: flex; gap: 6px; margin-top: 2px; }
 
-    .order-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.84); z-index: 950; padding: 12px; overflow-y: auto; align-items: flex-start; justify-content: center; }
-    .order-modal-backdrop.open { display: flex; }
-    .order-modal-sheet { width: 100%; max-width: 600px; background: #141418; border: 1px solid #d4af37; border-radius: 18px; padding: 15px; margin: auto; }
-    .cat-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
-    .cat-tab { background: #1a1a22; border: 1px solid #2e2e3a; color: #d4d4d8; padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
-    .cat-tab.active { background: #d4af37; color: #09090b; border-color: #d4af37; }
-    .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 290px; overflow-y: auto; }
-    .menu-item-btn { background: #0d0d11; border: 1px solid #2c2c38; border-radius: 12px; padding: 11px; text-align: right; color: #f4f4f5; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; position: relative; min-height: 74px; }
-    .menu-item-btn.in-cart { border-color: #d4af37; background: #1d190e; }
-    .cart-qty-pill { position: absolute; top: 8px; left: 8px; background: #d4af37; color: #09090b; font-weight: 900; font-size: 11px; padding: 2px 7px; border-radius: 999px; }
-    .cart-box { background: #0d0d11; border: 1px solid #2e2e38; border-radius: 12px; padding: 11px; margin-top: 10px; }
-    .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #1f1f27; }
-    .cart-row:last-child { border-bottom: none; }
-    .qty-ctrl { display: inline-flex; align-items: center; gap: 6px; }
-    .qty-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid #383846; background: #1c1c24; color: #fff; font-weight: 900; font-size: 15px; cursor: pointer; }
+    .greeting-studio { margin-top: 16px; border-color: #c084fc; }
+    .greeting-grid { display: grid; grid-template-columns: 165px 1fr; gap: 8px; margin-bottom: 10px; }
+    .bg-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .pill-btn { background: #1a1a22; border: 1px solid #32323e; color: #e4e4e7; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .pill-btn.active { background: #d4af37; color: #09090b; border-color: #d4af37; }
+    .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .ctrl-box { background: #0d0d11; border: 1px solid #2a2a35; border-radius: 10px; padding: 8px 10px; }
+    .ctrl-label { font-size: 11px; font-weight: 800; color: #cbd5e1; margin-bottom: 4px; }
+    .range-row { display: flex; align-items: center; gap: 8px; }
+    .range-row input[type="range"] { padding: 0; accent-color: #d4af37; cursor: pointer; }
+    .range-val { min-width: 46px; font-size: 11px; font-weight: 800; color: #fde047; direction: ltr; text-align: left; }
+    .preview-stage { min-height: 92px; background: radial-gradient(circle at top, #1d1d24, #000000); border: 1px dashed #3f3f4e; border-radius: 12px; padding: 14px; display: flex; align-items: center; justify-content: center; text-align: center; margin-bottom: 10px; overflow: hidden; }
+    .preview-text { display: inline-block; max-width: 100%; font-size: 24px; white-space: pre-wrap; word-break: break-word; padding: 4px 12px; border-radius: 8px; }
 
-    /* المجموع مخفي عمداً من داخل شاشة الطلب */
-    .hide-inside-total { display: none !important; }
-
-    .log-lock-box { background: #0d0d11; border: 1px dashed #3f3f4e; border-radius: 14px; padding: 14px; text-align: center; }
-    .table-report-card { background: #121217; border: 1px solid #2b2b36; border-radius: 12px; padding: 11px; }
-    .order-entry-row { background: #0d0d11; border-right: 3px solid #d4af37; border-radius: 8px; padding: 8px 10px; margin-bottom: 7px; }
-    .toast-banner { display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 13px; z-index: 999; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 999; align-items: center; justify-content: center; padding: 14px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: #141418; border: 1px solid #d4af37; border-radius: 16px; padding: 16px; width: 100%; max-width: 800px; max-height: 90vh; overflow-y: auto; }
+    .pills-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 8px; }
+    .item-box { background: #0d0d11; border: 1px solid #2b2b37; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #14532d; color: #dcfce7; border: 1px solid #22c55e; padding: 9px 16px; border-radius: 12px; font-size: 12px; font-weight: 800; display: none; z-index: 2000; }
+    @media (max-width: 680px) { .greeting-grid { grid-template-columns: 1fr; } }
   </style>
-  <title>Phantom Club | جهاز الويتر — Waiter Kiosk (Isolated Sandbox)</title>
 </head>
-<body id="waiterBody">
+<body>
+<div id="waiterToast" class="toast"></div>
 
-<div id="setupScreen" style="max-width:440px; margin:60px auto; padding:16px;">
-  <div class="card" style="text-align:center;">
-    <h2 class="gold" style="margin:0 0 6px;">تخصيص جهاز الويتر • Waiter Setup</h2>
-    <p style="color:#a1a1aa; font-size:13px; margin-bottom:16px;">
-      نسخة تجريبية معزولة على <strong>phantom-bookings</strong>
-    </p>
-    <select id="deviceWaiterSelect" style="margin-bottom:14px;"></select>
-    <button type="button" class="btn btn-primary" style="width:100%;" onclick="lockDeviceToWaiter()">تفعيل وقفل الجهاز • Activate &amp; Lock</button>
-  </div>
-</div>
-
-<div id="kioskScreen" style="display:none; max-width:580px; margin:0 auto; padding:14px;">
-  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#141418; padding:12px 16px; border-radius:14px; border:1px solid #27272f; margin-bottom:12px; flex-wrap:wrap;">
+<div class="wrap">
+  <div class="top-bar">
     <div>
-      <div style="font-size:12px; color:#a1a1aa;">PHANTOM CLUB — نسخة تجريبية معزولة (phantom-bookings)</div>
-      <div style="font-size:18px; font-weight:900; color:#d4af37;" id="currentWaiterTitle"></div>
-      <div style="font-size:12px; color:#38bdf8;" id="currentSectionSubtitle"></div>
-      <div style="font-size:11px; color:#a1a1aa; margin-top:2px;" id="wakeLockStatus">💡 وضع الشاشة: جارٍ التحقق...</div>
-      <div style="font-size:11px; color:#fbbf24; margin-top:2px;" id="audioReadyStatus">🔇 الصوت: اضغط "فحص الصوت" لتفعيل صوت Safari</div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <h2 class="gold" style="margin:0;">PHANTOM BOOKINGS — صفحة الويتر (Sandbox)</h2>
+        <span id="syncBadge" class="sync-pill sync-offline">⏳ جاري الربط...</span>
+      </div>
+      <div style="font-size:12px; color:#a1a1aa; margin-top:4px;">
+        الطاولات المفعّلة تظهر بحالتها وسعرها وملاحظاتها فوق • الأوردرات مقفلة لغير المفعّلة • التحيات بالعربي والإنجليزي
+      </div>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button type="button" class="btn btn-info" style="padding:8px 10px; font-size:12px;" onclick="testAlarmSoundNow()">🔊 فحص الصوت / Test</button>
-      <button type="button" class="btn btn-dark" style="padding:8px 10px; font-size:12px;" onclick="enableAudioAndAlerts(false)">🔔 التنبيهات / Alerts</button>
-      <button type="button" class="btn btn-dark" style="padding:8px 10px; font-size:12px;" onclick="changeWaiterPrompt()">تبديل / Switch</button>
+      <button class="btn btn-dark" onclick="setFilter('all')">الكل</button>
+      <button class="btn btn-success" onclick="setFilter('open')">المفتوحة فقط</button>
+      <button class="btn btn-dark" onclick="setFilter('locked')">غير المفعّلة</button>
     </div>
   </div>
 
-  <!-- الطاولات من الخارج: يظهر مجموع الأوردرات على كل طاولة هنا فقط -->
-  <div class="card" style="margin-bottom:14px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-      <div style="font-size:14px; font-weight:700; color:#d4af37;">
-        طاولاتك اليوم ومجموع الأوردرات • Today's Tables &amp; Totals
-      </div>
-      <button type="button" class="btn btn-dark btn-sm" onclick="openTableOrderModal('')">➕ طاولة أخرى</button>
+  <div id="alertsBanner" class="alerts-banner"></div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+      <h3 style="margin:0; color:#d4af37;">🪑 طاولاتي وحالتها المباشرة</h3>
+      <span id="tablesSummary" style="font-size:12px; color:#a1a1aa;"></span>
     </div>
-    <div id="myTablesList" style="display:flex; flex-direction:column; gap:6px; max-height:260px; overflow-y:auto;"></div>
+    <div id="waiterTablesGrid" class="tables-grid"></div>
   </div>
 
-  <!-- التحيات -->
-  <div id="waiterGreetingCard" class="card" style="margin-bottom:14px; border-color:#3b3216;">
+  <div class="card greeting-studio">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-      <div style="font-size:14px; font-weight:700; color:#d4af37;">✨ إرسال وتعديل تحية للشاشة • Greeting to Screen</div>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <button type="button" id="toggleWaiterGreetingSizeBtn" class="btn btn-dark btn-sm" onclick="toggleWaiterGreetingSize()">🔍 تكبير</button>
-        <button type="button" id="cancelWaiterGreetingEditBtn" class="btn btn-dark btn-sm" style="display:none;" onclick="cancelWaiterGreetingEdit()">إلغاء التعديل</button>
-      </div>
+      <h3 style="margin:0; color:#e9d5ff;">✨ تحية للشاشة • Greeting to Screen</h3>
+      <button type="button" class="btn btn-dark" onclick="toggleWaiterPreviewSize()">🔍 تكبير • Expand</button>
     </div>
-    <div style="display:flex; flex-direction:column; gap:10px;">
-      <select id="directGreetingTableSelect"></select>
-      <div class="snap-studio-box">
-        <textarea id="directGreetingInput" rows="3" placeholder="اكتب نص التحية هنا..." maxlength="240" oninput="renderGreetingLivePreview()"></textarea>
-        <div id="waiterGreetingStyleOptions" class="snap-style-options is-collapsed">
-          <div class="snap-bg-pills">
-            <button type="button" class="snap-pill active" id="bgPillClear" onclick="setGreetingBgMode('transparent')">🚫 بدون خلفية نص</button>
-            <button type="button" class="snap-pill" id="bgPillWhite" onclick="setGreetingBgMode('white')">⬜ خلفية نص بيضاء</button>
-            <button type="button" class="snap-pill" onclick="insertGreetingNewLine()">↵ سطر جديد</button>
-          </div>
-          <div class="snap-controls-grid">
-            <div class="snap-control-item">
-              <div class="snap-control-label"><span>شكل الخط</span></div>
-              <select id="greetingFontStyle" style="padding:6px 8px; font-size:12px;" onchange="renderGreetingLivePreview()">
-                <option value="cairo_bold">كايرو عريض • Cairo Bold</option>
-                <option value="tajawal_clean">تجوال أنيق • Tajawal</option>
-                <option value="amiri_classic">أميري كلاسيكي • Classic</option>
-                <option value="modern_wide">عصري عريض • Modern Wide</option>
-              </select>
-            </div>
-            <div class="snap-control-item">
-              <div class="snap-control-label"><span>لون الكتابة</span></div>
-              <select id="greetingTextColor" style="padding:6px 8px; font-size:12px;" onchange="renderGreetingLivePreview()">
-                <option value="#ffffff" selected>أبيض • White</option>
-                <option value="#09090b">أسود • Black</option>
-                <option value="#d4af37">ذهبي • Gold</option>
-                <option value="#16a34a">أخضر • Green</option>
-                <option value="#dc2626">أحمر • Red</option>
-                <option value="#0284c7">أزرق • Blue</option>
-              </select>
-            </div>
-            <div class="snap-control-item">
-              <div class="snap-control-label"><span>بين الحروف</span><span id="letterSpacingVal">1px</span></div>
-              <input type="range" id="greetingLetterSpacing" min="0" max="8" step="0.5" value="1" oninput="renderGreetingLivePreview()">
-            </div>
-            <div class="snap-control-item">
-              <div class="snap-control-label"><span>بين الكلمات</span><span id="wordSpacingVal">4px</span></div>
-              <input type="range" id="greetingWordSpacing" min="0" max="20" step="1" value="4" oninput="renderGreetingLivePreview()">
-            </div>
-            <div class="snap-control-item" style="grid-column:1 / -1;">
-              <div class="snap-control-label"><span>الفراغ بين الأسطر</span><span id="lineHeightVal">1.55</span></div>
-              <input type="range" id="greetingLineHeight" min="1.15" max="2.4" step="0.05" value="1.55" oninput="renderGreetingLivePreview()">
-            </div>
-          </div>
-        </div>
-        <div class="snap-preview-stage" id="greetingPreviewStage">
-          <span id="greetingPreviewText" class="snap-styled-text">معاينة التحية على الشاشة</span>
+
+    <div class="greeting-grid">
+      <input type="text" id="waiterGreetingTable" placeholder="طاولة # • Table #">
+      <textarea id="waiterGreetingText" rows="2" placeholder="اكتب التحية هنا • Write greeting here..." oninput="renderWaiterGreetingPreview()"></textarea>
+    </div>
+
+    <div class="bg-pills">
+      <button type="button" class="pill-btn" id="wBgClear" onclick="setWaiterGreetingBg('transparent')">🚫 بدون خلفية نص • No Text BG</button>
+      <button type="button" class="pill-btn active" id="wBgWhite" onclick="setWaiterGreetingBg('white')">⬜ خلفية نص بيضاء • White BG</button>
+      <button type="button" class="pill-btn" onclick="insertWaiterLineBreak()">↵ سطر جديد • New Line</button>
+    </div>
+
+    <div class="controls-grid">
+      <div class="ctrl-box">
+        <div class="ctrl-label">شكل الخط • Font Style</div>
+        <select id="wFontStyle" onchange="renderWaiterGreetingPreview()">
+          <option value="cairo_bold">كايرو عريض • Cairo Bold</option>
+          <option value="tajawal_clean">تجوال أنيق • Tajawal Clean</option>
+          <option value="amiri_classic">أميري كلاسيكي • Amiri Classic</option>
+          <option value="modern_wide">عصري مائل • Modern Italic</option>
+        </select>
+      </div>
+      <div class="ctrl-box">
+        <div class="ctrl-label">لون الكتابة • Text Color</div>
+        <select id="wTextColor" onchange="renderWaiterGreetingPreview()">
+          <option value="#09090b" selected>أسود • Black</option>
+          <option value="#ffffff">أبيض • White</option>
+          <option value="#d4af37">ذهبي • Gold</option>
+          <option value="#16a34a">أخضر • Green</option>
+          <option value="#dc2626">أحمر • Red</option>
+          <option value="#0284c7">أزرق • Blue</option>
+        </select>
+      </div>
+      <div class="ctrl-box">
+        <div class="ctrl-label">بين الحروف • Letter Spacing</div>
+        <div class="range-row">
+          <input type="range" id="wLetterSpacing" min="0" max="10" step="0.5" value="0" oninput="renderWaiterGreetingPreview()">
+          <span id="wLetterSpacingVal" class="range-val">0px</span>
         </div>
       </div>
-      <button type="button" id="submitWaiterGreetingBtn" class="btn btn-primary" style="width:100%;" onclick="sendDirectGreetingToScreen()">
-        📺 إرسال التحية للشاشة الآن • Send Greeting to Screen
-      </button>
-      <div id="waiterSentGreetingsList" class="sent-greetings-box"></div>
-    </div>
-  </div>
-
-  <!-- الإنذار -->
-  <div id="alarmBanner" style="display:none; background:#b91c1c; color:#fff; padding:16px; border-radius:16px; text-align:center; margin-bottom:16px; box-shadow:0 0 24px rgba(220,38,38,0.65);">
-    <div style="font-size:20px; font-weight:900; margin-bottom:4px;">🚨 تنبيه طلب عاجل! • URGENT ALERT! 🚨</div>
-    <div id="alarmCountLabel" style="font-size:12px; font-weight:800; color:#fde047; margin-bottom:6px;"></div>
-    <div id="alarmDetails" style="font-size:16px; font-weight:700; margin-bottom:12px;"></div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button type="button" class="btn" style="background:#fff; color:#dc2626; font-size:15px; font-weight:900; flex:2; padding:12px;" onclick="acknowledgeAllPending()">✔ تم الاستلام • Acknowledge All</button>
-      <button type="button" class="btn btn-dark" style="font-size:13px; flex:1; padding:12px;" onclick="snoozeAlarmBannerLocally()">⏭️ إخفاء مؤقت</button>
-    </div>
-  </div>
-
-  <h3 style="margin:0 0 10px; font-size:16px; color:#e4e4e7;">الطلبات والتنبيهات والتحيات الواردة</h3>
-  <div id="waiterRequestsList" style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;"></div>
-
-  <!-- تقرير وسجل السهرة المقفل -->
-  <div class="card" id="nightReportCard">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-      <div>
-        <h3 style="margin:0; font-size:15px; color:#38bdf8;">📒 تقرير وسجل السهرة • Nightly Table Report</h3>
-        <div style="font-size:11px; color:#a1a1aa; margin-top:2px;">مقفل بكود الأدمن • Protected by Admin Code</div>
+      <div class="ctrl-box">
+        <div class="ctrl-label">بين الكلمات • Word Spacing</div>
+        <div class="range-row">
+          <input type="range" id="wWordSpacing" min="0" max="24" step="1" value="4" oninput="renderWaiterGreetingPreview()">
+          <span id="wWordSpacingVal" class="range-val">4px</span>
+        </div>
       </div>
-      <button type="button" id="lockLogBtn" class="btn btn-dark btn-sm" style="display:none;" onclick="lockOrdersLog()">🔒 قفل السجل</button>
-    </div>
-    <div id="logLockGate" class="log-lock-box">
-      <div style="font-size:13px; font-weight:800; color:#fde68a; margin-bottom:6px;">🔒 السجل مقفل • Log Locked</div>
-      <div style="display:flex; gap:8px; max-width:340px; margin:0 auto;">
-        <input type="password" id="adminLogCodeInput" placeholder="كود الأدمن..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); unlockOrdersLog(); }">
-        <button type="button" class="btn btn-primary btn-sm" onclick="unlockOrdersLog()">🔓 فتح</button>
+      <div class="ctrl-box">
+        <div class="ctrl-label">الفراغ بين الأسطر • Line Height</div>
+        <div class="range-row">
+          <input type="range" id="wLineHeight" min="1.1" max="2.5" step="0.05" value="1.55" oninput="renderWaiterGreetingPreview()">
+          <span id="wLineHeightVal" class="range-val">1.55</span>
+        </div>
       </div>
     </div>
-    <div id="unlockedLogBody" style="display:none;">
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-        <input type="text" id="filterTableSearch" placeholder="بحث طاولة..." style="flex:1; min-width:130px; padding:7px 10px; font-size:12px;" oninput="renderOrdersLog()">
-      </div>
-      <div id="ordersLogContainer" style="display:flex; flex-direction:column; gap:12px;"></div>
-    </div>
-  </div>
-</div>
 
-<!-- نافذة طلبات الطاولة الداخلية: المجموع مخفي من الداخل -->
-<div id="tableOrderModal" class="order-modal-backdrop" role="dialog" aria-modal="true">
-  <div class="order-modal-sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid #27272f; padding-bottom:10px; margin-bottom:12px;">
-      <div>
-        <div style="font-size:11px; color:#a1a1aa; font-weight:700;">تكوين أوردر • NEW ORDER</div>
-        <h3 style="margin:2px 0 0; font-size:17px; color:#d4af37;">طاولة • Table <span id="modalTableBadge">#---</span></h3>
-      </div>
-      <button type="button" class="btn btn-dark btn-sm" onclick="closeTableOrderModal()">✕ رجوع</button>
+    <div class="preview-stage">
+      <span id="waiterGreetingPreviewText" class="preview-text">Welcome • أهلاً بك</span>
     </div>
 
-    <div id="modalCustomTableBox" style="display:none; margin-bottom:10px;">
-      <label style="font-size:12px; color:#cbd5e1; font-weight:700; display:block; margin-bottom:4px;">رقم الطاولة</label>
-      <input type="text" id="orderCustomTableInput" placeholder="مثال: 14 أو VIP2" oninput="updateModalTableBadge()">
-    </div>
-
-    <div style="margin-bottom:8px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px;">
-        <span style="font-size:12px; color:#cbd5e1; font-weight:700;">اختر الأصناف:</span>
-        <input type="text" id="menuSearchInput" placeholder="بحث صنف..." style="width:150px; padding:5px 10px; font-size:12px;" oninput="renderMenuGrid()">
-      </div>
-      <div id="menuCategoryTabs" class="cat-tabs"></div>
-      <div id="menuItemsGrid" class="menu-grid"></div>
-    </div>
-
-    <div class="cart-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <span style="font-size:13px; font-weight:800; color:#d4af37;">🛒 السلة • Cart (<strong id="cartTotalQty">0</strong>)</span>
-        <button type="button" class="btn btn-dark btn-sm" onclick="clearOrderDraft()">تفريغ</button>
-      </div>
-      <!-- المجموع مخفي من الداخل عمداً -->
-      <div id="cartTotalPrice" class="hide-inside-total">0</div>
-      <div id="selectedCartList" style="font-size:12px; color:#a1a1aa;">لم يتم اختيار أي صنف بعد.</div>
-    </div>
-
-    <div style="margin:10px 0 12px;">
-      <label style="font-size:12px; color:#cbd5e1; font-weight:700; display:block; margin-bottom:4px;">ملاحظات للبار أو الكاشير (اختياري)</label>
-      <input type="text" id="orderNotesInput" placeholder="مثال: بدون ثلج...">
-    </div>
-
-    <button type="button" id="submitOrderBtn" class="btn btn-primary" style="width:100%; padding:14px; font-size:15px;" onclick="submitNewOrder()">
-      🚀 إرسال الأوردر والعودة للطاولات
+    <button type="button" class="btn btn-primary" style="width:100%; padding:11px; font-size:14px;" onclick="sendWaiterGreeting()">
+      📺 إرسال التحية للشاشة • Send Greeting
     </button>
   </div>
 </div>
 
-<div id="toastBanner" class="toast-banner"></div>
+<!-- مودال الأوردرات -->
+<div id="ordersModal" class="modal-backdrop" onclick="if(event.target===this) closeOrdersModal()">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div>
+        <h3 class="gold" style="margin:0;" id="ordersModalTitle">أوردرات الطاولة</h3>
+        <div style="font-size:12px; color:#a1a1aa;" id="ordersModalMeta"></div>
+      </div>
+      <button class="btn btn-dark" onclick="closeOrdersModal()">✕ إغلاق</button>
+    </div>
+
+    <div id="mainCategoriesRow" class="pills-row"></div>
+    <div id="subgroupsRow" class="pills-row" style="display:none;"></div>
+    <div id="mixersRow" class="pills-row" style="display:none;"></div>
+    <div id="menuItemsGrid" class="items-grid"></div>
+
+    <div style="margin-top:14px; border-top:1px solid #27272f; padding-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div id="cartSummary" style="font-size:13px; font-weight:800; color:#fde047;">السلة فارغة</div>
+      <button class="btn btn-primary" onclick="submitOrdersCart()">✅ إرسال الأوردرات</button>
+    </div>
+  </div>
+</div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-  const PHANTOM_ROOM = 'phantom_bookings_headwaiter_sandbox_v1';
-  // تم عزل القاعدة بالكامل على مشروع phantom-bookings المستقل
+  const PHANTOM_ROOM = 'phantom_bookings_door_sandbox_v1';
   const FIREBASE_CONFIG = { databaseURL: 'https://phantom-bookings-default-rtdb.firebaseio.com' };
   if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
   const fbDb = firebase.database();
   const fbRoomRef = fbDb.ref('phantom_club_state');
+  const bc = new BroadcastChannel(PHANTOM_ROOM);
 
-  const ALLOWED_CATEGORIES = [
-    'كاسات • Glasses',
-    'بوتل • Bottles',
-    'شوتات • Shots'
+  const BOTTLES_SUBGROUPS = {
+    vodka: { label: '🍾 بطلات فودكا', mixers: ['الكل', 'ريد بول', 'صودا / ليمون', 'عصير برتقال', 'توت / كرانبيري'], items: [
+      { id: 'bv1', name: 'Grey Goose 70cl', mixer: 'ريد بول', price: 1100 },
+      { id: 'bv2', name: 'Belvedere 70cl', mixer: 'صودا / ليمون', price: 1050 },
+      { id: 'bv3', name: 'Cîroc 70cl', mixer: 'توت / كرانبيري', price: 950 }
+    ]},
+    whisky: { label: '🥃 بطلات ويسكي', mixers: ['الكل', 'كولا', 'ماء / ثلج', 'جينجر إيل'], items: [
+      { id: 'bw1', name: 'Macallan 12Y 70cl', mixer: 'ماء / ثلج', price: 1450 },
+      { id: 'bw2', name: 'Chivas 18Y 70cl', mixer: 'كولا', price: 1350 }
+    ]},
+    gin: { label: '🍸 بطلات جين', mixers: ['الكل', 'تونيك', 'صودا / ليمون', 'توت'], items: [
+      { id: 'bg1', name: 'Hendrick’s 70cl', mixer: 'تونيك', price: 1050 },
+      { id: 'bg2', name: 'Tanqueray No.10 70cl', mixer: 'صودا / ليمون', price: 1000 }
+    ]},
+    tequila: { label: '🌵 بطلات تكيلا', mixers: ['الكل', 'صودا / ليمون', 'عصير برتقال', 'توت / كرانبيري'], items: [
+      { id: 'bt1', name: 'Don Julio Blanco 70cl', mixer: 'صودا / ليمون', price: 1300 },
+      { id: 'bt2', name: 'Casamigos Reposado 70cl', mixer: 'عصير برتقال', price: 1400 }
+    ]}
+  };
+
+  const GLASS_SUBGROUPS = {
+    vodka: { label: '🍸 فودكا', mixers: ['الكل', 'ريد بول', 'صودا / ليمون', 'عصير برتقال', 'توت / كرانبيري'], items: [
+      { id: 'v1', name: 'Grey Goose Glass', mixer: 'ريد بول', price: 95 },
+      { id: 'v2', name: 'Belvedere Glass', mixer: 'صودا / ليمون', price: 90 }
+    ]},
+    whisky: { label: '🥃 ويسكي', mixers: ['الكل', 'كولا', 'ماء / ثلج', 'جينجر إيل'], items: [
+      { id: 'w1', name: 'Glenfiddich 12Y Glass', mixer: 'ماء / ثلج', price: 95 },
+      { id: 'w2', name: 'Chivas 18Y Glass', mixer: 'كولا', price: 120 }
+    ]},
+    cocktail: { label: '🍹 كوكتيل', mixers: ['الكل', 'كلاسيك', 'سبيشال'], items: [
+      { id: 'c1', name: 'Pornstar Martini', mixer: 'سبيشال', price: 85 },
+      { id: 'c2', name: 'Mojito Classic', mixer: 'كلاسيك', price: 65 }
+    ]},
+    soft: { label: '🥤 سوفت درينك', mixers: ['الكل', 'غازيات', 'عصائر / طاقة'], items: [
+      { id: 's1', name: 'Coca-Cola / Zero', mixer: 'غازيات', price: 25 },
+      { id: 's2', name: 'Red Bull Can', mixer: 'عصائر / طاقة', price: 40 }
+    ]}
+  };
+
+  const MAIN_CATEGORIES = [
+    { id: 'bottles', label: '🍾 البطلات' },
+    { id: 'glasses', label: '🥂 الكاسات' },
+    { id: 'shisha', label: '💨 أرجيلة' },
+    { id: 'food', label: '🍽️ طعام' }
   ];
 
-  const BILINGUAL_WAITER_NAMES = {
-    'W1': 'Amira • أميرة', 'W2': 'Hussen • حسين', 'W3': 'Haydar Mahmoud • حيدر محمود',
-    'W4': 'Vina • فينا', 'W5': 'Nada • ندى', 'W6': 'Samara • سمارة',
-    'W7': 'Adel • عادل', 'W8': 'Makdeis • مقديس', 'W9': 'Haidar • حيدر',
-    'W10': 'Rita • ريتا', 'W11': 'Somar • سومر', 'W12': 'Karim • كريم',
-    'FW1': 'Abeba • أبيبا (Free)', 'FW2': 'Zinat • زينات (Free)', 'FW3': 'Abel • أبل (Free)',
-    'FW4': 'Mahi • ماهي (Free)', 'FW5': 'Salam • سلام (Free)'
+  const EXTRA_ITEMS = {
+    shisha: [{ id: 'sh1', name: 'أرجيلة تفاحتين', price: 130 }],
+    food: [{ id: 'f1', name: 'تشكيلة مقبلات', price: 90 }]
   };
 
-  const DEFAULT_MENU_ITEMS = {
-    'G_VODKA_PINE': { id: 'G_VODKA_PINE', name: 'فودكا أناناس • Vodka Pineapple', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_VODKA_CRAN': { id: 'G_VODKA_CRAN', name: 'فودكا كرامبري • Vodka Cranberry', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_VODKA_RB': { id: 'G_VODKA_RB', name: 'فودكا ريد بول • Vodka Red Bull', category: 'كاسات • Glasses', price: 55, active: true },
-    'G_WHISKY_COLA': { id: 'G_WHISKY_COLA', name: 'ويسكي كولا • Whisky Cola', category: 'كاسات • Glasses', price: 50, active: true },
-    'G_7UP': { id: 'G_7UP', name: 'سفن أب • 7UP', category: 'كاسات • Glasses', price: 15, active: true },
-    'B_ABSOLUT': { id: 'B_ABSOLUT', name: 'أبسولوت • Absolut', category: 'بوتل • Bottles', price: 800, active: true },
-    'B_GREY_GOOSE_75': { id: 'B_GREY_GOOSE_75', name: 'غري غوز • Grey Goose', category: 'بوتل • Bottles', price: 1000, active: true },
-    'B_BLACK_LABEL': { id: 'B_BLACK_LABEL', name: 'بلاك لايبل • Black Label', category: 'بوتل • Bottles', price: 1000, active: true },
-    'S_TEQUILA': { id: 'S_TEQUILA', name: 'تيكيلا • Tequila', category: 'شوتات • Shots', price: 0, active: true },
-    'S_SAMBUCA': { id: 'S_SAMBUCA', name: 'سامبوكا • Sambuca', category: 'شوتات • Shots', price: 0, active: true },
-    'S_B52': { id: 'S_B52', name: 'B52 • بي 52', category: 'شوتات • Shots', price: 0, active: true }
+  const FONT_MAP = {
+    cairo_bold: { fontFamily: "'Cairo', sans-serif", fontWeight: '900', fontStyle: 'normal' },
+    tajawal_clean: { fontFamily: "'Tajawal', sans-serif", fontWeight: '700', fontStyle: 'normal' },
+    amiri_classic: { fontFamily: "'Amiri', serif", fontWeight: '700', fontStyle: 'normal' },
+    modern_wide: { fontFamily: "'Cairo', sans-serif", fontWeight: '800', fontStyle: 'italic' }
   };
 
-  function safeStorageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function safeStorageSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  function safeStorageRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
-  function normalizeTableId(raw) { return String(raw == null ? '' : raw).trim().toUpperCase(); }
-  function escapeHtml(str) {
-    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-  function compareTableIds(a, b) {
-    const ka = normalizeTableId(a), kb = normalizeTableId(b);
-    const na = Number(ka), nb = Number(kb);
-    if (!isNaN(na) && String(na) === ka && !isNaN(nb) && String(nb) === kb) return na - nb;
-    return ka.localeCompare(kb, 'en', { numeric: true });
-  }
-  function getUAEDateObj() {
-    const now = new Date(), utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-    return new Date(utc + (3600000 * 4));
-  }
-  function getCurrentNightKey() {
-    const uae = getUAEDateObj(), mins = uae.getHours() * 60 + uae.getMinutes(), shift = new Date(uae.getTime());
-    if (mins < 210) shift.setDate(shift.getDate() - 1);
-    return `${shift.getFullYear()}-${String(shift.getMonth() + 1).padStart(2, '0')}-${String(shift.getDate()).padStart(2, '0')}`;
-  }
-  function getUAETimeString() {
-    return getUAEDateObj().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-  }
+  let state = { tables: {}, sections: {}, greetings: {}, screenWaiterChats: {} };
+  let currentFilter = 'all';
+  let activeTableId = null, activeMainCat = 'bottles', activeSubGroup = 'vodka', activeMixer = 'الكل', cart = {};
+  let justOpenedTables = new Set();
+  let initialLoadDone = false;
+  let waiterBgMode = 'white';
+  let waiterPreviewExpanded = false;
 
-  window.PhantomState = {
-    settings: { adminPin: '0000', waiterPin: '9999' },
-    waiters: {}, sections: {}, tables: {}, menuItems: { ...DEFAULT_MENU_ITEMS },
-    posOrders: {}, requests: {}, greetings: {}, screenAlerts: {}, screenWaiterChats: {}
-  };
-
-  function saveLocal() { safeStorageSet(PHANTOM_ROOM, JSON.stringify(window.PhantomState)); }
-  function fbSetItem(col, key, val) { fbRoomRef.child(col).child(String(key)).set(val).catch(() => {}); }
-  function fbPatchItem(col, key, patch) { fbRoomRef.child(col).child(String(key)).update(patch).catch(() => {}); }
-
-  function mapToAllowedCategory(rawCat) {
-    const s = String(rawCat || '').toLowerCase();
-    if (s.includes('بوتل') || s.includes('بطل') || s.includes('bottle')) return 'بوتل • Bottles';
-    if (s.includes('شوت') || s.includes('shot')) return 'شوتات • Shots';
-    return 'كاسات • Glasses';
-  }
-
-  // متابعة تنبيهات فتح الطاولات من الباب (syntheticActivationAlerts)
-  let syntheticActivationAlerts = {};
-  let knownTableStatuses = {};
-  let acknowledgedTableAlertKeys = new Set();
-
-  function isTableOpenedStatus(val) {
-    const s = String(val || '').toLowerCase();
-    return ['active', 'open', 'opened', 'occupied', 'busy', 'activated', 'true'].includes(s);
-  }
-
-  function syncTableActivationsFromState() {
-    const myTables = new Set(getTablesForWaiter(assignedWaiterId).map(t => normalizeTableId(t.table)));
-    const tablesObj = window.PhantomState.tables || {};
-    Object.entries(tablesObj).forEach(([rawKey, tObj]) => {
-      if (!tObj || typeof tObj !== 'object') return;
-      const tId = normalizeTableId(tObj.table || rawKey);
-      const currStatus = String(tObj.status || 'idle').toLowerCase();
-      const prevStatus = knownTableStatuses[tId];
-      knownTableStatuses[tId] = currStatus;
-
-      const belongsToMe = myTables.has(tId) || String(tObj.waiterId || '') === String(assignedWaiterId);
-      if (!belongsToMe) return;
-
-      const alertKey = `TBL_ACT_${tId}_${tObj.openedAt || tObj.updatedAt || 'active'}`;
-      if (isTableOpenedStatus(currStatus) && !isTableOpenedStatus(prevStatus) && !acknowledgedTableAlertKeys.has(alertKey)) {
-        syntheticActivationAlerts[alertKey] = {
-          id: alertKey,
-          table: tId,
-          waiterId: assignedWaiterId,
-          text: `🟢 تم فتح/تفعيل الطاولة #${tId} من صفحة الباب`,
-          status: 'pending',
-          isSynthetic: true,
-          createdAt: Date.now(),
-          timeStr: getUAETimeString()
-        };
-      }
-      if (!isTableOpenedStatus(currStatus) && syntheticActivationAlerts[alertKey]) {
-        delete syntheticActivationAlerts[alertKey];
-      }
-    });
-  }
-
-  fbRoomRef.on('value', (snap) => {
-    const remote = snap.val();
-    if (remote && typeof remote === 'object') {
-      if (remote.settings) Object.assign(window.PhantomState.settings, remote.settings);
-      if (remote.waiters) window.PhantomState.waiters = remote.waiters;
-      if (remote.sections) window.PhantomState.sections = remote.sections;
-      window.PhantomState.tables = remote.tables || {};
-      window.PhantomState.requests = remote.requests || {};
-      window.PhantomState.greetings = remote.greetings || {};
-      window.PhantomState.screenAlerts = remote.screenAlerts || {};
-      window.PhantomState.screenWaiterChats = remote.screenWaiterChats || {};
-      window.PhantomState.posOrders = remote.posOrders || {};
-      if (remote.menuItems && Object.keys(remote.menuItems).length > 0) {
-        const merged = { ...DEFAULT_MENU_ITEMS };
-        Object.entries(remote.menuItems).forEach(([id, it]) => {
-          if (!it) return;
-          merged[id] = { ...it, id, category: mapToAllowedCategory(it.category) };
-        });
-        window.PhantomState.menuItems = merged;
-      }
-      saveLocal();
-    }
-    if (typeof window.onPhantomUpdate === 'function') window.onPhantomUpdate();
-  });
-
-  let assignedWaiterId = safeStorageGet('phantom_kiosk_waiter_id') || '';
-  let selectedCategory = 'كاسات • Glasses';
-  let orderCart = {};
-  let activeModalTable = '';
-  let isSubmittingOrder = false;
-  let isLogUnlocked = false;
-  let currentGreetingBgMode = 'transparent';
-  let editingWaiterGreetingId = null;
-  let isWaiterGreetingStyleExpanded = false;
-  let wakeLockSentinel = null, alarmInterval = null, alarmPlayer = null, alarmWavUrl = '', safariAudioUnlocked = false, isAudioPlaying = false;
-  let snoozedAlertIds = new Set();
-
-  function formatWaiterLabel(wId, fallbackName = '') {
-    const key = String(wId || '');
-    if (BILINGUAL_WAITER_NAMES[key]) return BILINGUAL_WAITER_NAMES[key];
-    const wObj = (window.PhantomState.waiters || {})[key];
-    return (wObj && wObj.name) ? wObj.name : (fallbackName || key || '---');
-  }
-
+  function normId(v) { return String(v == null ? '' : v).trim().toUpperCase(); }
+  function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function showToast(msg) {
-    const el = document.getElementById('toastBanner');
-    if (!el) return;
-    el.innerText = msg;
-    el.style.display = 'block';
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
+    const el = document.getElementById('waiterToast');
+    el.innerText = msg; el.style.display = 'block';
+    clearTimeout(window._t); window._t = setTimeout(() => el.style.display = 'none', 3000);
   }
 
-  function getTableOrdersTotal(tableId) {
-    const norm = normalizeTableId(tableId);
-    const nightKey = getCurrentNightKey();
-    return Object.values(window.PhantomState.posOrders || {})
-      .filter(o => o && (!o.nightKey || o.nightKey === nightKey) && normalizeTableId(o.table) === norm)
-      .reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
+  function getTableMode(tObj) {
+    const m = String(tObj?.sessionMode || '').toLowerCase();
+    if (m === 'free' || tObj?.isFree === true) return 'free';
+    if (m === 'drinks' || m === 'drink') return 'drinks';
+    return 'paid';
   }
 
-  function getTableOrdersCount(tableId) {
-    const norm = normalizeTableId(tableId);
-    const nightKey = getCurrentNightKey();
-    return Object.values(window.PhantomState.posOrders || {})
-      .filter(o => o && (!o.nightKey || o.nightKey === nightKey) && normalizeTableId(o.table) === norm).length;
+  function formatPriceLabel(tObj) {
+    const mode = getTableMode(tObj);
+    if (mode === 'free') return 'فري • FREE';
+    if (mode === 'drinks') return 'ع مشاريب • By Order';
+    const p = Number(tObj?.tablePrice || tObj?.price || 0);
+    return p > 0 ? `السعر: ${p} AED` : 'مدفوعة (بدون سعر محدد)';
   }
 
-  function getTablesForWaiter(wId) {
-    const result = [], seen = new Set();
-    Object.values(window.PhantomState.sections || {}).forEach(sec => {
-      if (!sec || sec.active === false || String(sec.waiterId || '') !== String(wId)) return;
-      (sec.tables || []).forEach(t => {
-        const k = normalizeTableId(t);
-        if (!k || seen.has(k)) return;
-        seen.add(k);
-        const tObj = (window.PhantomState.tables || {})[k] || {};
-        result.push({ table: k, sectionName: sec.name || 'Section', status: tObj.status || 'idle', paymentNote: tObj.paymentNote || '' });
-      });
+  function getAllTables() {
+    const set = new Set();
+    Object.values(state.sections || {}).forEach(sec => {
+      if (sec && sec.active !== false) (sec.tables || []).forEach(t => { const k = normId(t); if (k) set.add(k); });
     });
-    if (!result.length) {
-      ['1','2','3','4','5','6'].forEach(k => result.push({ table: k, sectionName: 'Default', status: 'idle', paymentNote: '' }));
-    }
-    return result.sort((a, b) => compareTableIds(a.table, b.table));
+    Object.keys(state.tables || {}).forEach(k => { const n = normId(k); if (n) set.add(n); });
+    if (!set.size) ['1','2','3','4','5','6','7','8'].forEach(x => set.add(x));
+    return [...set].sort((a, b) => Number(a) - Number(b) || a.localeCompare(b));
   }
 
-  function openTableOrderModal(tableId) {
-    activeModalTable = normalizeTableId(tableId);
-    orderCart = {};
-    selectedCategory = 'كاسات • Glasses';
-    const customBox = document.getElementById('modalCustomTableBox');
-    const customInp = document.getElementById('orderCustomTableInput');
-    if (activeModalTable) { customBox.style.display = 'none'; customInp.value = activeModalTable; }
-    else { customBox.style.display = 'block'; customInp.value = ''; }
-    document.getElementById('orderNotesInput').value = '';
-    updateModalTableBadge();
-    renderMenuUI();
-    document.getElementById('tableOrderModal').classList.add('open');
-  }
+  function setFilter(f) { currentFilter = f; renderTables(); }
 
-  function closeTableOrderModal() {
-    document.getElementById('tableOrderModal').classList.remove('open');
-    activeModalTable = '';
-    orderCart = {};
-  }
+  function renderTables() {
+    const grid = document.getElementById('waiterTablesGrid');
+    const all = getAllTables();
+    const openCount = all.filter(t => state.tables?.[t]?.status === 'active').length;
+    document.getElementById('tablesSummary').innerText = `المفتوحة: ${openCount} / الإجمالي: ${all.length}`;
 
-  function updateModalTableBadge() {
-    const val = activeModalTable || normalizeTableId(document.getElementById('orderCustomTableInput').value);
-    document.getElementById('modalTableBadge').innerText = val ? `#${val}` : '#---';
-  }
-
-  function renderMenuUI() {
-    const tabs = document.getElementById('menuCategoryTabs');
-    tabs.innerHTML = ALLOWED_CATEGORIES.map(cat => `
-      <button type="button" class="cat-tab ${selectedCategory === cat ? 'active' : ''}" onclick="selectCategory('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>
-    `).join('');
-    renderMenuGrid();
-    renderCartUI();
-  }
-
-  function selectCategory(cat) {
-    if (!ALLOWED_CATEGORIES.includes(cat)) return;
-    selectedCategory = cat;
-    renderMenuUI();
-  }
-
-  function renderMenuGrid() {
-    const grid = document.getElementById('menuItemsGrid');
-    const q = (document.getElementById('menuSearchInput')?.value || '').trim().toLowerCase();
-    const list = Object.values(window.PhantomState.menuItems || {}).filter(it => {
-      if (!it || it.active === false) return false;
-      if (mapToAllowedCategory(it.category) !== selectedCategory) return false;
-      if (q && !String(it.name || '').toLowerCase().includes(q)) return false;
+    const list = all.filter(t => {
+      const isOpen = state.tables?.[t]?.status === 'active';
+      if (currentFilter === 'open') return isOpen;
+      if (currentFilter === 'locked') return !isOpen;
       return true;
     });
-    grid.innerHTML = list.map(it => {
-      const qty = orderCart[it.id] ? orderCart[it.id].qty : 0;
+
+    grid.innerHTML = list.map(t => {
+      const obj = state.tables?.[t] || {};
+      const isOpen = obj.status === 'active';
+      const mode = getTableMode(obj);
+      const cls = !isOpen ? 'locked' : (mode === 'free' ? 'open-free' : (mode === 'drinks' ? 'open-drinks' : 'open-paid'));
+      const pulse = justOpenedTables.has(t) ? 'just-opened' : '';
+      const note = String(obj.paymentNote || '').trim();
+
       return `
-        <button type="button" class="menu-item-btn ${qty > 0 ? 'in-cart' : ''}" onclick="addCartItem('${escapeHtml(it.id)}')">
-          ${qty > 0 ? `<span class="cart-qty-pill">${qty}x</span>` : ''}
-          <div style="font-size:13px; font-weight:800;">${escapeHtml(it.name)}</div>
-          <div style="font-size:11px; color:#d4af37;">${Number(it.price) > 0 ? `${Number(it.price)} AED` : '0 AED'}</div>
-        </button>
-      `;
-    }).join('') || '<div style="grid-column:1/-1; text-align:center; color:#71717a;">لا توجد أصناف</div>';
-  }
-
-  function addCartItem(id) {
-    const it = (window.PhantomState.menuItems || {})[id];
-    if (!it) return;
-    if (!orderCart[id]) orderCart[id] = { id, name: it.name, price: Number(it.price) || 0, qty: 1 };
-    else orderCart[id].qty += 1;
-    renderCartUI(); renderMenuGrid();
-  }
-
-  function changeCartQty(id, delta) {
-    if (!orderCart[id]) return;
-    orderCart[id].qty += delta;
-    if (orderCart[id].qty <= 0) delete orderCart[id];
-    renderCartUI(); renderMenuGrid();
-  }
-
-  function clearOrderDraft() {
-    orderCart = {};
-    renderCartUI(); renderMenuGrid();
-  }
-
-  function renderCartUI() {
-    const entries = Object.values(orderCart);
-    const totalQty = entries.reduce((s, x) => s + (x.qty || 0), 0);
-    const totalPrice = entries.reduce((s, x) => s + (Number(x.price) || 0) * (x.qty || 0), 0);
-    document.getElementById('cartTotalQty').innerText = String(totalQty);
-    document.getElementById('cartTotalPrice').innerText = String(totalPrice);
-    const box = document.getElementById('selectedCartList');
-    if (!entries.length) { box.innerHTML = 'لم يتم اختيار أي صنف بعد.'; return; }
-    box.innerHTML = entries.map(x => `
-      <div class="cart-row">
-        <strong>${escapeHtml(x.name)}</strong>
-        <div class="qty-ctrl">
-          <button type="button" class="qty-btn" onclick="changeCartQty('${escapeHtml(x.id)}', -1)">-</button>
-          <span style="font-weight:900; min-width:20px; text-align:center; color:#d4af37;">${x.qty}</span>
-          <button type="button" class="qty-btn" onclick="changeCartQty('${escapeHtml(x.id)}', 1)">+</button>
-        </div>
-      </div>
-    `).join('');
-  }
-
-  async function submitNewOrder() {
-    if (isSubmittingOrder) return;
-    const tableId = activeModalTable || normalizeTableId(document.getElementById('orderCustomTableInput').value);
-    const entries = Object.values(orderCart);
-    if (!tableId) return alert('حدد رقم الطاولة');
-    if (!entries.length) return alert('اختر صنفاً واحداً على الأقل');
-
-    isSubmittingOrder = true;
-    const btn = document.getElementById('submitOrderBtn');
-    btn.disabled = true;
-
-    try {
-      const nightKey = getCurrentNightKey();
-      const totalAmount = entries.reduce((s, x) => s + (Number(x.price) || 0) * (x.qty || 0), 0);
-      const itemsText = entries.map(x => `${x.qty}x ${x.name}`).join('\n');
-      const notes = (document.getElementById('orderNotesInput').value || '').trim();
-      const existingNums = Object.values(window.PhantomState.posOrders || {}).filter(o => o && o.nightKey === nightKey).map(o => Number(o.serialNum) || 0);
-      const serialNum = (existingNums.length ? Math.max(...existingNums) : 0) + 1;
-      const id = 'ORD_' + Date.now();
-
-      const orderObj = {
-        id, serialNum, nightKey, table: tableId,
-        waiterId: assignedWaiterId, waiterName: formatWaiterLabel(assignedWaiterId),
-        items: entries, itemsText, totalAmount, notes,
-        timeStr: getUAETimeString(), createdAt: Date.now(), printedCount: 0, enteredInOmega: false
-      };
-
-      window.PhantomState.posOrders[id] = orderObj;
-      await fbRoomRef.child('posOrders').child(id).set(orderObj);
-      saveLocal();
-      closeTableOrderModal();
-      window.onPhantomUpdate();
-      showToast(`🚀 تم إرسال الأوردر #${String(serialNum).padStart(3, '0')} للطاولة #${tableId}`);
-    } catch (e) {
-      alert('تعذر إرسال الأوردر');
-    } finally {
-      isSubmittingOrder = false;
-      btn.disabled = false;
-    }
-  }
-
-  function unlockOrdersLog() {
-    const code = (document.getElementById('adminLogCodeInput').value || '').trim();
-    const expected = String((window.PhantomState.settings || {}).adminPin || '0000').trim();
-    if (code !== expected) return alert('كود الأدمن غير صحيح');
-    isLogUnlocked = true;
-    document.getElementById('adminLogCodeInput').value = '';
-    updateLogLockUI();
-    renderOrdersLog();
-  }
-  function lockOrdersLog() { isLogUnlocked = false; updateLogLockUI(); }
-  function updateLogLockUI() {
-    document.getElementById('logLockGate').style.display = isLogUnlocked ? 'none' : 'block';
-    document.getElementById('unlockedLogBody').style.display = isLogUnlocked ? 'block' : 'none';
-    document.getElementById('lockLogBtn').style.display = isLogUnlocked ? 'inline-flex' : 'none';
-  }
-  function renderOrdersLog() {
-    if (!isLogUnlocked) return;
-    const nightKey = getCurrentNightKey();
-    const q = normalizeTableId(document.getElementById('filterTableSearch').value || '');
-    const list = Object.values(window.PhantomState.posOrders || {})
-      .filter(o => o && (!o.nightKey || o.nightKey === nightKey) && (!q || normalizeTableId(o.table).includes(q)))
-      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-    document.getElementById('ordersLogContainer').innerHTML = list.map(o => `
-      <div class="table-report-card">
-        <div style="display:flex; justify-content:space-between;">
-          <strong class="gold">#${String(o.serialNum || 1).padStart(3, '0')} • Table #${escapeHtml(o.table)}</strong>
-          <span style="font-size:12px; color:#4ade80; font-weight:800;">${Number(o.totalAmount) || 0} AED</span>
-        </div>
-        <div class="order-entry-row" style="margin-top:6px;">
-          <div style="white-space:pre-wrap; font-size:12.5px;">${escapeHtml(o.itemsText || '')}</div>
-        </div>
-      </div>
-    `).join('') || '<div style="text-align:center; color:#71717a;">لا توجد أوردرات</div>';
-  }
-
-  function toggleWaiterGreetingSize() { isWaiterGreetingStyleExpanded = !isWaiterGreetingStyleExpanded; const b = document.getElementById('waiterGreetingStyleOptions'); b.classList.toggle('is-expanded', isWaiterGreetingStyleExpanded); b.classList.toggle('is-collapsed', !isWaiterGreetingStyleExpanded); }
-  function setGreetingBgMode(m) { currentGreetingBgMode = m === 'white' ? 'white' : 'transparent'; document.getElementById('bgPillWhite')?.classList.toggle('active', currentGreetingBgMode === 'white'); document.getElementById('bgPillClear')?.classList.toggle('active', currentGreetingBgMode === 'transparent'); renderGreetingLivePreview(); }
-  function insertGreetingNewLine() { const el = document.getElementById('directGreetingInput'); el.value += '\n'; el.focus(); renderGreetingLivePreview(); }
-  function cancelWaiterGreetingEdit() { editingWaiterGreetingId = null; document.getElementById('directGreetingInput').value = ''; document.getElementById('cancelWaiterGreetingEditBtn').style.display = 'none'; renderGreetingLivePreview(); }
-  function renderGreetingLivePreview() {
-    const raw = (document.getElementById('directGreetingInput')?.value || '').trim();
-    const el = document.getElementById('greetingPreviewText');
-    if (!el) return;
-    el.textContent = raw || 'معاينة التحية على الشاشة';
-    el.style.color = currentGreetingBgMode === 'white' ? '#09090b' : (document.getElementById('greetingTextColor')?.value || '#ffffff');
-    el.style.backgroundColor = currentGreetingBgMode === 'white' ? '#ffffff' : 'transparent';
-  }
-  function sendDirectGreetingToScreen() {
-    const tableId = normalizeTableId(document.getElementById('directGreetingTableSelect').value);
-    const text = (document.getElementById('directGreetingInput').value || '').trim();
-    if (!tableId || !text) return alert('اختر الطاولة واكتب التحية');
-    const id = editingWaiterGreetingId || ('GR_' + Date.now());
-    const gr = { id, table: tableId, text, waiterId: assignedWaiterId, status: 'approved', createdAt: Date.now(), timeStr: getUAETimeString(), edited: Boolean(editingWaiterGreetingId) };
-    window.PhantomState.greetings[id] = gr;
-    fbSetItem('greetings', id, gr); saveLocal();
-    cancelWaiterGreetingEdit(); window.onPhantomUpdate();
-    showToast('📺 تم إرسال التحية للشاشة');
-  }
-  function renderWaiterSentGreetings() {
-    const box = document.getElementById('waiterSentGreetingsList');
-    const list = Object.values(window.PhantomState.greetings || {}).filter(g => g && String(g.waiterId) === String(assignedWaiterId)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 5);
-    box.innerHTML = list.map(g => `<div class="sent-greeting-card"><div class="sent-greeting-meta">طاولة #${escapeHtml(g.table)} • ${escapeHtml(g.timeStr || '')}</div><div class="sent-greeting-text">${escapeHtml(g.text)}</div></div>`).join('');
-  }
-
-  function playBeep() {
-    if (isAudioPlaying) return; isAudioPlaying = true; setTimeout(() => { isAudioPlaying = false; }, 650);
-    try {
-      if (!alarmWavUrl) {
-        const sr = 22050, n = Math.floor(sr * 0.4), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
-        const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-        w(0,'RIFF'); v.setUint32(4,36+n*2,true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,n*2,true);
-        for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, (Math.sin(2 * Math.PI * (i < n/2 ? 920 : 620) * i / sr) >= 0 ? 0.8 : -0.8) * 32767, true);
-        let b = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.byteLength; i++) b += String.fromCharCode(u[i]);
-        alarmWavUrl = 'data:audio/wav;base64,' + btoa(b);
-      }
-      if (!alarmPlayer) alarmPlayer = new Audio(alarmWavUrl);
-      alarmPlayer.currentTime = 0; alarmPlayer.play().catch(() => {});
-    } catch (e) {}
-  }
-  function testAlarmSoundNow() { safariAudioUnlocked = true; document.getElementById('audioReadyStatus').innerText = '🔊 الصوت جاهز • Audio Armed'; playBeep(); }
-  async function enableAudioAndAlerts(showConfirm) {
-    try { if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); } catch (e) {}
-    try { if ('wakeLock' in navigator) wakeLockSentinel = await navigator.wakeLock.request('screen'); } catch (e) {}
-    if (showConfirm) alert('تم التفعيل');
-  }
-  function lockDeviceToWaiter() {
-    const sel = document.getElementById('deviceWaiterSelect');
-    assignedWaiterId = sel.value || 'W1';
-    safeStorageSet('phantom_kiosk_waiter_id', assignedWaiterId);
-    window.onPhantomUpdate();
-  }
-  function changeWaiterPrompt() {
-    const pin = prompt('رمز المشرف (9999):');
-    if (pin === (window.PhantomState.settings.waiterPin || '9999')) { assignedWaiterId = ''; safeStorageRemove('phantom_kiosk_waiter_id'); window.onPhantomUpdate(); }
-  }
-  function acknowledgeRequest(id) {
-    if (syntheticActivationAlerts[id]) {
-      acknowledgedTableAlertKeys.add(id);
-      delete syntheticActivationAlerts[id];
-      window.onPhantomUpdate();
-      return;
-    }
-    if (window.PhantomState.requests[id]) {
-      window.PhantomState.requests[id].status = 'done';
-      fbPatchItem('requests', id, { status: 'done' });
-      window.onPhantomUpdate();
-    }
-  }
-  function acknowledgeAllPending() {
-    snoozedAlertIds.clear();
-    Object.keys(syntheticActivationAlerts).forEach(k => {
-      acknowledgedTableAlertKeys.add(k);
-      delete syntheticActivationAlerts[k];
-    });
-    Object.values(window.PhantomState.requests || {}).forEach(r => {
-      if (r && r.status === 'pending' && String(r.waiterId) === String(assignedWaiterId)) acknowledgeRequest(r.id);
-    });
-    document.getElementById('alarmBanner').style.display = 'none';
-    window.onPhantomUpdate();
-  }
-  function snoozeAlarmBannerLocally() {
-    Object.keys(syntheticActivationAlerts).forEach(k => snoozedAlertIds.add(k));
-    Object.values(window.PhantomState.requests || {}).forEach(r => { if (r && r.status === 'pending') snoozedAlertIds.add(r.id); });
-    document.getElementById('alarmBanner').style.display = 'none';
-  }
-
-  window.onPhantomUpdate = function() {
-    const sel = document.getElementById('deviceWaiterSelect');
-    if (sel && !sel.options.length) {
-      Object.keys(BILINGUAL_WAITER_NAMES).forEach(wId => { sel.innerHTML += `<option value="${escapeHtml(wId)}">${escapeHtml(formatWaiterLabel(wId))}</option>`; });
-    }
-    if (!assignedWaiterId) { document.getElementById('setupScreen').style.display = 'block'; document.getElementById('kioskScreen').style.display = 'none'; return; }
-    document.getElementById('setupScreen').style.display = 'none'; document.getElementById('kioskScreen').style.display = 'block';
-    document.getElementById('currentWaiterTitle').innerText = formatWaiterLabel(assignedWaiterId);
-
-    syncTableActivationsFromState();
-
-    const tables = getTablesForWaiter(assignedWaiterId);
-    const listBox = document.getElementById('myTablesList');
-    listBox.innerHTML = tables.map(t => {
-      const total = getTableOrdersTotal(t.table);
-      const count = getTableOrdersCount(t.table);
-      return `
-        <div class="table-outer-card ${count > 0 ? 'has-orders' : ''}" onclick="openTableOrderModal('${escapeHtml(t.table)}')">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <strong class="gold">طاولة #${escapeHtml(t.table)}</strong>
-              ${count > 0 ? `<span class="badge" style="background:#0c4a6e; color:#7dd3fc;">${count} أوردر</span>` : ''}
-            </div>
-            <span class="table-total-pill">${total.toLocaleString()} AED</span>
+        <div class="tbl-tile ${cls} ${pulse}">
+          <div class="tbl-head">
+            <span class="tbl-num">#${esc(t)}</span>
+            <span class="tbl-status ${isOpen ? 'st-open' : 'st-locked'}">${isOpen ? '🟢 مفتوحة' : '🔒 غير مفعّلة'}</span>
           </div>
-        </div>
-      `;
+          <div class="tbl-price">${isOpen ? esc(formatPriceLabel(obj)) : 'بانتظار التفعيل من الباب'}</div>
+          ${isOpen && note ? `<div class="tbl-note">📝 ${esc(note)}</div>` : ''}
+          <div class="tbl-actions">
+            <button class="btn ${isOpen ? 'btn-primary' : 'btn-dark'}" style="flex:1;" ${isOpen ? '' : 'disabled'} onclick="openOrdersForTable('${esc(t)}')">
+              ${isOpen ? '🍸 الأوردرات' : '🔒 مقفل'}
+            </button>
+            <button class="btn btn-dark" onclick="openTableDirect('${esc(t)}')">فتح</button>
+          </div>
+        </div>`;
     }).join('');
+  }
 
-    const grSel = document.getElementById('directGreetingTableSelect');
-    const prevGr = grSel.value;
-    grSel.innerHTML = tables.map(t => `<option value="${escapeHtml(t.table)}">طاولة #${escapeHtml(t.table)}</option>`).join('');
-    if (prevGr && grSel.querySelector(`option[value="${prevGr}"]`)) grSel.value = prevGr;
+  function openTableDirect(t) {
+    const k = normId(t);
+    const prev = state.tables[k] || {};
+    const patch = { table: k, status: 'active', sessionMode: prev.sessionMode || 'paid', tablePrice: Number(prev.tablePrice || 0), updatedAt: Date.now() };
+    state.tables[k] = { ...prev, ...patch };
+    fbRoomRef.child('tables').child(k).update(patch).catch(() => {});
+    bc.postMessage({ type: 'SYNC', state });
+    renderTables();
+  }
 
-    const realReqs = Object.values(window.PhantomState.requests || {}).filter(r => r && String(r.waiterId) === String(assignedWaiterId) && r.status !== 'expired');
-    const synthReqs = Object.values(syntheticActivationAlerts || {});
-    const reqs = [...synthReqs, ...realReqs].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  function renderScreenAlerts() {
+    const box = document.getElementById('alertsBanner');
+    const msgs = [];
+    Object.values(state.screenWaiterChats || {}).forEach(th => {
+      Object.values(th?.messages || {}).forEach(m => {
+        if (m && m.sender === 'screen' && !m.dismissed) msgs.push(m);
+      });
+    });
+    msgs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const top = msgs.slice(0, 3);
+    if (!top.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    box.style.display = 'flex';
+    box.innerHTML = top.map(m => `
+      <div class="alert-row">
+        <div><strong>📺 تنبيه الشاشة (#${esc(m.table || 'SCREEN')}):</strong> ${esc(m.text || '')}</div>
+        <button class="btn btn-purple" onclick="dismissChatAlert('${esc(m.id)}')">تم</button>
+      </div>`).join('');
+  }
 
-    const pending = reqs.filter(r => r.status === 'pending' && !snoozedAlertIds.has(r.id));
-    document.getElementById('alarmBanner').style.display = pending.length ? 'block' : 'none';
-    if (pending.length) {
-      document.getElementById('alarmCountLabel').innerText = `عدد التنبيهات: ${pending.length}`;
-      document.getElementById('alarmDetails').innerText = `طاولة #${pending[0].table} — ${pending[0].text || 'تنبيه'}`;
-      if (!alarmInterval) alarmInterval = setInterval(playBeep, 1500);
-    } else if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; }
+  function dismissChatAlert(msgId) {
+    Object.entries(state.screenWaiterChats || {}).forEach(([k, th]) => {
+      if (th?.messages?.[msgId]) {
+        th.messages[msgId].dismissed = true;
+        fbRoomRef.child('screenWaiterChats').child(k).child('messages').child(msgId).update({ dismissed: true }).catch(() => {});
+      }
+    });
+    renderScreenAlerts();
+  }
 
-    document.getElementById('waiterRequestsList').innerHTML = reqs.map(r => `
-      <div class="card" style="border-color:${r.status === 'pending' ? '#ef4444' : '#27272f'};">
-        <div style="display:flex; justify-content:space-between;">
-          <strong class="gold">طاولة #${escapeHtml(r.table)}</strong>
-          <span style="font-size:11px; color:#a1a1aa;">${escapeHtml(r.timeStr || '')}</span>
-        </div>
-        <div style="margin:6px 0; font-size:14px;">${escapeHtml(r.text || '')}</div>
-        ${r.status === 'pending' ? `<button type="button" class="btn btn-success btn-sm" onclick="acknowledgeRequest('${escapeHtml(r.id)}')">✔ استلام</button>` : ''}
-      </div>
-    `).join('') || '<div class="card" style="text-align:center; color:#71717a;">لا توجد طلبات حالياً</div>';
+  function openOrdersForTable(t) {
+    const k = normId(t);
+    const obj = state.tables?.[k] || {};
+    if (obj.status !== 'active') { showToast(`🔒 الطاولة #${k} غير مفعّلة`); return; }
+    activeTableId = k; cart = {};
+    document.getElementById('ordersModalTitle').innerText = `أوردرات الطاولة #${k}`;
+    document.getElementById('ordersModalMeta').innerText = `${formatPriceLabel(obj)}${obj.paymentNote ? ' • ' + obj.paymentNote : ''}`;
+    document.getElementById('ordersModal').classList.add('open');
+    renderOrderMenus();
+  }
+  function closeOrdersModal() { document.getElementById('ordersModal').classList.remove('open'); activeTableId = null; }
 
-    renderWaiterSentGreetings();
-    renderGreetingLivePreview();
-    if (isLogUnlocked) renderOrdersLog();
-  };
+  function renderOrderMenus() {
+    document.getElementById('mainCategoriesRow').innerHTML = MAIN_CATEGORIES.map(c =>
+      `<button class="pill-btn ${activeMainCat===c.id?'active':''}" onclick="activeMainCat='${c.id}'; activeSubGroup='vodka'; activeMixer='الكل'; renderOrderMenus();">${c.label}</button>`
+    ).join('');
+    const subRow = document.getElementById('subgroupsRow'), mixRow = document.getElementById('mixersRow'), grid = document.getElementById('menuItemsGrid');
+    const map = activeMainCat === 'bottles' ? BOTTLES_SUBGROUPS : (activeMainCat === 'glasses' ? GLASS_SUBGROUPS : null);
+    if (map) {
+      if (!map[activeSubGroup]) activeSubGroup = Object.keys(map)[0];
+      subRow.style.display = 'flex';
+      subRow.innerHTML = Object.entries(map).map(([k, g]) => `<button class="pill-btn ${activeSubGroup===k?'active':''}" onclick="activeSubGroup='${k}'; activeMixer='الكل'; renderOrderMenus();">${g.label}</button>`).join('');
+      const grp = map[activeSubGroup];
+      mixRow.style.display = 'flex';
+      mixRow.innerHTML = grp.mixers.map(m => `<button class="pill-btn ${activeMixer===m?'active':''}" onclick="activeMixer='${esc(m)}'; renderOrderMenus();">${esc(m)}</button>`).join('');
+      const items = grp.items.filter(it => activeMixer === 'الكل' || it.mixer === activeMixer);
+      grid.innerHTML = items.map(it => itemCardHtml(it, `${grp.label} / ${it.mixer}`)).join('');
+    } else {
+      subRow.style.display = 'none'; mixRow.style.display = 'none';
+      grid.innerHTML = (EXTRA_ITEMS[activeMainCat] || []).map(it => itemCardHtml(it, '')).join('');
+    }
+    updateCartSummary();
+  }
 
-  window.onPhantomUpdate();
-  if (assignedWaiterId) enableAudioAndAlerts(false);
+  function itemCardHtml(it, tag) {
+    const qty = cart[it.id]?.qty || 0;
+    return `<div class="item-box"><div style="font-weight:800; font-size:13px;">${esc(it.name)}</div>${tag?`<div style="font-size:11px; color:#a1a1aa;">${esc(tag)}</div>`:''}<div style="color:#fde047; font-weight:800; font-size:12px;">${it.price} AED</div><div style="display:flex; gap:6px; align-items:center;"><button class="btn btn-dark" onclick="changeQty('${it.id}',-1,'${esc(it.name)}',${it.price})">-</button><span style="flex:1; text-align:center; font-weight:800;">${qty}</span><button class="btn btn-success" onclick="changeQty('${it.id}',1,'${esc(it.name)}',${it.price})">+</button></div></div>`;
+  }
+  function changeQty(id, d, name, price) { const next = Math.max(0, (cart[id]?.qty || 0) + d); if (!next) delete cart[id]; else cart[id] = { id, name, price, qty: next }; renderOrderMenus(); }
+  function updateCartSummary() { const vals = Object.values(cart); document.getElementById('cartSummary').innerText = vals.length ? `الأصناف: ${vals.reduce((s,x)=>s+x.qty,0)} • المجموع: ${vals.reduce((s,x)=>s+x.qty*x.price,0)} AED` : 'السلة فارغة'; }
+  function submitOrdersCart() {
+    if (!activeTableId || !Object.keys(cart).length) return;
+    const id = 'ORD_' + Date.now();
+    fbRoomRef.child('requests').child(id).set({ id, table: activeTableId, type: 'order', items: Object.values(cart), status: 'pending', createdAt: Date.now() }).catch(() => {});
+    showToast(`✅ تم إرسال الأوردرات للطاولة #${activeTableId}`); closeOrdersModal();
+  }
+
+  function setWaiterGreetingBg(m) { waiterBgMode = m === 'transparent' ? 'transparent' : 'white'; document.getElementById('wBgClear').classList.toggle('active', waiterBgMode==='transparent'); document.getElementById('wBgWhite').classList.toggle('active', waiterBgMode==='white'); renderWaiterGreetingPreview(); }
+  function insertWaiterLineBreak() { const ta = document.getElementById('waiterGreetingText'); const s = ta.selectionStart ?? ta.value.length; ta.value = ta.value.slice(0,s) + '\n' + ta.value.slice(s); ta.focus(); renderWaiterGreetingPreview(); }
+  function toggleWaiterPreviewSize() { waiterPreviewExpanded = !waiterPreviewExpanded; renderWaiterGreetingPreview(); }
+  function getWaiterGreetingStyle() {
+    const f = FONT_MAP[document.getElementById('wFontStyle').value] || FONT_MAP.cairo_bold;
+    return { textBg: waiterBgMode, bgColor: waiterBgMode==='white'?'#ffffff':'transparent', textColor: document.getElementById('wTextColor').value || '#09090b', fontStyle: document.getElementById('wFontStyle').value, fontFamily: f.fontFamily, fontWeight: f.fontWeight, fontItalic: f.fontStyle, letterSpacing: Number(document.getElementById('wLetterSpacing').value||0), wordSpacing: Number(document.getElementById('wWordSpacing').value||4), lineHeight: Number(document.getElementById('wLineHeight').value||1.55) };
+  }
+  function renderWaiterGreetingPreview() {
+    const st = getWaiterGreetingStyle();
+    document.getElementById('wLetterSpacingVal').innerText = `${st.letterSpacing}px`;
+    document.getElementById('wWordSpacingVal').innerText = `${st.wordSpacing}px`;
+    document.getElementById('wLineHeightVal').innerText = `${st.lineHeight}`;
+    const el = document.getElementById('waiterGreetingPreviewText');
+    el.textContent = (document.getElementById('waiterGreetingText').value || '').trim() || 'Welcome • أهلاً بك';
+    el.style.setProperty('font-family', st.fontFamily, 'important');
+    el.style.setProperty('font-weight', st.fontWeight, 'important');
+    el.style.setProperty('font-style', st.fontItalic, 'important');
+    el.style.setProperty('color', st.textColor, 'important');
+    el.style.setProperty('background-color', st.bgColor, 'important');
+    el.style.setProperty('letter-spacing', `${st.letterSpacing}px`, 'important');
+    el.style.setProperty('word-spacing', `${st.wordSpacing}px`, 'important');
+    el.style.setProperty('line-height', String(st.lineHeight), 'important');
+    el.style.setProperty('font-size', waiterPreviewExpanded ? '34px' : '24px', 'important');
+  }
+  function sendWaiterGreeting() {
+    const table = normId(document.getElementById('waiterGreetingTable').value) || 'WAITER';
+    const text = (document.getElementById('waiterGreetingText').value || '').trim();
+    if (!text) return;
+    const id = 'GR_W_' + Date.now();
+    const gr = { id, table, text, style: getWaiterGreetingStyle(), senderRole: 'waiter', status: 'approved', createdAt: Date.now() };
+    fbRoomRef.child('greetings').child(id).set(gr).catch(() => {});
+    bc.postMessage({ type: 'SYNC', state: { ...state, greetings: { ...(state.greetings||{}), [id]: gr } } });
+    document.getElementById('waiterGreetingText').value = '';
+    renderWaiterGreetingPreview();
+    showToast(`📺 تم إرسال التحية (#${table})`);
+  }
+
+  function applyRemoteState(remote) {
+    if (!remote || typeof remote !== 'object') return;
+    const prevTables = state.tables || {};
+    state = { tables: remote.tables || {}, sections: remote.sections || {}, greetings: remote.greetings || {}, screenWaiterChats: remote.screenWaiterChats || {} };
+    if (initialLoadDone) {
+      Object.entries(state.tables).forEach(([k, obj]) => {
+        if (prevTables[k]?.status !== 'active' && obj?.status === 'active') {
+          justOpenedTables.add(k);
+          setTimeout(() => { justOpenedTables.delete(k); renderTables(); }, 7000);
+          showToast(`🟢 طاولة #${k} مفتوحة — ${formatPriceLabel(obj)}`);
+        }
+      });
+    }
+    initialLoadDone = true;
+    renderTables();
+    renderScreenAlerts();
+  }
+
+  fbDb.ref('.info/connected').on('value', (snap) => {
+    const b = document.getElementById('syncBadge');
+    b.className = snap.val() === true ? 'sync-pill sync-online' : 'sync-pill sync-offline';
+    b.innerText = snap.val() === true ? '🟢 متصل ومزامن' : '🔴 غير متصل';
+  });
+  fbRoomRef.on('value', (snap) => applyRemoteState(snap.val() || {}));
+  bc.onmessage = (ev) => { if (ev.data?.state) applyRemoteState(ev.data.state); };
+  renderWaiterGreetingPreview();
+  renderTables();
 </script>
 </body>
 </html>
