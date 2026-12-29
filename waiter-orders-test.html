@@ -33,8 +33,6 @@
     input:focus, select:focus, textarea:focus { border-color: #d4af37; }
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block; }
     .note-box { background: #181820; border-right: 3px solid #d4af37; border-radius: 8px; padding: 7px 10px; font-size: 12px; color: #fde68a; margin-top: 6px; line-height: 1.5; }
-    .drinks-note-box { background: #1d1329; border-right: 3px solid #c084fc; border-radius: 8px; padding: 7px 10px; font-size: 12px; color: #e9d5ff; margin-top: 6px; line-height: 1.5; }
-    .free-note-box { background: #0d2230; border-right: 3px solid #38bdf8; border-radius: 8px; padding: 7px 10px; font-size: 12px; color: #bae6fd; margin-top: 6px; line-height: 1.5; }
     @keyframes flashDanger { 0%, 100% { background-color: #09090b; } 50% { background-color: #5c1313; } }
     .danger-alarm-bg { animation: flashDanger 0.9s infinite; }
 
@@ -58,12 +56,8 @@
 
     .sent-greetings-box { margin-top: 12px; border-top: 1px solid #27272f; padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
     .sent-greeting-card { background: #0d0d11; border: 1px solid #27272f; border-radius: 11px; padding: 9px 11px; display: flex; flex-direction: column; gap: 7px; }
-    .sent-greeting-card.has-screen-reply { border-color: #a855f7; background: #140d1d; }
-    .sent-greeting-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .sent-greeting-meta { font-size: 11px; color: #a1a1aa; }
     .sent-greeting-text { font-size: 13px; font-weight: 700; color: #f4f4f5; white-space: pre-wrap; margin-top: 2px; }
-    .screen-reply-under-greeting { background: #231336; border-right: 3px solid #c084fc; border-radius: 8px; padding: 7px 10px; font-size: 12px; color: #f3e8ff; line-height: 1.5; }
-    .screen-reply-time { font-size: 10px; color: #d8b4fe; margin-top: 2px; }
 
     .order-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.84); z-index: 950; padding: 12px; overflow-y: auto; align-items: flex-start; justify-content: center; }
     .order-modal-backdrop.open { display: flex; }
@@ -85,13 +79,11 @@
     .hide-inside-total { display: none !important; }
 
     .log-lock-box { background: #0d0d11; border: 1px dashed #3f3f4e; border-radius: 14px; padding: 14px; text-align: center; }
-    .section-report-group { background: #0b0b0f; border: 1px solid #262630; border-radius: 14px; padding: 12px; }
-    .section-report-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid #22222c; padding-bottom: 8px; margin-bottom: 10px; }
     .table-report-card { background: #121217; border: 1px solid #2b2b36; border-radius: 12px; padding: 11px; }
     .order-entry-row { background: #0d0d11; border-right: 3px solid #d4af37; border-radius: 8px; padding: 8px 10px; margin-bottom: 7px; }
     .toast-banner { display: none; position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 13px; z-index: 999; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
   </style>
-  <title>Phantom Club | جهاز الويتر — Waiter Kiosk (Merged Test)</title>
+  <title>Phantom Club | جهاز الويتر — Waiter Kiosk (Isolated Sandbox)</title>
 </head>
 <body id="waiterBody">
 
@@ -99,7 +91,7 @@
   <div class="card" style="text-align:center;">
     <h2 class="gold" style="margin:0 0 6px;">تخصيص جهاز الويتر • Waiter Setup</h2>
     <p style="color:#a1a1aa; font-size:13px; margin-bottom:16px;">
-      اختر الويتر المسؤول عن هذا الجهاز لعرض سكشنه وطاولاته واستقبال الطلبات
+      نسخة تجريبية معزولة على <strong>phantom-bookings</strong>
     </p>
     <select id="deviceWaiterSelect" style="margin-bottom:14px;"></select>
     <button type="button" class="btn btn-primary" style="width:100%;" onclick="lockDeviceToWaiter()">تفعيل وقفل الجهاز • Activate &amp; Lock</button>
@@ -109,7 +101,7 @@
 <div id="kioskScreen" style="display:none; max-width:580px; margin:0 auto; padding:14px;">
   <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#141418; padding:12px 16px; border-radius:14px; border:1px solid #27272f; margin-bottom:12px; flex-wrap:wrap;">
     <div>
-      <div style="font-size:12px; color:#a1a1aa;">PHANTOM CLUB — جهاز الخدمة • Service Device</div>
+      <div style="font-size:12px; color:#a1a1aa;">PHANTOM CLUB — نسخة تجريبية معزولة (phantom-bookings)</div>
       <div style="font-size:18px; font-weight:900; color:#d4af37;" id="currentWaiterTitle"></div>
       <div style="font-size:12px; color:#38bdf8;" id="currentSectionSubtitle"></div>
       <div style="font-size:11px; color:#a1a1aa; margin-top:2px;" id="wakeLockStatus">💡 وضع الشاشة: جارٍ التحقق...</div>
@@ -231,7 +223,6 @@
     <div id="unlockedLogBody" style="display:none;">
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
         <input type="text" id="filterTableSearch" placeholder="بحث طاولة..." style="flex:1; min-width:130px; padding:7px 10px; font-size:12px;" oninput="renderOrdersLog()">
-        <select id="filterSectionSelect" style="flex:1; min-width:140px; padding:7px 10px; font-size:12px;" onchange="renderOrdersLog()"></select>
       </div>
       <div id="ordersLogContainer" style="display:flex; flex-direction:column; gap:12px;"></div>
     </div>
@@ -289,13 +280,13 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-  const PHANTOM_ROOM = 'phantom_club_abudhabi_live_v3_roster12_2026';
-  const FIREBASE_CONFIG = { databaseURL: 'https://phantom-e79ca-default-rtdb.firebaseio.com' };
+  const PHANTOM_ROOM = 'phantom_bookings_headwaiter_sandbox_v1';
+  // تم عزل القاعدة بالكامل على مشروع phantom-bookings المستقل
+  const FIREBASE_CONFIG = { databaseURL: 'https://phantom-bookings-default-rtdb.firebaseio.com' };
   if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
   const fbDb = firebase.database();
   const fbRoomRef = fbDb.ref('phantom_club_state');
 
-  // الجروبات الـ 3 فقط (بدون خيار الكل)
   const ALLOWED_CATEGORIES = [
     'كاسات • Glasses',
     'بوتل • Bottles',
@@ -368,27 +359,70 @@
     return 'كاسات • Glasses';
   }
 
+  // متابعة تنبيهات فتح الطاولات من الباب (syntheticActivationAlerts)
+  let syntheticActivationAlerts = {};
+  let knownTableStatuses = {};
+  let acknowledgedTableAlertKeys = new Set();
+
+  function isTableOpenedStatus(val) {
+    const s = String(val || '').toLowerCase();
+    return ['active', 'open', 'opened', 'occupied', 'busy', 'activated', 'true'].includes(s);
+  }
+
+  function syncTableActivationsFromState() {
+    const myTables = new Set(getTablesForWaiter(assignedWaiterId).map(t => normalizeTableId(t.table)));
+    const tablesObj = window.PhantomState.tables || {};
+    Object.entries(tablesObj).forEach(([rawKey, tObj]) => {
+      if (!tObj || typeof tObj !== 'object') return;
+      const tId = normalizeTableId(tObj.table || rawKey);
+      const currStatus = String(tObj.status || 'idle').toLowerCase();
+      const prevStatus = knownTableStatuses[tId];
+      knownTableStatuses[tId] = currStatus;
+
+      const belongsToMe = myTables.has(tId) || String(tObj.waiterId || '') === String(assignedWaiterId);
+      if (!belongsToMe) return;
+
+      const alertKey = `TBL_ACT_${tId}_${tObj.openedAt || tObj.updatedAt || 'active'}`;
+      if (isTableOpenedStatus(currStatus) && !isTableOpenedStatus(prevStatus) && !acknowledgedTableAlertKeys.has(alertKey)) {
+        syntheticActivationAlerts[alertKey] = {
+          id: alertKey,
+          table: tId,
+          waiterId: assignedWaiterId,
+          text: `🟢 تم فتح/تفعيل الطاولة #${tId} من صفحة الباب`,
+          status: 'pending',
+          isSynthetic: true,
+          createdAt: Date.now(),
+          timeStr: getUAETimeString()
+        };
+      }
+      if (!isTableOpenedStatus(currStatus) && syntheticActivationAlerts[alertKey]) {
+        delete syntheticActivationAlerts[alertKey];
+      }
+    });
+  }
+
   fbRoomRef.on('value', (snap) => {
     const remote = snap.val();
-    if (!remote || typeof remote !== 'object') return;
-    if (remote.settings) Object.assign(window.PhantomState.settings, remote.settings);
-    if (remote.waiters) window.PhantomState.waiters = remote.waiters;
-    if (remote.sections) window.PhantomState.sections = remote.sections;
-    window.PhantomState.tables = remote.tables || {};
-    window.PhantomState.requests = remote.requests || {};
-    window.PhantomState.greetings = remote.greetings || {};
-    window.PhantomState.screenAlerts = remote.screenAlerts || {};
-    window.PhantomState.screenWaiterChats = remote.screenWaiterChats || {};
-    window.PhantomState.posOrders = remote.posOrders || {};
-    if (remote.menuItems && Object.keys(remote.menuItems).length > 0) {
-      const merged = { ...DEFAULT_MENU_ITEMS };
-      Object.entries(remote.menuItems).forEach(([id, it]) => {
-        if (!it) return;
-        merged[id] = { ...it, id, category: mapToAllowedCategory(it.category) };
-      });
-      window.PhantomState.menuItems = merged;
+    if (remote && typeof remote === 'object') {
+      if (remote.settings) Object.assign(window.PhantomState.settings, remote.settings);
+      if (remote.waiters) window.PhantomState.waiters = remote.waiters;
+      if (remote.sections) window.PhantomState.sections = remote.sections;
+      window.PhantomState.tables = remote.tables || {};
+      window.PhantomState.requests = remote.requests || {};
+      window.PhantomState.greetings = remote.greetings || {};
+      window.PhantomState.screenAlerts = remote.screenAlerts || {};
+      window.PhantomState.screenWaiterChats = remote.screenWaiterChats || {};
+      window.PhantomState.posOrders = remote.posOrders || {};
+      if (remote.menuItems && Object.keys(remote.menuItems).length > 0) {
+        const merged = { ...DEFAULT_MENU_ITEMS };
+        Object.entries(remote.menuItems).forEach(([id, it]) => {
+          if (!it) return;
+          merged[id] = { ...it, id, category: mapToAllowedCategory(it.category) };
+        });
+        window.PhantomState.menuItems = merged;
+      }
+      saveLocal();
     }
-    saveLocal();
     if (typeof window.onPhantomUpdate === 'function') window.onPhantomUpdate();
   });
 
@@ -402,7 +436,7 @@
   let editingWaiterGreetingId = null;
   let isWaiterGreetingStyleExpanded = false;
   let wakeLockSentinel = null, alarmInterval = null, alarmPlayer = null, alarmWavUrl = '', safariAudioUnlocked = false, isAudioPlaying = false;
-  let snoozedAlertIds = new Set(), notifiedRequestIds = new Set();
+  let snoozedAlertIds = new Set();
 
   function formatWaiterLabel(wId, fallbackName = '') {
     const key = String(wId || '');
@@ -630,7 +664,6 @@
     `).join('') || '<div style="text-align:center; color:#71717a;">لا توجد أوردرات</div>';
   }
 
-  // التحيات والصوت والإنذار
   function toggleWaiterGreetingSize() { isWaiterGreetingStyleExpanded = !isWaiterGreetingStyleExpanded; const b = document.getElementById('waiterGreetingStyleOptions'); b.classList.toggle('is-expanded', isWaiterGreetingStyleExpanded); b.classList.toggle('is-collapsed', !isWaiterGreetingStyleExpanded); }
   function setGreetingBgMode(m) { currentGreetingBgMode = m === 'white' ? 'white' : 'transparent'; document.getElementById('bgPillWhite')?.classList.toggle('active', currentGreetingBgMode === 'white'); document.getElementById('bgPillClear')?.classList.toggle('active', currentGreetingBgMode === 'transparent'); renderGreetingLivePreview(); }
   function insertGreetingNewLine() { const el = document.getElementById('directGreetingInput'); el.value += '\n'; el.focus(); renderGreetingLivePreview(); }
@@ -691,9 +724,36 @@
     const pin = prompt('رمز المشرف (9999):');
     if (pin === (window.PhantomState.settings.waiterPin || '9999')) { assignedWaiterId = ''; safeStorageRemove('phantom_kiosk_waiter_id'); window.onPhantomUpdate(); }
   }
-  function acknowledgeRequest(id) { if (window.PhantomState.requests[id]) { window.PhantomState.requests[id].status = 'done'; fbPatchItem('requests', id, { status: 'done' }); window.onPhantomUpdate(); } }
-  function acknowledgeAllPending() { snoozedAlertIds.clear(); Object.values(window.PhantomState.requests || {}).forEach(r => { if (r && r.status === 'pending' && String(r.waiterId) === String(assignedWaiterId)) acknowledgeRequest(r.id); }); document.getElementById('alarmBanner').style.display = 'none'; }
-  function snoozeAlarmBannerLocally() { Object.values(window.PhantomState.requests || {}).forEach(r => { if (r && r.status === 'pending') snoozedAlertIds.add(r.id); }); document.getElementById('alarmBanner').style.display = 'none'; }
+  function acknowledgeRequest(id) {
+    if (syntheticActivationAlerts[id]) {
+      acknowledgedTableAlertKeys.add(id);
+      delete syntheticActivationAlerts[id];
+      window.onPhantomUpdate();
+      return;
+    }
+    if (window.PhantomState.requests[id]) {
+      window.PhantomState.requests[id].status = 'done';
+      fbPatchItem('requests', id, { status: 'done' });
+      window.onPhantomUpdate();
+    }
+  }
+  function acknowledgeAllPending() {
+    snoozedAlertIds.clear();
+    Object.keys(syntheticActivationAlerts).forEach(k => {
+      acknowledgedTableAlertKeys.add(k);
+      delete syntheticActivationAlerts[k];
+    });
+    Object.values(window.PhantomState.requests || {}).forEach(r => {
+      if (r && r.status === 'pending' && String(r.waiterId) === String(assignedWaiterId)) acknowledgeRequest(r.id);
+    });
+    document.getElementById('alarmBanner').style.display = 'none';
+    window.onPhantomUpdate();
+  }
+  function snoozeAlarmBannerLocally() {
+    Object.keys(syntheticActivationAlerts).forEach(k => snoozedAlertIds.add(k));
+    Object.values(window.PhantomState.requests || {}).forEach(r => { if (r && r.status === 'pending') snoozedAlertIds.add(r.id); });
+    document.getElementById('alarmBanner').style.display = 'none';
+  }
 
   window.onPhantomUpdate = function() {
     const sel = document.getElementById('deviceWaiterSelect');
@@ -703,6 +763,8 @@
     if (!assignedWaiterId) { document.getElementById('setupScreen').style.display = 'block'; document.getElementById('kioskScreen').style.display = 'none'; return; }
     document.getElementById('setupScreen').style.display = 'none'; document.getElementById('kioskScreen').style.display = 'block';
     document.getElementById('currentWaiterTitle').innerText = formatWaiterLabel(assignedWaiterId);
+
+    syncTableActivationsFromState();
 
     const tables = getTablesForWaiter(assignedWaiterId);
     const listBox = document.getElementById('myTablesList');
@@ -727,7 +789,10 @@
     grSel.innerHTML = tables.map(t => `<option value="${escapeHtml(t.table)}">طاولة #${escapeHtml(t.table)}</option>`).join('');
     if (prevGr && grSel.querySelector(`option[value="${prevGr}"]`)) grSel.value = prevGr;
 
-    const reqs = Object.values(window.PhantomState.requests || {}).filter(r => r && String(r.waiterId) === String(assignedWaiterId) && r.status !== 'expired').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const realReqs = Object.values(window.PhantomState.requests || {}).filter(r => r && String(r.waiterId) === String(assignedWaiterId) && r.status !== 'expired');
+    const synthReqs = Object.values(syntheticActivationAlerts || {});
+    const reqs = [...synthReqs, ...realReqs].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
     const pending = reqs.filter(r => r.status === 'pending' && !snoozedAlertIds.has(r.id));
     document.getElementById('alarmBanner').style.display = pending.length ? 'block' : 'none';
     if (pending.length) {
@@ -757,4 +822,3 @@
 </script>
 </body>
 </html>
-
